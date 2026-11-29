@@ -2408,7 +2408,7 @@ export default function DrugDetailPage() {
               })()}
               onClick={() => setSheet('uses')}
             />
-            <InfoRow icon={FileText} color="#1D4ED8" title="Therapeutic Note" preview={cleanText(drug.therapeutic_note)} onClick={() => setSheet('note')} />
+            <InfoRow icon={FileText} color="#1D4ED8" title="Administration" preview={cleanText(drug.administration)} onClick={() => setSheet('note')} />
             <InfoRow icon={Atom} color="#1D4ED8" title="Pharmacology" preview={cleanText(drug.pharmacology || drug.mechanism)} onClick={() => setSheet('pharm')} />
 
             <div className="bg-white border border-primary-100 rounded-[10px] px-3 py-2.5 shadow-sm">
@@ -2572,8 +2572,8 @@ export default function DrugDetailPage() {
         );
       })()}
       {sheet === 'note' && (
-        <Sheet title="Therapeutic Note" onClose={() => setSheet(null)}>
-          <p className="text-drug-text leading-relaxed">{drug.therapeutic_note || <em className="text-drug-muted">No therapeutic note available.</em>}</p>
+        <Sheet title="Administration" onClose={() => setSheet(null)}>
+          <p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.administration || <em className="text-drug-muted">No administration information available.</em>}</p>
         </Sheet>
       )}
       {sheet === 'pharm' && (
