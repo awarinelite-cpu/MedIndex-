@@ -52,11 +52,15 @@ const ROUTE_META = {
   'TD':  { label: 'Transdermal (TD)',   color: '#92400E', bg: '#FFFBEB' },
 };
 
+const PROCEDURAL_ROUTE_RE = /\b(?:IV|IM|SC)\s+(?:cannula\w*|catheter\w*|line|access|insertion|puncture|start|placement)\b/gi;
+
 // Detect which routes appear in dosage text
 function detectRoutes(doseTexts) {
   // doseTexts can be a single string or an array of strings (adult/child/renal combined)
-  const combined = Array.isArray(doseTexts) ? doseTexts.filter(Boolean).join(' \n ') : doseTexts;
-  if (!combined) return [];
+  const rawCombined = Array.isArray(doseTexts) ? doseTexts.filter(Boolean).join(' \n ') : doseTexts;
+  if (!rawCombined) return [];
+  // Ignore procedural mentions (e.g. "IV cannulation") - not a route of the drug
+  const combined = String(rawCombined).replace(PROCEDURAL_ROUTE_RE, ' ');
   const found = [];
   // Check for route abbreviations as whole words
   const text = combined.toUpperCase();
@@ -104,7 +108,7 @@ function renderDosageWithRoutes(text) {
     <div className="space-y-3">
       {sections.map((section, i) => {
         // Highlight route abbreviations within the text
-        const parts = section.split(/\b(PO|IV|IM|SC|SL|PR|INH|TOP|NAS|TD)\b/g);
+        const parts = section.split(/\b(PO|IV|IM|SC|SL|PR|INH|TOP|NAS|TD)\b(?!\s+(?:cannula\w*|catheter\w*|line|access|insertion|puncture|start|placement))/g);
         return (
           <div key={i} className="flex items-start gap-2">
             <span className="text-primary-400 mt-1 flex-shrink-0">•</span>
@@ -2083,9 +2087,9 @@ export default function DrugDetailPage() {
             {/* Dosage details */}
             <div className="section-card p-6">
               <h2 className="text-lg font-bold mb-4">Adult Dose</h2>
-              <div className="text-xs text-drug-muted mb-4 flex items-center gap-1">
+              {detectedRoutes.length > 0 && <div className="text-xs text-drug-muted mb-4 flex items-center gap-1">
                 <span>Route abbreviations are highlighted:</span>
-                {['PO','IV','IM','SC'].map(r => (
+                {detectedRoutes.map(r => (
                   <span
                     key={r}
                     style={{ background: ROUTE_META[r].bg, color: ROUTE_META[r].color, padding: '1px 6px', borderRadius: 4, fontSize: '0.75rem', fontWeight: 700 }}
@@ -2093,7 +2097,7 @@ export default function DrugDetailPage() {
                     {r}
                   </span>
                 ))}
-              </div>
+              </div>}
               {drug.adult_dose
                 ? renderDosageWithRoutes(drug.adult_dose)
                 : <em className="text-drug-muted">No adult dosage information available.</em>}
