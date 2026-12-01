@@ -77,7 +77,7 @@ export function adminDb()   { return getFirestore(getAdminApp()); }
 
 // Verifies the caller sent a valid Firebase ID token (Authorization: Bearer
 // <token>) and that the account belongs to a Firestore `admins/{email}` doc
-// with role: 'admin' — the same check the client app already uses. Throws
+// with role 'admin' or 'subadmin' — the same check the client app already uses. Throws
 // an Error with a `.status` on failure.
 export async function requireAdmin(req) {
   const header = req.headers.authorization || '';
@@ -116,13 +116,27 @@ export async function requireAdmin(req) {
   }
 
   const adminSnap = await adminDb().collection('admins').doc(email).get();
-  if (!adminSnap.exists || adminSnap.data()?.role !== 'admin') {
+  const role = adminSnap.exists ? adminSnap.data()?.role : null;
+  if (role !== 'admin' && role !== 'subadmin') {
     const err = new Error('Not authorized as admin.');
     err.status = 403;
     throw err;
   }
 
-  return { uid: decoded.uid, email };
+  // role: 'admin' (full) | 'subadmin' (all admin functions except deleting
+  // admin accounts and creating sub-admins)
+  return { uid: decoded.uid, email, role };
+}
+
+// Same as requireAdmin but only full admins (role: 'admin') pass.
+export async function requireSuperAdmin(req) {
+  const caller = await requireAdmin(req);
+  if (caller.role !== 'admin') {
+    const err = new Error('Only a full admin can do this.');
+    err.status = 403;
+    throw err;
+  }
+  return caller;
 }
 
 // Verifies the caller sent a valid Firebase ID token, same as requireAdmin,
@@ -160,7 +174,8 @@ export async function requireUser(req) {
   let isAdmin = false;
   if (email) {
     const adminSnap = await adminDb().collection('admins').doc(email).get();
-    isAdmin = adminSnap.exists && adminSnap.data()?.role === 'admin';
+    const r = adminSnap.exists ? adminSnap.data()?.role : null;
+    isAdmin = r === 'admin' || r === 'subadmin';
   }
 
   return { uid: decoded.uid, email, isAdmin };

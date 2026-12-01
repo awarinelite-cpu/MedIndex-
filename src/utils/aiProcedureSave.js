@@ -3,6 +3,7 @@ import { markDeleted } from './deltaCollection';
 import { db, auth } from '../firebase';
 import { parseAiProcedureDetail, isProcedureNotFoundText } from './parseAiProcedureDetail';
 import { apiUrl } from '../config/apiBase';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 export { isProcedureNotFoundText };
 
@@ -29,7 +30,7 @@ async function getContributorInfo() {
     // everywhere else in the app (AuthContext.js, requireAdmin), not
     // users/{uid}.role.
     const snap = await getDoc(doc(db, 'admins', user.email || ''));
-    isAdmin = snap.exists() && snap.data()?.role === 'admin';
+    isAdmin = snap.exists() && isAnyAdminRole(snap.data()?.role);
   } catch {
     isAdmin = false;
   }

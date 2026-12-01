@@ -6,6 +6,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 export default function LoginPage() {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -39,13 +40,13 @@ export default function LoginPage() {
 
       const exactSnap = await getDoc(doc(db, 'admins', userEmail));
       if (exactSnap.exists()) {
-        isAdminDoc = exactSnap.data()?.role === 'admin';
+        isAdminDoc = isAnyAdminRole(exactSnap.data()?.role);
       } else {
         // 3. Fallback: query by email field in case doc ID differs
         const q = query(collection(db, 'admins'), where('email', '==', userEmail));
         const qSnap = await getDocs(q);
         if (!qSnap.empty) {
-          isAdminDoc = qSnap.docs[0].data()?.role === 'admin';
+          isAdminDoc = isAnyAdminRole(qSnap.docs[0].data()?.role);
         }
       }
 

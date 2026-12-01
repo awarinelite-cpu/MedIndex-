@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 const DOC_REF_PATH = ['app_config', 'system_conditions_extra'];
 
@@ -134,7 +135,7 @@ async function isCurrentUserAdmin(user) {
     // admins/{email} is the app's real source of truth for admin status —
     // not users/{uid}.role, which nothing ever actually sets.
     const snap = await getDoc(doc(db, 'admins', user.email || ''));
-    isAdmin = snap.exists() && snap.data()?.role === 'admin';
+    isAdmin = snap.exists() && isAnyAdminRole(snap.data()?.role);
   } catch {
     isAdmin = false;
   }

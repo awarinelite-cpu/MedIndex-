@@ -3,12 +3,14 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user,    setUser]    = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [adminRole, setAdminRole] = useState(null); // 'admin' | 'subadmin' | null
   const [loading, setLoading] = useState(true);
   const [, setProfileTick] = useState(0); // bumps after a profile edit so consumers re-read user.displayName / photoURL
 
@@ -26,10 +28,15 @@ export function AuthProvider({ children }) {
 
       if (firebaseUser) {
         getDoc(doc(db, 'admins', firebaseUser.email))
-          .then(snap => setIsAdmin(snap.exists() && snap.data()?.role === 'admin'))
-          .catch(() => setIsAdmin(false));
+          .then(snap => {
+            const role = snap.exists() ? snap.data()?.role : null;
+            setIsAdmin(isAnyAdminRole(role));
+            setAdminRole(isAnyAdminRole(role) ? role : null);
+          })
+          .catch(() => { setIsAdmin(false); setAdminRole(null); });
       } else {
         setIsAdmin(false);
+        setAdminRole(null);
       }
     });
     return unsub;
@@ -50,7 +57,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAdmin, loading, login, logout, register, updateUserProfile }}>
+    <AuthContext.Provider value={{ user, isAdmin, isSuperAdmin: adminRole === 'admin', adminRole, loading, login, logout, register, updateUserProfile }}>
       {children}
     </AuthContext.Provider>
   );

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 export default function UserAuthPage() {
   const { isDark } = useTheme();
@@ -42,10 +43,10 @@ export default function UserAuthPage() {
   async function checkIsAdmin(userEmail) {
     try {
       const exactSnap = await getDoc(doc(db, 'admins', userEmail));
-      if (exactSnap.exists() && exactSnap.data()?.role === 'admin') return true;
+      if (exactSnap.exists() && isAnyAdminRole(exactSnap.data()?.role)) return true;
       const q = query(collection(db, 'admins'), where('email', '==', userEmail));
       const qSnap = await getDocs(q);
-      return !qSnap.empty && qSnap.docs[0].data()?.role === 'admin';
+      return !qSnap.empty && isAnyAdminRole(qSnap.docs[0].data()?.role);
     } catch {
       return false;
     }

@@ -7,6 +7,7 @@ import { autoTagDrugConditions } from './autoTagConditions';
 import { apiUrl } from '../config/apiBase';
 import { drugMatchesConditionKeywords } from '../data/systemConditions';
 import { isClassRecord, extractExampleNames } from './classRecords';
+import { isAnyAdminRole } from '../utils/adminRoles';
 
 // A drug class ("NSAIDs (e.g., Ibuprofen)") is a heading, not a drug. Refuse to
 // create a drugs/ document for one so class names can't leak into drug lists.
@@ -47,7 +48,7 @@ async function getContributorInfo() {
     // this app. Checking the wrong collection here meant every admin's AI
     // save was silently treated as a non-admin contribution.
     const snap = await getDoc(doc(db, 'admins', user.email || ''));
-    isAdmin = snap.exists() && snap.data()?.role === 'admin';
+    isAdmin = snap.exists() && isAnyAdminRole(snap.data()?.role);
   } catch {
     isAdmin = false;
   }

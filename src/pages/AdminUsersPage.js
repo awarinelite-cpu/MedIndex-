@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Users, Search, RefreshCw, ShieldOff, ShieldCheck, Trash2, KeyRound,
-  ChevronDown, ChevronRight, ListChecks, History, AlertTriangle,
+  ChevronDown, ChevronRight, ListChecks, History, AlertTriangle, UserPlus, UserMinus,
 } from 'lucide-react';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { apiUrl } from '../config/apiBase';
 import { auth, db } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 
 // ── API helper — every call attaches the signed-in admin's ID token ───────
 async function callUsersApi(method, body) {
@@ -126,6 +127,7 @@ function UserActivityPanel({ uid }) {
 }
 
 export default function AdminUsersPage() {
+  const { isSuperAdmin } = useAuth(); // only full admins can create/remove sub-admins or delete admin accounts
   const [users,      setUsers]      = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [error,      setError]      = useState('');
@@ -136,6 +138,7 @@ export default function AdminUsersPage() {
   const [rowBusy, setRowBusy] = useState(null);   // uid currently mid-action
   const [rowMsg,  setRowMsg]  = useState({});     // uid -> { type, text }
   const [confirmDelete, setConfirmDelete] = useState(null); // user object
+  const [confirmRole, setConfirmRole] = useState(null);     // { user, make: boolean }
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -231,6 +234,19 @@ export default function AdminUsersPage() {
     } catch (e) {
       setMsg(u.uid, 'error', e.message || 'Action failed.');
     }
+    setRowBusy(null);
+  }
+
+  async function handleSetSubadmin(u, make) {
+    setRowBusy(u.uid);
+    try {
+      await callUsersApi('POST', { action: make ? 'makeSubadmin' : 'removeSubadmin', uid: u.uid });
+      setUsers(prev => prev.map(x => x.uid === u.uid ? { ...x, adminRole: make ? 'subadmin' : null } : x));
+      setMsg(u.uid, 'success', make ? 'Now a sub-admin.' : 'Sub-admin access removed.');
+    } catch (e) {
+      setMsg(u.uid, 'error', e.message || 'Action failed.');
+    }
+    setConfirmRole(null);
     setRowBusy(null);
   }
 
@@ -370,6 +386,13 @@ export default function AdminUsersPage() {
                     <td className="px-4 py-3">
                       <div className="font-semibold text-drug-text">{u.displayName || '(no name)'}</div>
                       <div className="text-xs text-drug-muted">{u.email}</div>
+                      {u.adminRole && (
+                        <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                          u.adminRole === 'admin' ? 'bg-primary-50 text-primary-700' : 'bg-purple-50 text-purple-700'
+                        }`}>
+                          {u.adminRole === 'admin' ? 'Admin' : 'Sub-admin'}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       {u.disabled ? (
@@ -394,6 +417,19 @@ export default function AdminUsersPage() {
                         >
                           <KeyRound className="w-4 h-4" />
                         </button>
+                        {isSuperAdmin && u.adminRole !== 'admin' && (
+                          <button
+                            onClick={() => setConfirmRole({ user: u, make: u.adminRole !== 'subadmin' })}
+                            disabled={busy}
+                            title={u.adminRole === 'subadmin' ? 'Remove sub-admin access' : 'Make sub-admin'}
+                            className={`p-1.5 rounded-lg disabled:opacity-50 ${
+                              u.adminRole === 'subadmin' ? 'text-purple-600 hover:bg-purple-50' : 'text-primary-600 hover:bg-primary-50'
+                            }`}
+                          >
+                            {u.adminRole === 'subadmin' ? <UserMinus className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                          </button>
+                        )}
+                        {(isSuperAdmin || !u.adminRole) && (<>
                         <button
                           onClick={() => handleToggleDisabled(u)}
                           disabled={busy}
@@ -412,6 +448,7 @@ export default function AdminUsersPage() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
+                        </>)}
                       </div>
                       {msg && (
                         <div className={`text-xs mt-1 text-right ${msg.type === 'error' ? 'text-red-600' : 'text-green-700'}`}>
@@ -431,6 +468,36 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Sub-admin confirmation modal */}
+      {confirmRole && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full">
+            <h3 className="font-bold text-drug-text mb-2 flex items-center gap-2">
+              {confirmRole.make ? <UserPlus className="w-5 h-5 text-primary-600" /> : <UserMinus className="w-5 h-5 text-purple-600" />}
+              {confirmRole.make ? 'Make sub-admin?' : 'Remove sub-admin?'}
+            </h3>
+            <p className="text-sm text-drug-muted mb-5">
+              {confirmRole.make ? (
+                <><strong>{confirmRole.user.email}</strong> will get access to all admin functions, except deleting admin accounts and creating other sub-admins.</>
+              ) : (
+                <><strong>{confirmRole.user.email}</strong> will lose all admin access and become a regular user.</>
+              )}
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button onClick={() => setConfirmRole(null)} className="px-4 py-2 rounded-lg text-sm font-semibold text-drug-muted hover:bg-gray-100">
+                Cancel
+              </button>
+              <button
+                onClick={() => handleSetSubadmin(confirmRole.user, confirmRole.make)}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700"
+              >
+                {confirmRole.make ? 'Make sub-admin' : 'Remove'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete confirmation modal */}
       {confirmDelete && (

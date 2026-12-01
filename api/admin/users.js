@@ -1,7 +1,11 @@
 // ── /api/admin/users ──────────────────────────────────────────────────────
 // Node.js serverless function (needs firebase-admin, so no `edge` runtime).
 // GET  → list every Firebase Auth user (email, name, status, sign-in info)
-// POST → { action: 'disable' | 'enable' | 'delete', uid } on one user
+// POST → { action: 'disable' | 'enable' | 'delete' | 'makeSubadmin' | 'removeSubadmin', uid }
+//
+// ROLES (admins/{email}.role): 'admin' = full admin, 'subadmin' = every admin
+// function EXCEPT (a) disabling/deleting admin or sub-admin accounts and
+// (b) creating/removing sub-admins. Both limits are enforced here, server-side.
 //
 // Every request must carry the calling admin's Firebase ID token as
 // `Authorization: Bearer <token>` — verified server-side against the
@@ -24,6 +28,17 @@ function isCacheValid() {
 }
 function bustCache() {
   _cache = null;
+}
+
+async function loadRoleMap() {
+  const { adminDb } = await import('../_lib/firebaseAdmin.js');
+  const snap = await adminDb().collection('admins').get();
+  const map = {};
+  snap.forEach(d => {
+    const role = d.data()?.role;
+    if (role === 'admin' || role === 'subadmin') map[d.id.toLowerCase()] = role;
+  });
+  return map;
 }
 
 export default async function handler(req, res) {
@@ -54,9 +69,14 @@ export default async function handler(req, res) {
     // ── GET: list users ────────────────────────────────────────────────────
     if (req.method === 'GET') {
       // Return cached result if still fresh
+      // Roles are read fresh every time (cheap) so promotions show instantly;
+      // only the expensive Auth user list is cached.
+      const roleByEmail = await loadRoleMap();
+      const withRoles = (list) => list.map(u => ({ ...u, adminRole: roleByEmail[(u.email || '').toLowerCase()] || null }));
+
       if (isCacheValid()) {
         res.setHeader('X-Cache', 'HIT');
-        res.status(200).json({ users: _cache.users, nextPageToken: _cache.nextPageToken, cached: true });
+        res.status(200).json({ users: withRoles(_cache.users), nextPageToken: _cache.nextPageToken, cached: true, callerRole: caller.role });
         return;
       }
 
@@ -78,7 +98,7 @@ export default async function handler(req, res) {
         _cache = { users, nextPageToken: result.pageToken || null, ts: Date.now() };
 
         res.setHeader('X-Cache', 'MISS');
-        res.status(200).json({ users, nextPageToken: result.pageToken || null });
+        res.status(200).json({ users: withRoles(users), nextPageToken: result.pageToken || null, callerRole: caller.role });
       } catch (e) {
         // Surface quota errors with a clear, actionable message instead of
         // the raw gRPC "8 RESOURCE_EXHAUSTED" string
@@ -107,9 +127,47 @@ export default async function handler(req, res) {
         return;
       }
 
+      const { adminDb } = firebaseAdmin;
+      const isSuper = caller.role === 'admin';
+
+      let target;
+      try { target = await adminAuth().getUser(uid); }
+      catch { res.status(404).json({ error: 'User not found.' }); return; }
+      const targetEmail = target.email || '';
+      const targetSnap = targetEmail ? await adminDb().collection('admins').doc(targetEmail).get() : null;
+      const targetRole = targetSnap?.exists ? targetSnap.data()?.role : null;
+      const targetIsStaff = targetRole === 'admin' || targetRole === 'subadmin';
+
+      // Sub-admins can never disable/delete admin or sub-admin accounts.
+      if (!isSuper && targetIsStaff && (action === 'disable' || action === 'delete')) {
+        res.status(403).json({ error: "Sub-admins can't disable or delete admin accounts." });
+        return;
+      }
+      // Nobody can disable/delete a full admin through this endpoint except another full admin
+      // (own-account case is already blocked above).
+
       if (action === 'disable')      await adminAuth().updateUser(uid, { disabled: true });
       else if (action === 'enable')  await adminAuth().updateUser(uid, { disabled: false });
-      else if (action === 'delete')  await adminAuth().deleteUser(uid);
+      else if (action === 'delete') {
+        await adminAuth().deleteUser(uid);
+        // Don't leave a dangling sub-admin record behind (full admin docs are left untouched).
+        if (targetRole === 'subadmin') await adminDb().collection('admins').doc(targetEmail).delete();
+      }
+      else if (action === 'makeSubadmin' || action === 'removeSubadmin') {
+        // Only full admins may create or remove sub-admins.
+        if (!isSuper) { res.status(403).json({ error: "Sub-admins can't create or remove sub-admin accounts." }); return; }
+        if (!targetEmail) { res.status(400).json({ error: 'This user has no email on file.' }); return; }
+        if (targetRole === 'admin') { res.status(400).json({ error: 'This account is already a full admin.' }); return; }
+        if (action === 'makeSubadmin') {
+          if (target.disabled) { res.status(400).json({ error: 'Enable this account before making it a sub-admin.' }); return; }
+          await adminDb().collection('admins').doc(targetEmail).set({
+            email: targetEmail, role: 'subadmin', createdBy: caller.email, createdAt: new Date().toISOString(),
+          });
+        } else {
+          if (targetRole !== 'subadmin') { res.status(400).json({ error: 'This account is not a sub-admin.' }); return; }
+          await adminDb().collection('admins').doc(targetEmail).delete();
+        }
+      }
       else { res.status(400).json({ error: `Unknown action: ${action}` }); return; }
 
       // Bust the cache so the next GET reflects the mutation
