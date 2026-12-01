@@ -347,8 +347,8 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-drug-border rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="bg-white border border-drug-border rounded-xl overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <table className="w-full text-sm min-w-[820px]">
           <thead className="bg-gray-50 text-xs text-drug-muted uppercase tracking-wide">
             <tr>
               <th className="text-left px-4 py-3 w-8"></th>
