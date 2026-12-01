@@ -15,7 +15,7 @@ import FavouriteHeart from '../components/FavouriteHeart';
 import { useAuth } from '../context/AuthContext';
 import { useAiProvider } from '../context/AiProviderContext';
 import { renderAiText } from '../utils/renderAiText';
-import { parseAiDrugDetail } from '../utils/parseAiDrugDetail';
+import { parseAiDrugDetail, cleanCitationsDeep } from '../utils/parseAiDrugDetail';
 import { summariseStrength } from '../utils/summariseStrength';
 import { needsStrengthOnly, fetchPronunciationText, savePronunciation, fetchBrandsText, saveBrandNames, saveTabAiInsight } from '../utils/aiDrugSave';
 import { TAB_SECTIONS, missingTabFields, fillTabWithAi } from '../utils/aiSectionFill';
@@ -1918,7 +1918,7 @@ export default function DrugDetailPage() {
   // record so they appear immediately without waiting for a cache refresh.
   const [aiPatch, setAiPatch] = useState({});
   useEffect(() => { setAiPatch({}); }, [id]);
-  const drug = useMemo(() => (baseDrug ? { ...baseDrug, ...aiPatch } : null), [baseDrug, aiPatch]);
+  const drug = useMemo(() => (baseDrug ? cleanCitationsDeep({ ...baseDrug, ...aiPatch }) : null), [baseDrug, aiPatch]);
   const [activeTab, setActiveTab] = useState('overview');
   const [sheet, setSheet] = useState(null);   // which row/tile sheet is open
   const [aiOpen, setAiOpen] = useState(false); // AI-assisted information card

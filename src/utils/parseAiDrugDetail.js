@@ -39,9 +39,25 @@ const HEADER_FIELD_MAP = [
 // text is saved.
 export function stripCitations(text) {
   return String(text || '')
-    .replace(/[ \t]*\[\d+(?:,\s*\d+)*\][ \t]*\(https?:\/\/\S+?\)(?=[\s,.;:]|$)/g, '')
+    // "[1] (https://...)" and Google's relative "[1] (/goto?url=...)" links
+    .replace(/[ \t]*\[\d+(?:,\s*\d+)*\][ \t]*\(\s*(?:https?:\/\/|\/goto\?)\S+?\)(?=[\s,.;:]|$)/g, '')
+    // same link without a [n] marker
+    .replace(/[ \t]*\(\s*(?:https?:\/\/|\/goto\?)\S+?\)(?=[\s,.;:]|$)/g, '')
     .replace(/[ \t]*\[\d+(?:,\s*\d+)*\](?!\s*\()/g, '')
     .replace(/(?:[ \t]*,)+[ \t]*$/gm, '');
+}
+
+// Recursively strips citation markers/links from every string in a saved
+// drug record, so entries saved before this fix display clean too.
+export function cleanCitationsDeep(v) {
+  if (typeof v === 'string') return /\[\d+|\/goto\?|https?:\/\//.test(v) ? stripCitations(v) : v;
+  if (Array.isArray(v)) return v.map(cleanCitationsDeep);
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) {
+    const out = {};
+    for (const k of Object.keys(v)) out[k] = cleanCitationsDeep(v[k]);
+    return out;
+  }
+  return v;
 }
 
 // Google usually returns the section titles as plain lines ("Adult Dose") or

@@ -41,7 +41,8 @@ function stripParens(s) {
 
 function stripCitations(text) {
   return String(text || '').replace(/\r/g, '\n')
-    .replace(/\[\d+\]\s*\(\s*https?:\/\/[^)]*\)/g, '')
+    .replace(/\[\d+\]\s*\(\s*(?:https?:\/\/|\/goto\?)[^)]*\)/g, '')
+    .replace(/\(\s*\/goto\?[^)\s]*\)/g, '')
     .replace(/\(\s*https?:\/\/[^)\s]*\)/g, '')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/\[\d+\]/g, '')
