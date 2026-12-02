@@ -1,10 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Search, Pill, ChevronRight, Syringe, Stethoscope as StethoIcon,
-  PersonStanding, FilePlus2, Calculator,
-  ShieldAlert,
-} from 'lucide-react';
+import { Search, Pill, ChevronRight } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
 import { useAuth } from '../context/AuthContext';
 import { useRecentActivity } from '../hooks/useRecentlyViewed';
@@ -25,14 +21,14 @@ import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
 import { pickDrugOfTheDay } from '../utils/drugOfTheDay';
 
-// ── Explore medical topics: six shortcut cards ────────────────────────────
+// ── Explore medical topics: six shortcut cards (artwork + pastel tint per card) ──
 const TOPICS = [
-  { to: '/conditions',      title: 'Conditions',          sub: 'Diseases & Disorders',   Icon: StethoIcon,     grad: ['#2b86ff', '#0a54d6'] },
-  { to: '/browse',          title: 'Medicines',           sub: 'Drugs & Pharmacology',   Icon: Pill,           grad: ['#22c9ae', '#0a8f86'] },
-  { to: '/systems',         title: 'Browse by System',    sub: 'Browse by anatomical system of the body', Icon: PersonStanding, grad: ['#7a55ea', '#4527b8'] },
-  { to: '/procedures',      title: 'Procedures',          sub: 'Clinical Procedures',    Icon: Syringe,        grad: ['#3fd685', '#12a05e'] },
-  { to: '/essential-drugs', title: 'Essential Drugs',     sub: 'Essential Drugs in Nigeria',  Icon: FilePlus2,      grad: ['#22c4ad', '#0d8f88'] },
-  { to: '/calculators',     title: 'Calculators',         sub: 'Medical Calculators',    Icon: Calculator,     grad: ['#7357ec', '#3f2cc0'] },
+  { to: '/conditions',      title: 'Conditions',      sub: 'Diseases & Disorders',                    icon: 'conditions',  tone: 'blue'   },
+  { to: '/browse',          title: 'Medicines',       sub: 'Drugs & Pharmacology',                    icon: 'medicines',   tone: 'green'  },
+  { to: '/systems',         title: 'Browse by System', sub: 'Browse by anatomical system of the body', icon: 'systems',     tone: 'purple' },
+  { to: '/procedures',      title: 'Procedures',      sub: 'Clinical Procedures',                     icon: 'procedures',  tone: 'amber'  },
+  { to: '/essential-drugs', title: 'Essential Drugs', sub: 'Essential Drugs in Nigeria',              icon: 'essential',   tone: 'lime'   },
+  { to: '/calculators',     title: 'Calculators',     sub: 'Medical Calculators',                     icon: 'calculators', tone: 'violet' },
 ];
 
 const PUBLIC = process.env.PUBLIC_URL || '';
@@ -50,9 +46,9 @@ const toMs = (v) => {
 
 // ── Hero carousel slides ───────────────────────────────────────────────────
 const SLIDES = [
+  { title: 'Lab values,',               accent: 'at your fingertips', body: 'Tests and normal ranges in one place',   cta: 'Open Lab Reference', to: '/labs', art: 'lab' },
   { title: 'Medical knowledge,',        accent: 'within reach',       body: 'Explore trusted medical information',    cta: 'Start Exploring',    to: '/browse' },
   { title: 'Clinical answers,',         accent: 'when you need them', body: 'Ask the AI Clinical Consult',            cta: 'Start Chat',         to: '/ai-consult' },
-  { title: 'Lab values,',               accent: 'at your fingertips', body: 'Tests and normal ranges in one place',   cta: 'Open Lab Reference', to: '/labs' },
 ];
 
 // Pill + avatar colours for the Recently Viewed rows, keyed by system id.
@@ -270,17 +266,15 @@ export default function HomePage() {
     <div className="mi-home">
       <div className="mi-container">
 
+        {/* Hero photo sits behind the header, greeting and search bar */}
+        <div className="mi-hero-art" aria-hidden="true" style={{ backgroundImage: `url(${PUBLIC}/img/mi/hdr-nurse.webp)` }} />
+
         {/* Greeting */}
         <section className="mi-greet">
-          <span className="mi-greet-hello"><span aria-hidden="true">☀️</span> {greeting()}</span>
+          <span className="mi-greet-hello">{greeting()}</span>
           <h1>Welcome to MedIndex!</h1>
-          <svg className="mi-greet-art" viewBox="0 0 150 90" width="150" height="90" aria-hidden="true">
-            <rect x="28" y="10" width="22" height="64" rx="5" fill="#BBD4FB" />
-            <rect x="7" y="31" width="64" height="22" rx="5" fill="#BBD4FB" />
-            <path d="M92 8 C80 8 80 40 94 46 C108 52 122 46 122 30 V8" fill="none" stroke="#0F2A55" strokeWidth="4" strokeLinecap="round" />
-            <path d="M108 50 C108 70 128 74 136 62" fill="none" stroke="#0F2A55" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="138" cy="58" r="8" fill="#DDE6F2" stroke="#0F2A55" strokeWidth="3" />
-            <circle cx="92" cy="8" r="3.5" fill="#0F2A55" /><circle cx="122" cy="8" r="3.5" fill="#0F2A55" />
+          <svg className="mi-greet-swoosh" viewBox="0 0 176 14" aria-hidden="true">
+            <path d="M3 11 C40 4 100 3 173 5" fill="none" stroke="#f0b734" strokeWidth="3.2" strokeLinecap="round" />
           </svg>
         </section>
 
@@ -411,7 +405,11 @@ export default function HomePage() {
               {current.cta} <ChevronRight size={18} strokeWidth={2.6} />
             </Link>
           </div>
-          <div className="mi-banner-art" aria-hidden="true" style={{ backgroundImage: `url(${PUBLIC}/img/banner-art.webp)` }} />
+          <div
+            className={`mi-banner-art ${current.art === 'lab' ? 'is-photo' : ''}`}
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${PUBLIC}${current.art === 'lab' ? '/img/mi/banner-lab.webp' : '/img/banner-art.webp'})` }}
+          />
           <div className="mi-dots" role="tablist" aria-label="Choose highlight">
             {slides.map((sl, i) => (
               <button
@@ -429,12 +427,12 @@ export default function HomePage() {
 
         {/* Emergency guides: always one tap away, works offline */}
         <Link to="/emergency" className="em-home-tile">
-          <span className="em-home-icon"><ShieldAlert size={30} strokeWidth={2} /></span>
+          <img className="em-home-icon" src={`${PUBLIC}/img/mi/siren.png`} alt="" />
           <span className="em-home-text">
             <span className="em-home-title">Emergency guides</span>
-            <span className="em-home-sub">CPR · Eclampsia · PPH · Malaria · Anaphylaxis</span>
+            <span className="em-home-sub">CPR &bull; Eclampsia &bull; PPH &bull; Malaria &bull; Anaphylaxis</span>
           </span>
-          <ChevronRight size={22} strokeWidth={2.4} />
+          <span className="em-home-chev"><ChevronRight size={20} strokeWidth={2.6} /></span>
         </Link>
 
         {/* Explore medical topics */}
@@ -443,14 +441,14 @@ export default function HomePage() {
           <Link to="/more" className="mi-see-all">View All <ChevronRight size={18} strokeWidth={2.4} /></Link>
         </div>
         <div className="mi-topics">
-          {TOPICS.map(({ to, title, sub, Icon, grad }) => (
-            <Link key={title} to={to} className="mi-topic" style={{ '--grad': gradient(grad), '--glow': `${grad[1]}66` }}>
-              <span className="mi-topic-icon"><Icon size={34} strokeWidth={1.9} /></span>
+          {TOPICS.map(({ to, title, sub, icon, tone }) => (
+            <Link key={title} to={to} className={`mi-topic mi-topic--${tone}`}>
+              <img className="mi-topic-icon" src={`${PUBLIC}/img/mi/topic-${icon}.png`} alt="" />
               <span className="mi-topic-text">
                 <span className="mi-topic-title">{title}</span>
                 <span className="mi-topic-sub">{sub}</span>
               </span>
-              <ChevronRight size={20} strokeWidth={2.4} className="mi-topic-chev" />
+              <ChevronRight size={20} strokeWidth={2.6} className="mi-topic-chev" />
             </Link>
           ))}
         </div>
@@ -496,13 +494,11 @@ export default function HomePage() {
               }
               const drug = item.drug;
               const info = describeDrug(drug);
-              const RowIcon = info.systemId === 'infectious' ? Syringe : Pill;
               return (
                 <Link key={item.key} to={`/drug/${drug.id}`} className="mi-recent-row">
                   <span className="mi-recent-thumb" style={{ background: info.bg, color: info.fg }}>
-                    {(ORGAN_THUMBS[info.systemId] || drug.image_url)
-                      ? <img src={ORGAN_THUMBS[info.systemId] || drug.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />
-                      : <RowIcon size={22} strokeWidth={2.2} />}
+                    <img src={drug.image_url || `${PUBLIC}/img/mi/thumb-pills.webp`} alt="" loading="lazy"
+                      onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = `${PUBLIC}/img/mi/thumb-pills.webp`; }} />
                   </span>
                   <span className="mi-recent-main">
                     <span className="mi-recent-name">{drug.generic_name}</span>

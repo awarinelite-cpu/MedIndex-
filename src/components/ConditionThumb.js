@@ -10,7 +10,8 @@ const PUBLIC = process.env.PUBLIC_URL || '';
 export const ORGAN_THUMBS = {
   respiratory: `${PUBLIC}/img/organ-lungs.webp`,
   cardiovascular: `${PUBLIC}/img/organ-heart.webp`,
-  renal: `${PUBLIC}/img/organ-kidneys.webp`,
+  renal: `${PUBLIC}/img/mi/thumb-kidneys.webp`,
+  dermatological: `${PUBLIC}/img/mi/thumb-skin.webp`,
 };
 
 export default function ConditionThumb({ url, art }) {

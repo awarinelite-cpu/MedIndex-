@@ -10,7 +10,7 @@ import IosInstallModal from './IosInstallModal';
 import AiProviderDropdown from './AiProviderDropdown';
 import BackNavButton from './BackNavButton';
 import OfflineBanner from './OfflineBanner';
-import { LogoMark, HomeGlyph } from './dashboard/DashboardArt';
+import { HomeGlyph } from './dashboard/DashboardArt';
 export default function Layout({ children }) {
   const { user, isAdmin, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
@@ -25,6 +25,14 @@ export default function Layout({ children }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const notifRef = useRef(null);
   const miNotifRef = useRef(null);
+  // Home header sits transparent over the hero photo; it turns solid once the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const location = useLocation();
   const navigate  = useNavigate();
@@ -154,12 +162,12 @@ export default function Layout({ children }) {
       <IosInstallModal open={showIosInstructions} onClose={closeIosInstructions} />
 
       {/* ── Dashboard header (all pages, phones) ─────────────────────────── */}
-      <header className={`mi-header md:hidden ${(path === '/browse' || path === '/conditions') ? 'mi-header--art' : ''}`}>
+      <header className={`mi-header md:hidden ${(path === '/browse' || path === '/conditions') ? 'mi-header--art' : ''} ${isHome ? 'mi-header--home' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
         {!isHome && (
           <BackNavButton fallback="/" className="mi-theme" style={{ flex: '0 0 auto', marginRight: 6 }} />
         )}
         <Link to="/" className="mi-brand" aria-label="MedIndex home">
-          <LogoMark className="mi-brand-logo" />
+          <img src={`${process.env.PUBLIC_URL || ''}/img/mi/logo-book.png`} alt="" className="mi-brand-logo" />
           <span>
             <span className="mi-brand-name" style={{ display: 'block' }}>Med<span>Index</span></span>
             <span className="mi-brand-tag" style={{ display: 'block' }}>Learn &bull; Reference &bull; Excel</span>
@@ -173,7 +181,7 @@ export default function Layout({ children }) {
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {isDark ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
+            {isDark ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2.4} fill="currentColor" />}
           </button>
           <div className="mi-bell-wrap" ref={miNotifRef}>
             <button
@@ -182,7 +190,7 @@ export default function Layout({ children }) {
               onClick={() => setShowNotifications(v => !v)}
               aria-label={notificationCount ? `Notifications (${notificationCount} new)` : 'Notifications'}
             >
-              <Bell size={28} strokeWidth={1.8} />
+              <Bell size={22} strokeWidth={2.2} />
               {notificationCount > 0 && <span className="mi-badge">{notificationCount}</span>}
             </button>
             {showNotifications && (
