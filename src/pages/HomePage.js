@@ -81,7 +81,6 @@ function greeting() {
   return 'Good evening,';
 }
 
-const gradient = ([a, b]) => `linear-gradient(145deg, ${a}, ${b})`;
 
 function RxBadge({ status }) {
   const cls =
