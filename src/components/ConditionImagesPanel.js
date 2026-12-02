@@ -231,9 +231,8 @@ export default function ConditionImagesPanel({ condition, images, onAddUrls, onD
       {hero && list.length > 0 && (
         // Desktop: keep the picture a moderate size, centered (phones stay edge to edge).
         <div className="md:max-w-xl md:mx-auto">
-          {blend
-            ? <div style={BLEND_MASK}><ConditionImageGallery images={list} altBase={condition.label} fullWidth /></div>
-            : <ConditionImageGallery images={list} altBase={condition.label} fullWidth framed />}
+          {/* No border/frame: edges fade into the page background */}
+          <div style={BLEND_MASK}><ConditionImageGallery images={list} altBase={condition.label} fullWidth /></div>
         </div>
       )}
       <div className={hero ? 'px-4 pt-3' : ''}>
