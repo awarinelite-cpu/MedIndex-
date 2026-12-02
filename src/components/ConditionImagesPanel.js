@@ -105,7 +105,7 @@ function ConditionImageGallery({ images, altBase, fullWidth = false, framed = fa
             key={i}
             onClick={() => scrollToIndex(i)}
             aria-label={`Go to picture ${i + 1}`}
-            className={`w-1.5 h-1.5 rounded-full transition-colors ${i === activeIndex ? 'bg-primary-600' : 'bg-drug-border'}`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${i === activeIndex ? 'w-5 bg-gradient-to-r from-violet-500 to-sky-500' : 'w-1.5 bg-drug-border'}`}
           />
         ))}
       </div>
@@ -233,7 +233,7 @@ export default function ConditionImagesPanel({ condition, images, onAddUrls, onD
         <div className="md:max-w-xl md:mx-auto">
           {blend
             ? <div style={BLEND_MASK}><ConditionImageGallery images={list} altBase={condition.label} fullWidth /></div>
-            : <ConditionImageGallery images={list} altBase={condition.label} fullWidth framed={framed} />}
+            : <ConditionImageGallery images={list} altBase={condition.label} fullWidth framed />}
         </div>
       )}
       <div className={hero ? 'px-4 pt-3' : ''}>

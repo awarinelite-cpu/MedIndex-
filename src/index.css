@@ -1351,20 +1351,38 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 .cp-top .cp-hero { margin-bottom: 12px; }
 .cp-content { padding-top: 12px; }
 .cp-pic-frame {
-  margin: 0 2px 10px; padding: 5px; border-radius: 26px;
-  background: linear-gradient(135deg, #7c4dff 0%, #2f80ff 55%, #22d3ee 100%);
-  box-shadow: 0 20px 38px -20px rgba(47, 128, 255, .65), 0 8px 16px -10px rgba(124, 77, 255, .5);
+  position: relative; margin: 4px 2px 14px; padding: 4px; border-radius: 28px;
+  background: linear-gradient(135deg, #7c4dff 0%, #2f80ff 45%, #22d3ee 75%, #7c4dff 100%);
+  background-size: 220% 220%; animation: cp-pic-sheen 9s ease-in-out infinite;
+  box-shadow: 0 22px 44px -22px rgba(47, 128, 255, .7), 0 10px 20px -12px rgba(124, 77, 255, .55);
+  transition: transform .35s ease, box-shadow .35s ease;
 }
+.cp-pic-frame::before { /* soft colored glow behind the card */
+  content: ''; position: absolute; inset: 10px -6px -10px; z-index: -1; border-radius: 32px;
+  background: linear-gradient(135deg, rgba(124,77,255,.45), rgba(34,211,238,.45));
+  filter: blur(26px); opacity: .55;
+}
+.cp-pic-frame:hover { transform: translateY(-3px); box-shadow: 0 30px 54px -22px rgba(47, 128, 255, .8), 0 12px 24px -12px rgba(124, 77, 255, .6); }
 .cp-pic-frame-inner {
-  position: relative; overflow: hidden; border-radius: 21px; background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6);
+  position: relative; overflow: hidden; border-radius: 24px; background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 0 18px rgba(47, 128, 255, .08);
 }
-.cp-pic-frame-inner::after {
+.cp-pic-frame-inner img { transition: transform .6s ease; }
+.cp-pic-frame:hover .cp-pic-frame-inner img { transform: scale(1.035); }
+.cp-pic-frame-inner::after { /* glossy top shine + gentle bottom vignette */
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 28%);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 26%),
+    linear-gradient(0deg, rgba(15,27,51,.10) 0%, rgba(15,27,51,0) 22%);
+}
+@keyframes cp-pic-sheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-pic-frame { animation: none; transition: none; }
+  .cp-pic-frame-inner img { transition: none; }
 }
 .dark .cp-pic-frame-inner { background: #0f1b33; }
-.dark .cp-pic-frame { box-shadow: 0 20px 38px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255,255,255,.06); }
+.dark .cp-pic-frame { box-shadow: 0 22px 40px -20px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255,255,255,.06); }
+.dark .cp-pic-frame::before { opacity: .3; }
 
 /* ═══ Offline status pill ═══════════════════════════════════════════════ */
 .mi-offline-pill {
