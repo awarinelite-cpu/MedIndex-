@@ -1891,3 +1891,106 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 .mi-tab.is-active::after { bottom: calc(var(--u) * 6); width: calc(var(--u) * 130); height: max(3px, calc(var(--u) * 8)); margin-left: calc(var(--u) * -65); background: #0a1d5c; }
 .dark .mi-tab.is-active::after { background: var(--mi-ink); }
 .mi-banner-art { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32%); mask-image: linear-gradient(90deg, transparent 0, #000 32%); }
+
+
+/* ===========================================================================
+   Dashboard v2 — inner pages. Carries the home dashboard's look (near-white
+   page that continues the header colour, borderless cards with soft shadows,
+   navy floating banners, shadowed pill fields, navy primary buttons) to every
+   page rendered inside <main class="mi-page">. Phones only: the desktop
+   layout keeps its own chrome. Placed last so it wins over the earlier rules.
+   =========================================================================== */
+@media (max-width: 767px) {
+  .mi-page {
+    --mi-btn: #0a1f5c;
+    --mi-card-r: max(16px, calc(var(--u) * 44));
+    background-color: #fbfbfd;
+    background-image: linear-gradient(180deg, #f3f6fc 0, #fbfbfd 240px);
+  }
+  .dark .mi-page {
+    background-color: #0b1220;
+    background-image: linear-gradient(180deg, #0f1c36 0, #0b1424 320px, #0b1220 640px);
+  }
+  .mi-page h1 { color: var(--mi-ink); letter-spacing: -.2px; }
+
+  /* hero banners: the dashboard's navy floating card instead of a bright full-bleed block */
+  .mi-page section[class*="from-primary-900"] {
+    margin: calc(var(--u) * 24) calc(var(--u) * 35) 0;
+    border-radius: calc(var(--u) * 40);
+    background: linear-gradient(100deg, #061a40 0%, #0a2a63 50%, #0c3a82 100%);
+    box-shadow: 0 14px 26px -16px rgba(6, 26, 64, .85);
+    overflow: hidden;
+  }
+  .mi-page section[class*="from-primary-900"] .text-primary-200,
+  .mi-page section[class*="from-primary-900"] .text-primary-100 { color: rgba(255, 255, 255, .88); }
+
+  /* cards: borderless white with the dashboard's soft shadow */
+  .mi-page .section-card,
+  .mi-page .bg-white.rounded-xl:not([class*="max-h-"]),
+  .mi-page .bg-white.rounded-2xl:not([class*="max-h-"]) {
+    border-color: transparent;
+    border-radius: var(--mi-card-r);
+    box-shadow: 0 3px 12px -5px rgba(10, 29, 87, .22);
+  }
+  .dark .mi-page .section-card,
+  .dark .mi-page .bg-white.rounded-xl:not([class*="max-h-"]),
+  .dark .mi-page .bg-white.rounded-2xl:not([class*="max-h-"]) { border-color: var(--mi-line); box-shadow: none; }
+  @media (hover: hover) {
+    .mi-page .section-card:hover { box-shadow: 0 6px 16px -6px rgba(10, 29, 87, .3); }
+  }
+
+  /* fields: shadowed pills like the dashboard search bar */
+  .mi-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  .mi-page select {
+    border-color: transparent;
+    box-shadow: 0 6px 18px -10px rgba(10, 29, 87, .4), 0 0 0 1px rgba(10, 29, 87, .06);
+  }
+  .mi-page textarea {
+    border-color: transparent;
+    border-radius: 22px;
+    box-shadow: 0 6px 18px -10px rgba(10, 29, 87, .4), 0 0 0 1px rgba(10, 29, 87, .06);
+  }
+  .dark .mi-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  .dark .mi-page select,
+  .dark .mi-page textarea { border-color: var(--mi-line); box-shadow: none; }
+  .mi-page input:focus, .mi-page select:focus, .mi-page textarea:focus {
+    border-color: transparent;
+    box-shadow: 0 0 0 2px var(--mi-blue);
+  }
+
+  /* primary buttons: the dashboard's navy; the rest keep their capsule shape */
+  .mi-page .bg-primary-600, .mi-page .bg-primary-700, .mi-page .btn-primary { background-color: var(--mi-btn); }
+  .mi-page button.cp-chip.is-on { background: var(--mi-btn); border-color: var(--mi-btn); }
+
+  .mi-page section[class*="from-primary-900"] h1,
+  .mi-page section[class*="from-primary-900"] h2 { color: #fff; }
+
+  /* search wrappers draw their own pill, so the field inside stays flat */
+  .mi-page :is(.bx-search, .mi-cond-search, .cp-search, .em-search) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]) {
+    border-color: transparent; box-shadow: none;
+  }
+  .mi-cond-search, .mi-page .bx-search, .mi-page .cp-search { box-shadow: 0 6px 18px -10px rgba(10, 29, 87, .4), 0 0 0 1px rgba(10, 29, 87, .06); }
+
+  /* soften the blue wave backdrops so they sit on the near-white page */
+  .bx-waves, .mi-cond-waves { opacity: .6; }
+
+  /* emergency pages: the dashboard's soft pink tile rather than a saturated red block */
+  .em-hero {
+    background: linear-gradient(100deg, #fbd4d2 0%, #fcdcda 55%, #fde5e4 100%); color: #a30f2d;
+    border-radius: var(--mi-card-r); box-shadow: 0 8px 18px -14px rgba(163, 15, 45, .55);
+  }
+  .em-hero h1 { color: #a30f2d; }
+  .em-hero p { color: #8c1230; opacity: 1; }
+  .dark .em-hero { background: rgba(240, 90, 90, .16); color: #ff9aa6; }
+  .dark .em-hero h1, .dark .em-hero p { color: #ff9aa6; }
+
+  /* admin screens: same navy as the dashboard banner */
+  .mi-admin-header { background: linear-gradient(100deg, #061a40 0%, #0a2a63 50%, #0c3a82 100%); border-radius: 0 0 calc(var(--u) * 40) calc(var(--u) * 40); }
+
+  /* offline page action: navy like the other primary buttons */
+  .mi-page button.mi-off-btn:not(.underline):not([class*="underline"]) { background-image: none; background-color: var(--mi-btn); }
+
+  /* footer sits on the same page colour instead of a white strip */
+  .mi-footer { background: #fbfbfd; border-top: 0; }
+  .dark .mi-footer { background: #0b1220; }
+}

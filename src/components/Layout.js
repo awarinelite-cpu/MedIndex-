@@ -346,7 +346,7 @@ export default function Layout({ children }) {
       </main>
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
-      <footer className="bg-white border-t border-drug-border py-6 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6">
+      <footer className="mi-footer bg-white border-t border-drug-border py-6 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6">
         <div className="max-w-7xl mx-auto px-4 text-center text-sm text-drug-muted">
           <div className="flex items-center justify-center gap-2 mb-1">
             <Pill className="w-4 h-4" />

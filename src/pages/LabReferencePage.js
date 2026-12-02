@@ -37,7 +37,7 @@ const TOTAL_PARAMS = LABS.reduce((s, l) => s + 1 + (l.children?.length || 0), 0)
 const THEMES = {
   light: {
     pageBg: 'transparent',
-    headerBg: 'linear-gradient(100deg, #d3e6ff 0%, #e7f2ff 48%, #c7ddfa 100%)',
+    headerBg: 'linear-gradient(180deg, #f3f6fc 0%, #edf2fc 100%)',
     headerBorder: '#e0e9f6',
     textHeading: '#0b2a66',
     textPrimary: '#0b2a66',
@@ -50,7 +50,7 @@ const THEMES = {
     innerCardBorder: 'rgba(23,105,224,.10)',
     inputBg: '#ffffff',
     inputBorder: '#e0e9f6',
-    chipInactiveBg: '#e8f1ff',
+    chipInactiveBg: '#e2edfd',
     chipInactiveText: '#3b5073',
     activeAllBg: '#1769e0',
     normalValueColor: '#059669',
