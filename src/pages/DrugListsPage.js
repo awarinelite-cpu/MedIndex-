@@ -16,7 +16,7 @@ import {
   BookMarked, Plus, Trash2, ChevronRight,
   Edit2, Check, X, Pill, ClipboardList, Calendar,
 } from 'lucide-react';
-import { ListsBackdrop, LISTS_BLUE } from '../components/ListsUi';
+import { ListsBackdrop } from '../components/ListsUi';
 
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
 function useUserLists(uid) {
@@ -143,7 +143,7 @@ export default function DrugListsPage() {
         <button
           onClick={() => setCreating(true)}
           className="flex items-center gap-2 px-4 py-2.5 text-white rounded-full font-bold text-sm shadow-md flex-shrink-0"
-          style={{ background: `linear-gradient(135deg, ${LISTS_BLUE}, #2F80ED)` }}
+          style={{ background: `linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)` }}
         >
           <Plus className="w-4 h-4" /> New List
         </button>

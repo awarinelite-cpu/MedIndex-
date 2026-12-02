@@ -217,7 +217,7 @@ export default function ProfilePage() {
             type="submit"
             disabled={saving}
             className="w-full flex items-center justify-center gap-2 rounded-full py-3.5 text-white font-bold text-[16px] shadow-md disabled:opacity-60"
-            style={{ background: `linear-gradient(135deg, ${LISTS_BLUE}, #2F80ED)` }}
+            style={{ background: `linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)` }}
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
             {saving ? 'Saving…' : 'Save changes'}

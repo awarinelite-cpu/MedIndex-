@@ -34,7 +34,7 @@ function ClassSweepInsightCard({ allClasses, endpoint }) {
         onClick={() => startClassSweep(allClasses, endpoint)}
         disabled={allClasses.length === 0}
         className="w-full mb-6 flex items-center justify-center gap-2 px-5 py-4 rounded-xl font-bold text-white transition-colors disabled:opacity-50"
-        style={{ background: 'linear-gradient(135deg,#059669,#047857)' }}
+        style={{ background: 'linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)' }}
       >
         <Sparkles className="w-5 h-5" /> AI Insight — Auto-Build All {allClasses.length} Classes
       </button>
@@ -45,7 +45,7 @@ function ClassSweepInsightCard({ allClasses, endpoint }) {
   if (classSweepRunning) {
     return (
       <div className="mb-6 bg-white border-2 border-green-300 rounded-xl overflow-hidden shadow-lg">
-        <div className="bg-gradient-to-r from-green-600 to-emerald-700 px-5 py-4 text-white">
+        <div className="px-5 py-4 text-white" style={{ background: 'linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)' }}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <RefreshCw className="w-5 h-5 flex-shrink-0 animate-spin" />

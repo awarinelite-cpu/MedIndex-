@@ -1081,7 +1081,7 @@ export default function AdminPage() {
               ))}
             </div>
             <div style={{display:'flex',gap:10,marginTop:24}}>
-              <button onClick={saveEdit} disabled={saving} style={{flex:1,padding:'12px',background:saving?'#94A3B8':'linear-gradient(100deg,#0a4cbd,#2a85f4)',color:'#fff',border:'none',borderRadius:9,fontWeight:700,fontSize:14,cursor:saving?'not-allowed':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
+              <button onClick={saveEdit} disabled={saving} style={{flex:1,padding:'12px',background:saving?'#94A3B8':'linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)',color:'#fff',border:'none',borderRadius:9,fontWeight:700,fontSize:14,cursor:saving?'not-allowed':'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
                 <Save className="w-4 h-4"/>{saving?'Saving…':'Save Changes'}
               </button>
               <button onClick={()=>setEditingDrug(null)} style={{flex:1,padding:'12px',background:'#F1F5F9',color:'#64748B',border:'none',borderRadius:9,fontWeight:700,fontSize:14,cursor:'pointer'}}>Cancel</button>
@@ -1508,7 +1508,7 @@ export default function AdminPage() {
           <ResetDrugPlacement showToast={showToast} />
 
           {/* Intro banner */}
-          <div className="bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-200 rounded-xl p-5">
+          <div className="bg-white border border-transparent shadow-sm rounded-xl p-5">
             <div className="flex items-start gap-3">
               <Sparkles className="w-6 h-6 text-primary-600 flex-shrink-0 mt-0.5"/>
               <div>
@@ -1649,7 +1649,7 @@ export default function AdminPage() {
       {activeTab === 'conditions' && (
         <div className="space-y-4">
           {/* Intro banner */}
-          <div className="bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-200 rounded-xl p-5">
+          <div className="bg-white border border-transparent shadow-sm rounded-xl p-5">
             <div className="flex items-start gap-3">
               <Stethoscope className="w-6 h-6 text-primary-600 flex-shrink-0 mt-0.5"/>
               <div>
@@ -1766,7 +1766,7 @@ export default function AdminPage() {
       {activeTab === 'clinical' && (
         <div className="space-y-4">
           {/* Intro banner */}
-          <div className="bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-xl p-5">
+          <div className="bg-white border border-transparent shadow-sm rounded-xl p-5">
             <div className="flex items-start gap-3">
               <BookOpen className="w-6 h-6 text-sky-600 flex-shrink-0 mt-0.5"/>
               <div>

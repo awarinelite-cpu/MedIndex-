@@ -5,7 +5,7 @@
 import React from 'react';
 
 export const LISTS_NAVY = '#0A1F5C';
-export const LISTS_BLUE = '#1D5FD1';
+export const LISTS_BLUE = '#0a2a63';
 
 // Each drug row gets its own colour, cycling through this palette.
 const PALETTE = [

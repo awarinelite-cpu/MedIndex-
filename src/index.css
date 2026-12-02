@@ -1994,3 +1994,50 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   .mi-footer { background: #fbfbfd; border-top: 0; }
   .dark .mi-footer { background: #0b1220; }
 }
+
+
+/* ===========================================================================
+   Dashboard v3 — second inner-page pass (phones only). Catches the cards,
+   tinted info panels, tables and status banners that the first pass missed so
+   every screen reads as part of the dashboard.
+   =========================================================================== */
+@media (max-width: 767px) {
+  /* smaller white cards (rounded-lg / bordered) get the same soft-shadow treatment */
+  .mi-page .bg-white.rounded-lg:not(button):not(input):not(select):not([class*="max-h-"]),
+  .mi-page .bg-white.border.rounded-xl:not([class*="max-h-"]) {
+    border-color: transparent;
+    border-radius: var(--mi-card-r);
+    box-shadow: 0 3px 12px -5px rgba(10, 29, 87, .22);
+  }
+  .dark .mi-page .bg-white.rounded-lg:not(button):not(input):not(select) { border-color: var(--mi-line); box-shadow: none; }
+
+  /* tinted blue/green/purple info panels -> the dashboard's pale blue tile */
+  .mi-page :is(.bg-primary-50, .bg-blue-50, .bg-sky-50, .bg-indigo-50, .bg-purple-50, .bg-green-50, .bg-emerald-50):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+    background-color: #eef3fc;
+    border-color: transparent;
+    border-radius: var(--mi-card-r);
+  }
+  .dark .mi-page :is(.bg-primary-50, .bg-blue-50, .bg-sky-50, .bg-indigo-50, .bg-purple-50, .bg-green-50, .bg-emerald-50):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+    background-color: rgba(77, 148, 255, .12);
+  }
+
+  /* progress / sweep cards that used a coloured outline */
+  .mi-page [class*="border-green-300"], .mi-page [class*="border-primary-200"] { border-color: transparent; }
+
+  /* tables: borderless rows inside a soft card */
+  .mi-page table { border-collapse: separate; border-spacing: 0; }
+  .mi-page thead th { background: #eef3fc; color: var(--mi-ink); }
+  .dark .mi-page thead th { background: rgba(77, 148, 255, .12); }
+  .mi-page tbody tr + tr td { border-top: 1px solid var(--mi-line); }
+
+  /* secondary buttons: pale tile with navy text, same family as the dashboard shortcuts */
+  .mi-page button.bg-primary-50, .mi-page button.bg-primary-100,
+  .mi-page a.bg-primary-50, .mi-page a.bg-primary-100 { background-color: #e7eefb; color: var(--mi-btn); }
+
+  /* links and accent text follow the navy */
+  .mi-page .text-primary-600, .mi-page .text-primary-700 { color: #0a2a63; }
+  .dark .mi-page .text-primary-600, .dark .mi-page .text-primary-700 { color: var(--mi-blue); }
+
+  /* modal dialogs: same large radius as cards */
+  .mi-page [role="dialog"] { border-radius: var(--mi-card-r); }
+}

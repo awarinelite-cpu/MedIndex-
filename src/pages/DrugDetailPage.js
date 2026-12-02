@@ -1870,7 +1870,7 @@ function Sheet({ title, onClose, children }) {
       >
         <div
           className="flex items-center justify-between gap-3 px-4 py-3 text-white flex-shrink-0"
-          style={{ background: `linear-gradient(135deg, ${NAVY}, #1D5FD1)` }}
+          style={{ background: `linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)` }}
         >
           <h2 className="text-lg font-extrabold tracking-tight">{title}</h2>
           <button

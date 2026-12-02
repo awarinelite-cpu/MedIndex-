@@ -12,7 +12,7 @@ export default function UserAuthPage() {
   // Light = the new MedIndex login look; navy kept for dark mode.
   const pal = isDark
     ? { page: 'linear-gradient(135deg, #0B1F3A 0%, #0D2D5E 55%, #0B3A5E 100%)', med: '#fff', tag: '#94A3B8', tabsBg: 'rgba(255,255,255,0.08)', tabsBorder: 'rgba(255,255,255,0.12)', tabOff: '#94A3B8', foot: '#94A3B8' }
-    : { page: 'linear-gradient(180deg, #e6efff 0, #f3f7ff 38%, #ffffff 75%)', med: '#0b1d4d', tag: '#44556f', tabsBg: 'rgba(255,255,255,0.75)', tabsBorder: '#cfe0fb', tabOff: '#0b1d4d', foot: '#44556f' };
+    : { page: 'linear-gradient(180deg, #f3f6fc 0, #fbfbfd 240px)', med: '#0b1d4d', tag: '#44556f', tabsBg: 'rgba(255,255,255,0.75)', tabsBorder: '#cfe0fb', tabOff: '#0b1d4d', foot: '#44556f' };
   const [mode,     setMode]     = useState('login');
   const [name,     setName]     = useState('');
   const [email,    setEmail]    = useState('');
@@ -177,7 +177,7 @@ export default function UserAuthPage() {
                 onClick={() => switchMode(m)}
                 style={{
                   ...flat, flex: 1, height: 46, padding: '0 8px', borderRadius: 32, border: 'none', cursor: 'pointer',
-                  background: on ? 'linear-gradient(100deg,#0a4cbd,#2a85f4)' : 'transparent',
+                  background: on ? 'linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)' : 'transparent',
                   color: on ? '#fff' : pal.tabOff,
                   boxShadow: on ? '0 8px 16px -8px rgba(10,76,189,0.7)' : 'none',
                   fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center',
@@ -198,7 +198,7 @@ export default function UserAuthPage() {
           border: isDark ? 'none' : '1px solid #e3ecf9'
         }}>
           <div style={{ display: 'flex', gap: 14, marginBottom: 22 }}>
-            <span style={{ width: 4, borderRadius: 4, background: 'linear-gradient(180deg,#1565d8,#2a85f4)', flexShrink: 0 }} />
+            <span style={{ width: 4, borderRadius: 4, background: 'linear-gradient(180deg, #0a2a63, #0c3a82)', flexShrink: 0 }} />
             <div>
               <h2 style={{ fontSize: 28, fontWeight: 800, margin: '0 0 4px', color: NAVY, letterSpacing: '-0.6px', lineHeight: 1.15 }}>
                 {mode === 'login' ? <>Welcome back <span role="img" aria-label="waving hand">{'👋'}</span></> : 'Create your account'}
@@ -285,7 +285,7 @@ export default function UserAuthPage() {
             {/* Submit */}
             <button type="submit" disabled={loading} style={{
               ...flat, position: 'relative', width: '100%', height: 56,
-              background: loading ? '#94A3B8' : 'linear-gradient(100deg,#0a47b8,#1b8dff)',
+              background: loading ? '#94A3B8' : 'linear-gradient(100deg, #061a40 0%, #0a2a63 55%, #0c3a82 100%)',
               color: '#fff', border: 'none', borderRadius: 32,
               boxShadow: loading ? 'none' : '0 14px 24px -12px rgba(10,76,189,0.75)',
               fontWeight: 700, fontSize: 18, cursor: loading ? 'not-allowed' : 'pointer',
