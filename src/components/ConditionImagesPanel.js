@@ -229,9 +229,12 @@ export default function ConditionImagesPanel({ condition, images, onAddUrls, onD
       onPaste={isAdmin ? handlePasteEvent : undefined}
     >
       {hero && list.length > 0 && (
-        blend
-          ? <div style={BLEND_MASK}><ConditionImageGallery images={list} altBase={condition.label} fullWidth /></div>
-          : <ConditionImageGallery images={list} altBase={condition.label} fullWidth framed={framed} />
+        // Desktop: keep the picture a moderate size, centered (phones stay edge to edge).
+        <div className="md:max-w-xl md:mx-auto">
+          {blend
+            ? <div style={BLEND_MASK}><ConditionImageGallery images={list} altBase={condition.label} fullWidth /></div>
+            : <ConditionImageGallery images={list} altBase={condition.label} fullWidth framed={framed} />}
+        </div>
       )}
       <div className={hero ? 'px-4 pt-3' : ''}>
       {!hero && (
