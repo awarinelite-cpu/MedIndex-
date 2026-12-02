@@ -524,6 +524,11 @@ a[class*="bg-"][class*="px-"][class*="rounded"]:active {
   box-shadow: 0 18px 32px -18px rgba(6, 35, 92, .9), inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
 .mi-banner-text { position: relative; z-index: 1; max-width: 66%; animation: mi-banner-in .45s ease both; }
+@keyframes mi-banner-in-next { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes mi-banner-in-prev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.mi-banner-text[data-dir='next'] { animation: mi-banner-in-next .35s ease both; }
+.mi-banner-text[data-dir='prev'] { animation: mi-banner-in-prev .35s ease both; }
+@media (prefers-reduced-motion: reduce) { .mi-banner-text[data-dir] { animation: none; } }
 .mi-banner h2 { font-size: clamp(21px, 6.4vw, 30px); font-weight: 800; line-height: 1.12; letter-spacing: -.4px; color: #fff; }
 .mi-banner h2 span { display: block; color: #27e1c6; }
 .mi-banner h2 span::after { content: ""; display: block; width: 56px; height: 3px; margin-top: 8px; border-radius: 2px; background: #27e1c6; }

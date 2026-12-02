@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useDeferredValue } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search, Pill, ChevronRight, Syringe, Stethoscope as StethoIcon,
@@ -129,6 +129,26 @@ export default function HomePage() {
     return () => clearTimeout(t);
   }, [slide, slides.length]);
   const current = slides[slide] || slides[0];
+
+  // Swipe/drag the banner left or right to change slide (vertical scroll still works).
+  const [dir, setDir] = useState('next');
+  const drag = useRef({ x: 0, y: 0, active: false, moved: false });
+  const go = (delta) => {
+    setDir(delta > 0 ? 'next' : 'prev');
+    setSlide(i => (i + delta + slides.length) % slides.length);
+  };
+  const onPointerDown = (e) => { drag.current = { x: e.clientX, y: e.clientY, active: true, moved: false }; };
+  const onPointerUp = (e) => {
+    const d = drag.current;
+    if (!d.active) return;
+    d.active = false;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      d.moved = true; // swallow the click that follows a swipe
+      go(dx < 0 ? 1 : -1);
+    }
+  };
 
   // Recently viewed feed: drugs and conditions the person opened, plus drugs
   // and conditions recently added or edited. Newest first, one row per item.
@@ -372,8 +392,16 @@ export default function HomePage() {
         )}
 
         {/* Hero carousel */}
-        <section className="mi-banner" aria-roledescription="carousel" aria-label="Highlights">
-          <div className="mi-banner-text" key={slide}>
+        <section
+          className="mi-banner" aria-roledescription="carousel" aria-label="Highlights"
+          style={{ touchAction: 'pan-y', userSelect: 'none' }}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => { drag.current.active = false; }}
+          onClickCapture={(e) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); drag.current.moved = false; } }}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <div className="mi-banner-text" key={slide} data-dir={dir}>
             <h2>
               {current.title}
               <span>{current.accent}</span>
@@ -393,7 +421,7 @@ export default function HomePage() {
                 aria-selected={i === slide}
                 aria-label={`Show highlight ${i + 1}`}
                 className={`mi-dot ${i === slide ? 'is-on' : ''}`}
-                onClick={() => setSlide(i)}
+                onClick={() => { setDir(i >= slide ? 'next' : 'prev'); setSlide(i); }}
               />
             ))}
           </div>
