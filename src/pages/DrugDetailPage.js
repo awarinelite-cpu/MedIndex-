@@ -5,8 +5,7 @@ import {
   FlaskConical, ChevronLeft, Stethoscope, ClipboardList, Check, X, Plus,
   Sparkles, RefreshCw, Save, ImageIcon, Volume2, Share2, Loader2,
   Upload, ClipboardPaste, Tag, ChevronRight, Trash2, ImagePlus,
-  ChevronDown, ShieldCheck, Info, Users, FileText, Atom, CheckCircle2,
-  BookOpen, Dumbbell, Link2, MoreHorizontal,
+  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2,
 } from 'lucide-react';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
 import { useDrugs } from '../hooks/useDrugs';
@@ -431,7 +430,7 @@ function speakDrugName(name) {
   window.speechSynthesis.speak(utterance);
 }
 
-function NamePronunciation({ drug, onFilled, className = '' }) {
+function NamePronunciation({ drug, onFilled }) {
   const { provider } = useAiProvider();
   const [state, setState] = useState('idle'); // idle | generating | error
   const [error, setError] = useState('');
@@ -454,7 +453,7 @@ function NamePronunciation({ drug, onFilled, className = '' }) {
   const pron = String(drug.pronunciation || '').replace(/^\/+|\/+$/g, '').trim();
 
   return (
-    <div className={`flex items-center gap-2 flex-wrap mt-1.5 text-primary-600 ${className}`}>
+    <div className="flex items-center gap-2 flex-wrap mt-1.5 text-primary-600">
       {supportsSpeech && (
         <button
           onClick={() => speakDrugName(drug.generic_name)}
@@ -1673,6 +1672,8 @@ const NAVY = '#0B3A82';
 // Tab content reused inside pop-ups: tighter cards, no hover lift.
 const POPUP_TAB = 'space-y-3 [&_.section-card]:!p-4 [&_.section-card]:shadow-none';
 
+const shortRoute = (r) => ROUTE_META[r].label;
+
 // Props that make a div behave like a button. Real <button>s get the app's global
 // fully-round style, so tappable cards use this to keep their rectangular shape.
 const tap = (onClick) => ({
@@ -1684,6 +1685,20 @@ const tap = (onClick) => ({
 
 // AI-generated fields sometimes end with a stray "---" divider; drop it from display.
 const cleanText = (t) => String(t || '').replace(/(^|\s|;|,)-{3,}(?=\s|;|,|$)/g, ' ').replace(/\s+([;,.])/g, '$1').replace(/[;,]\s*$/, '').trim();
+
+function firstLine(text) {
+  return String(text || '').split(/\n|\|/).map(t => t.trim()).filter(Boolean)[0] || '';
+}
+
+// Pulls compact strengths ("250 mg", "500 mg") out of the free-text strength field.
+function strengthTokens(strength) {
+  const text = String(strength || '');
+  const found = text.match(/\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|IU|%)(?:\s?\/\s?\d*\s?m[lL])?/g) || [];
+  const uniq = [...new Set(found.map(t => t.replace(/\s+/g, ' ').trim()))];
+  if (uniq.length) return uniq.slice(0, 3);
+  const line = firstLine(text);
+  return line ? [line.length > 22 ? `${line.slice(0, 22)}…` : line] : [];
+}
 
 function findDrugConditions(drug) {
   const tags = Array.isArray(drug.condition_tags) ? drug.condition_tags : [];
@@ -1701,7 +1716,7 @@ function findDrugConditions(drug) {
   return out;
 }
 
-function DrugHeroImage({ drug, onOpen, banner = false }) {
+function DrugHeroImage({ drug, onOpen }) {
   const images = useMemo(() => getDrugImages(drug), [drug]);
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
@@ -1722,10 +1737,8 @@ function DrugHeroImage({ drug, onOpen, banner = false }) {
   return (
     <div
       aria-label={`Pictures of ${drug.generic_name}`}
-      className={banner
-        ? 'dd2-img'
-        : 'relative w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start rounded-[10px] overflow-hidden border border-primary-100'}
-      style={banner ? undefined : { aspectRatio: images.length > 0 ? frameRatio : 1, background: '#fff' }}
+      className="relative w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start rounded-[10px] overflow-hidden border border-primary-100"
+      style={{ aspectRatio: images.length > 0 ? frameRatio : 1, background: '#fff' }}
     >
       {images.length > 0 ? (
         <div
@@ -1770,32 +1783,26 @@ function DrugHeroImage({ drug, onOpen, banner = false }) {
   );
 }
 
-// Collapsible colour card: icon badge + title + chevron header, text body, "Read more" opens the full content.
-function DdSection({ tone, icon: Icon, title, preview, onClick }) {
-  const [open, setOpen] = useState(true);
+// One tappable summary row: icon, title, two-line preview. Tapping opens the full content.
+function InfoRow({ icon: Icon, color, title, preview, onClick }) {
   return (
-    <div className={`dd2-card dd2-${tone}`}>
-      <div {...tap(() => setOpen(o => !o))} aria-expanded={open} aria-label={`${open ? 'Collapse' : 'Expand'} ${title}`} className="dd2-card-head">
-        <span className="dd2-badge"><Icon /></span>
-        <span className="dd2-card-title">{title}</span>
-        <ChevronDown className={`dd2-chev ${open ? 'is-open' : ''}`} />
-      </div>
-      {open && (
-        <div className="dd2-card-body">
-          <p className="dd2-card-text">{preview || 'Nothing recorded yet. Tap Read more.'}</p>
-          <button type="button" onClick={onClick} className="dd2-more">
-            <BookOpen /> Read more <ChevronRight />
-          </button>
-        </div>
-      )}
+    <div
+      {...tap(onClick)}
+      className="cursor-pointer w-full flex items-start gap-3 text-left bg-white border border-primary-100 rounded-[10px] px-3 py-2 shadow-sm hover:bg-primary-50/50 transition-colors"
+    >
+      <Icon className="w-7 h-7 mt-0.5 flex-shrink-0" style={{ color }} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-base sm:text-lg font-extrabold leading-tight" style={{ color: 'var(--navy-text)' }}>{title}</span>
+        <span className="line-clamp-2 text-[0.8125rem] sm:text-sm text-drug-text leading-snug mt-0.5">
+          {preview || <span className="text-drug-muted">Tap to view</span>}
+        </span>
+        {preview && preview.length > 90 && (
+          <span className="block text-[0.75rem] font-semibold text-primary-700 mt-0.5">Read more ›</span>
+        )}
+      </span>
     </div>
   );
 }
-
-const DD_TAB_ICON = {
-  overview: FileText, dosage: ShieldCheck, safety: AlertTriangle, interactions: Link2,
-  pharmacology: MoreHorizontal, nursing: Stethoscope, 'ai-insights': Sparkles,
-};
 
 // Conservative caution flag read from the record's own wording. It only ever
 // raises a red/amber dot when the text clearly says so; it never shows "safe".
@@ -1822,11 +1829,17 @@ function PopulationTile({ emoji, label, onClick, flag }) {
     <div
       {...tap(onClick)}
       aria-label={meta ? `${label}: ${meta.label}` : label}
-      className="dd2-chip"
+      className="relative cursor-pointer flex flex-col items-center justify-center gap-1 py-2 rounded-[8px] bg-primary-50 border border-primary-100 hover:bg-primary-100 transition-colors"
     >
-      <span className="dd2-chip-emoji">{emoji}</span>
-      <span>{label}</span>
-      {meta && <span title={meta.label} className="dd2-chip-dot" style={{ background: meta.color }} />}
+      {meta && (
+        <span
+          title={meta.label}
+          className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
+          style={{ background: meta.color }}
+        />
+      )}
+      <span className="text-2xl leading-none">{emoji}</span>
+      <span className="text-[0.8125rem] sm:text-sm font-semibold text-drug-text">{label}</span>
     </div>
   );
 }
@@ -2252,49 +2265,70 @@ export default function DrugDetailPage() {
   );
 
   return (
-    <div className="dd2-root max-w-3xl lg:max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6">
-      {/* Back (desktop only; phones use the header's back arrow) */}
-      <button
-        type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))}
-        className="hidden md:inline-flex items-center gap-1 text-sm font-semibold mb-3 px-2 py-1.5 rounded-full text-primary-800 hover:bg-primary-50"
-      >
-        <ChevronLeft className="w-5 h-5" /> Back
-      </button>
-
-      {/* Hero */}
-      <section ref={heroRef} className="dd2-hero">
-        <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} banner />
-        <div className="dd2-actions">
+    <div className="max-w-3xl lg:max-w-6xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-6">
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] text-white mb-3" style={{ background: NAVY }}>
+        <button
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))}
+          className="inline-flex items-center gap-1 text-sm font-semibold px-1 py-1.5 rounded-full hover:bg-white/10 transition-colors"
+        >
+          <ChevronLeft className="w-5 h-5" /> Back
+        </button>
+        <div className="flex items-center gap-1.5 text-lg font-bold">
+          <Activity className="w-6 h-6" /> <span className="hidden min-[380px]:inline">MedIndex</span>
+        </div>
+        <div className="flex items-center gap-1.5">
           <ShareDrugButton drug={drug} bar />
           <FavouriteHeart bar item={{ type: 'drug', refId: drug.id, name: drug.generic_name, subtitle: getDisplayDrugClass(drug) }} />
           <AddToListButton drug={drug} bar />
         </div>
-        <div className="dd2-body">
-          <div className="dd2-namerow">
-            <h1 className="dd2-title">{drug.generic_name}</h1>
-            <span className={`dd2-status ${drug.prescription_status === 'Controlled' ? 'is-red' : ''}`}>
-              <CheckCircle2 />
+      </div>
+
+      {/* Hero */}
+      <div ref={heroRef} className="flex gap-3 mb-3">
+        <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
+            <span className={`inline-flex items-center gap-1 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
+              drug.prescription_status === 'Controlled' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+            }`}>
+              <CheckCircle2 className="w-4 h-4" />
               {drug.prescription_status === 'OTC' ? 'OTC' : drug.prescription_status === 'Controlled' ? 'Controlled' : 'Prescription'}
             </span>
           </div>
 
-          <div className="dd2-brands"><BrandsButton drug={drug} onFilled={handleSectionFilled} drugs={drugs} /></div>
+          <div className="mt-1.5"><BrandsButton drug={drug} onFilled={handleSectionFilled} drugs={drugs} /></div>
 
-          <div className="dd2-class">
-            <FlaskConical />
+          <div className="flex items-start gap-2 mt-2">
+            <FlaskConical className="w-6 h-6 flex-shrink-0" style={{ color: 'var(--navy-text)' }} />
             <div className="min-w-0">
-              <Link to={`/browse?class=${encodeURIComponent(drug.drug_class || '')}`} className="dd2-class-main">
+              <Link to={`/browse?class=${encodeURIComponent(drug.drug_class || '')}`} className="block text-base sm:text-xl font-extrabold leading-tight hover:underline" style={{ color: 'var(--navy-text)' }}>
                 {getDisplayDrugClass(drug)}
               </Link>
               {drug.drug_subclass && drug.drug_subclass !== drug.drug_class && (
-                <div className="dd2-class-sub">{drug.drug_subclass}</div>
+                <div className="text-sm sm:text-base text-drug-muted leading-tight">{drug.drug_subclass}</div>
               )}
             </div>
           </div>
 
-          <NamePronunciation drug={drug} onFilled={handleSectionFilled} className="dd2-pron" />
+          <NamePronunciation drug={drug} onFilled={handleSectionFilled} />
 
+          {(detectedRoutes.length > 0 || drug.strength) && (
+            <div className="mt-2 inline-flex max-w-full items-center rounded-full border border-primary-100 bg-primary-50/70 text-xs sm:text-sm font-semibold text-drug-text divide-x divide-primary-200 overflow-hidden">
+              {detectedRoutes.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap">
+                  <Pill className="w-4 h-4 text-primary-600" /> {detectedRoutes.slice(0, 2).map(shortRoute).join(', ')}
+                </span>
+              )}
+              {drug.strength && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 min-w-0">
+                  <PlusSquare className="w-4 h-4 text-primary-600 flex-shrink-0" />
+                  <span className="truncate">{strengthTokens(drug.strength).join(' • ')}</span>
+                </span>
+              )}
+            </div>
+          )}
           {(hasBoxedWarning || pregCat || provenance) && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {hasBoxedWarning && (
@@ -2315,41 +2349,41 @@ export default function DrugDetailPage() {
             </div>
           )}
           {drug.source && isAdmin && (
-            <p className="text-[0.625rem] mt-1 uppercase tracking-wide" style={{ color: '#9db3dc' }}>Source: {drug.source}</p>
+            <p className="text-[0.625rem] text-drug-muted mt-1 uppercase tracking-wide">Source: {drug.source}</p>
           )}
         </div>
-      </section>
+      </div>
 
       {/* Tabs */}
-      <div className="dd2-tabs-wrap">
-        {showMini && (
-          <div className="flex items-center gap-2 pb-1.5">
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="min-w-0 flex-1 text-left"
-              aria-label="Back to top"
-            >
-              <span className="block text-base font-extrabold leading-tight truncate" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</span>
-              <span className="block text-xs text-drug-muted leading-tight truncate">{getDisplayDrugClass(drug)}</span>
-            </button>
-            <FavouriteHeart item={{ type: 'drug', refId: drug.id, name: drug.generic_name, subtitle: getDisplayDrugClass(drug) }} />
-          </div>
-        )}
-        <div className="dd2-tabs" style={{ scrollbarWidth: 'none' }}>
-          {TABS.map(tab => {
-            const TabIcon = DD_TAB_ICON[tab.id] || tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => goToTab(tab.id)}
-                className={`dd2-tab ${activeTab === tab.id ? 'is-active' : ''}`}
-              >
-                <TabIcon /> {tab.label}
-              </button>
-            );
-          })}
+      <div className="sticky top-0 md:top-16 z-30 -mx-2 sm:mx-0 px-2 sm:px-0 py-1.5 mb-1.5" style={{ background: 'var(--drug-bg)' }}>
+      {showMini && (
+        <div className="flex items-center gap-2 pb-1.5">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="min-w-0 flex-1 text-left"
+            aria-label="Back to top"
+          >
+            <span className="block text-base font-extrabold leading-tight truncate" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</span>
+            <span className="block text-xs text-drug-muted leading-tight truncate">{getDisplayDrugClass(drug)}</span>
+          </button>
+          <FavouriteHeart item={{ type: 'drug', refId: drug.id, name: drug.generic_name, subtitle: getDisplayDrugClass(drug) }} />
         </div>
+      )}
+      <div className="flex rounded-full border border-primary-100 bg-primary-50/70 p-1 overflow-x-auto shadow-sm" style={{ scrollbarWidth: 'none' }}>
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => goToTab(tab.id)}
+            className={`flex-1 flex-shrink-0 min-h-[44px] px-3 py-2 rounded-full text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+              activeTab === tab.id ? 'text-white shadow' : 'text-primary-900 hover:bg-primary-100'
+            }`}
+            style={activeTab === tab.id ? { background: NAVY } : undefined}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
       </div>
 
       {/* Tab Content */}
@@ -2364,40 +2398,42 @@ export default function DrugDetailPage() {
         {/* ── OVERVIEW ─────────────────────────────────────────────────── */}
         {activeTab === 'overview' && (
           <div className="space-y-2.5">
-            <DdSection tone="blue" icon={Info} title="Overview" preview={cleanText(drug.overview)} onClick={() => setSheet('overview')} />
-            <DdSection
-              tone="green" icon={Dumbbell} title="Strength"
+            <InfoRow icon={Info} color="#1D4ED8" title="Overview" preview={cleanText(drug.overview)} onClick={() => setSheet('overview')} />
+            <InfoRow
+              icon={PlusSquare} color="#1D4ED8" title="Strength"
               preview={drug.strength ? `Available in ${drug.strength.split('\n').map(l => cleanText(l)).filter(Boolean).join('; ')}` : ''}
               onClick={() => setSheet('strength')}
             />
-            <DdSection
-              tone="amber" icon={ShieldCheck} title="What it's used for"
+            <InfoRow
+              icon={ShieldCheck} color="#1D4ED8" title="What it's used for"
               preview={(() => {
                 const src = drug.indications || drug.primary_indications || '';
                 return splitCSVRespectingParens(cleanText(String(src).replace(/\n|\|/g, ', '))).map(t => t.replace(/\.$/, '')).filter(Boolean).join(', ');
               })()}
               onClick={() => setSheet('uses')}
             />
-            <DdSection tone="purple" icon={Users} title="Administration" preview={cleanText(drug.administration)} onClick={() => setSheet('note')} />
+            <InfoRow icon={FileText} color="#1D4ED8" title="Administration" preview={cleanText(drug.administration)} onClick={() => setSheet('note')} />
+            <InfoRow icon={Atom} color="#1D4ED8" title="Pharmacology" preview={cleanText(drug.pharmacology || drug.mechanism)} onClick={() => setSheet('pharm')} />
 
-            <div className="dd2-pops">
-              <div className="dd2-pops-row">
-                <span className="dd2-pops-title"><Users /> Special Populations</span>
+            <div className="bg-white border border-primary-100 rounded-[10px] px-3 py-2.5 shadow-sm">
+              <div className="flex items-center gap-3 mb-2">
+                <Users className="w-7 h-7" style={{ color: 'var(--blue-text)' }} />
+                <h2 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--navy-text)' }}>Special Populations</h2>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
                 <PopulationTile emoji="🤰" label="Pregnancy" flag={popFlags.pregnancy} onClick={() => setSheet('pregnancy')} />
                 <PopulationTile emoji="🤱" label="Lactation" flag={popFlags.lactation} onClick={() => setSheet('lactation')} />
                 <PopulationTile emoji="👶" label="Pediatric" flag={popFlags.pediatric} onClick={() => setSheet('pediatric')} />
                 <PopulationTile emoji="👴" label="Geriatric" flag={popFlags.geriatric} onClick={() => setSheet('geriatric')} />
               </div>
               {Object.values(popFlags).some(Boolean) && (
-                <div className="dd2-pops-note">
+                <div className="mt-2 flex items-center gap-3 text-[0.6875rem] text-drug-muted">
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ background: '#DC2626' }} /> Avoid</span>
                   <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ background: '#D97706' }} /> Caution</span>
                   <span>Based on the record text. No dot does not mean safe.</span>
                 </div>
               )}
             </div>
-
-            <DdSection tone="sky" icon={Atom} title="Pharmacology" preview={cleanText(drug.pharmacology || drug.mechanism)} onClick={() => setSheet('pharm')} />
 
             <div className="rounded-[10px] border border-primary-200 bg-primary-50/80 overflow-hidden">
               <div
