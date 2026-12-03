@@ -20,6 +20,7 @@ import AddToFavoritesHeart from '../components/AddToFavoritesHeart';
 import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
 import { pickDrugOfTheDay } from '../utils/drugOfTheDay';
+import { getDrugImages } from '../utils/generateDrugImage';
 
 // ── Explore medical topics: six shortcut cards (artwork + pastel tint per card) ──
 const TOPICS = [
@@ -98,6 +99,23 @@ function RxBadge({ status }) {
 // Rows shown under "Recently viewed" before "View All".
 const RECENT_PREVIEW = 6;
 
+// Drug of the Day picture: the drug's own first picture, or the standard drug
+// placeholder when it has none (or the link is broken). Sits in the banner's
+// right-hand art area in place of the generic stethoscope art.
+function DrugOfTheDayArt({ drug }) {
+  const url = getDrugImages(drug)[0]?.url || drug.image_url || '';
+  const placeholder = `${PUBLIC}/img/mi/thumb-pills.webp`;
+  const [failedUrl, setFailedUrl] = useState('');
+  const src = url && failedUrl !== url ? url : placeholder;
+  return (
+    <div className="mi-banner-art is-drug" aria-hidden="true">
+      <span className={`mi-dotd-frame ${src === placeholder ? 'is-placeholder' : ''}`}>
+        <img src={src} alt="" draggable="false" onError={() => setFailedUrl(url || placeholder)} />
+      </span>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { user } = useAuth();
   const { imagesByCondition } = useConditionClinicalInfo();
@@ -118,6 +136,7 @@ export default function HomePage() {
       body: getDisplayDrugClass(dotd),
       cta: 'View drug',
       to: `/drug/${dotd.id}`,
+      drug: dotd,
     },
   ] : SLIDES), [dotd]);
   const [slide, setSlide] = useState(0);
@@ -397,7 +416,7 @@ export default function HomePage() {
           onClickCapture={(e) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); drag.current.moved = false; } }}
           onDragStart={(e) => e.preventDefault()}
         >
-          <div className="mi-banner-text" key={slide} data-dir={dir}>
+          <div className={`mi-banner-text ${current.drug ? 'has-drug-art' : ''}`} key={slide} data-dir={dir}>
             <h2>
               {current.title}
               <span>{current.accent}</span>
@@ -407,11 +426,15 @@ export default function HomePage() {
               {current.cta} <ChevronRight size={18} strokeWidth={2.6} />
             </Link>
           </div>
-          <div
-            className={`mi-banner-art ${current.art === 'lab' ? 'is-photo' : ''}`}
-            aria-hidden="true"
-            style={{ backgroundImage: `url(${PUBLIC}${current.art === 'lab' ? '/img/mi/banner-lab.webp' : '/img/banner-art.webp'})` }}
-          />
+          {current.drug ? (
+            <DrugOfTheDayArt key={current.drug.id} drug={current.drug} />
+          ) : (
+            <div
+              className={`mi-banner-art ${current.art === 'lab' ? 'is-photo' : ''}`}
+              aria-hidden="true"
+              style={{ backgroundImage: `url(${PUBLIC}${current.art === 'lab' ? '/img/mi/banner-lab.webp' : '/img/banner-art.webp'})` }}
+            />
+          )}
           <div className="mi-dots" role="tablist" aria-label="Choose highlight">
             {slides.map((sl, i) => (
               <button

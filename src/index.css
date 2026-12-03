@@ -2171,3 +2171,23 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 .dark .cp-mv-input { background: #0b1220; color: #e9f1ff; border-color: #22314d; }
 .cp-mv-err { margin-top: 8px; font-size: 13px; font-weight: 600; color: #b91c1c; }
 .cp-mv-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+/* Home banner: Drug of the Day picture (or the drug placeholder) in the right-hand art area */
+.mi-banner-art.is-drug {
+  display: flex; align-items: center; justify-content: center;
+  left: auto; right: calc(var(--u) * 38); top: 0; bottom: calc(var(--u) * 34); width: 36%; max-width: none;
+  background: none; -webkit-mask-image: none; mask-image: none;
+}
+.mi-dotd-frame {
+  display: grid; place-items: center; height: min(100%, calc(var(--u) * 230)); aspect-ratio: 1 / 1; max-width: 100%;
+  padding: calc(var(--u) * 14); border-radius: calc(var(--u) * 34); overflow: hidden;
+  background: rgba(255, 255, 255, .96); box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .55), 0 0 0 calc(var(--u) * 5) rgba(255, 255, 255, .18);
+}
+.mi-dotd-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: calc(var(--u) * 20); }
+.mi-dotd-frame.is-placeholder img { object-fit: cover; }
+.mi-banner-text.has-drug-art { max-width: 58%; }
+@media (min-width: 768px) {
+  .mi-banner-art.is-drug { right: 40px; bottom: 40px; width: 34%; }
+  .mi-dotd-frame { height: min(100%, 230px); padding: 14px; border-radius: 28px; }
+  .mi-dotd-frame img { border-radius: 18px; }
+}
