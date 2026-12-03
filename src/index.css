@@ -2055,3 +2055,28 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 .cp-screen .cp-meds-hero::after { opacity: .45; }
 .dark .cp-screen .cp-meds-hero { background: linear-gradient(135deg, #12342a 0%, #17402f 100%); border-color: #1f5a43; }
 .cp-meds-strip .cp-sel-icon { margin-left: auto; }
+
+
+/* ===========================================================================
+   Desktop dashboard — fill the screen.
+   The phone design is drawn on a 480px column and scaled with --u. On desktop
+   the column is widened to the screen (max 1240px) and --u is raised so every
+   piece (banner, tiles, text) keeps the same proportions at a readable size.
+   =========================================================================== */
+@media (min-width: 768px) {
+  .mi-home { --u: 0.72px; --mi-hdr-h: 0px; }
+  .mi-home .mi-container { max-width: min(1240px, 100%); padding: 0 40px; }
+  .mi-hero-art {
+    top: 0; right: 40px; /* positioned inside the centred container */
+    width: calc(var(--u) * 390); height: calc(var(--u) * 236);
+    background-size: 100% auto; background-position: top; /* crop the photo's blank base so the nurse sits on the search bar */
+  }
+  .mi-greet { margin-top: calc(var(--u) * 40); min-height: calc(var(--u) * 252); }
+  .mi-recent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .mi-recent.mi-matches { display: flex; }
+}
+@media (min-width: 1024px) {
+  .mi-home .mi-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mi-recent { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mi-recent.mi-matches { display: flex; }
+}
