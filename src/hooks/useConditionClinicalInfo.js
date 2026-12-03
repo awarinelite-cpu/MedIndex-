@@ -3,6 +3,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firest
 import { db, auth } from '../firebase';
 import { normalizeImageUrl } from '../utils/generateDrugImage';
 import { createDeltaStore, markDeleted } from '../utils/deltaCollection';
+import { cleanCitationsDeep } from '../utils/parseAiDrugDetail';
 
 // One document per condition (doc ID = conditionId), NOT one giant document
 // holding every condition as a map field. The old shape — a single
@@ -45,7 +46,9 @@ function toLiveData(docs) {
   const images = {};
   (docs || []).forEach(({ id, images: imgs, updatedAt: _u, ...fields }) => {
     if (Array.isArray(imgs) && imgs.length > 0) images[id] = imgs;
-    if (hasInfoFields(fields)) info[id] = fields;
+    // Entries saved before citations were stripped still hold "[1] (/goto?url=...)"
+    // links; clean them on read so every screen and export shows plain text.
+    if (hasInfoFields(fields)) info[id] = cleanCitationsDeep(fields);
   });
   return { info, images };
 }

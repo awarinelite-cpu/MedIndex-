@@ -1,3 +1,5 @@
+import { stripCitations } from './parseAiDrugDetail';
+
 // Splits the markdown produced by the 'condition_clinical_info' AI mode into
 // its 7 fixed sections. Mirrors parseConditionInsight's block-splitting
 // approach, but also recognizes "### <Type Name>" sub-headers inside
@@ -43,7 +45,8 @@ export function parseConditionClinicalInfo(text) {
     const key = HEADER_TO_KEY[header];
     if (!key) continue;
     const body = trimmedBlock.replace(/^##\s+.+\n?/, '').trim();
-    result[key] = body;
+    // Google-grounded answers carry "[1] (/goto?url=...)" citation links; keep only the clinical text.
+    result[key] = stripCitations(body).trim();
   }
   return result;
 }
