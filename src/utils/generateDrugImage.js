@@ -152,16 +152,77 @@ function fileToDataUrl(file) {
   });
 }
 
+// Vercel rejects request bodies over ~4.5 MB before our function even runs, and
+// a base64 data: URL is ~33% bigger than the picture. Phone photos and
+// full-screen PNG screenshots routinely cross that line, which showed up as a
+// bare "Failed to upload image." So large pictures are scaled down and
+// re-encoded as JPEG in the browser first. Small pictures, GIFs and SVGs are
+// sent untouched.
+const MAX_SIDE = 1800;
+const SHRINK_ABOVE_CHARS = 1_000_000;   // ~0.75 MB of image data
+const TARGET_CHARS = 3_000_000;         // ~2.2 MB of image data, well under the limit
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not read that picture.'));
+    img.src = src;
+  });
+}
+
+async function shrinkImageDataUrl(dataUrl) {
+  try {
+    const type = (dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);/) || [])[1] || '';
+    if (!type || /gif|svg/.test(type)) return { dataUrl, shrunk: false };
+    const img = await loadImage(dataUrl);
+    const big = Math.max(img.naturalWidth, img.naturalHeight) > MAX_SIDE;
+    if (!big && dataUrl.length <= SHRINK_ABOVE_CHARS) return { dataUrl, shrunk: false };
+
+    const scale = big ? MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight) : 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    let quality = 0.88;
+    let out = canvas.toDataURL('image/jpeg', quality);
+    while (out.length > TARGET_CHARS && quality > 0.5) {
+      quality -= 0.1;
+      out = canvas.toDataURL('image/jpeg', quality);
+    }
+    return out.length < dataUrl.length ? { dataUrl: out, shrunk: true } : { dataUrl, shrunk: false };
+  } catch {
+    return { dataUrl, shrunk: false }; // fall back to the original picture
+  }
+}
+
 // Shared call to our serverless proxy — posts a base64 data: URL and
 // returns the ImgChest-hosted link.
 async function postImageDataUrl(imageDataUrl, filename) {
-  const res = await fetch(apiUrl('/api/imgchest-upload'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ imageDataUrl, filename }),
-  });
+  const prepared = await shrinkImageDataUrl(imageDataUrl);
+  const name = prepared.shrunk && filename
+    ? filename.replace(/\.[^.]+$/, '') + '.jpg'
+    : filename;
+  let res;
+  try {
+    res = await fetch(apiUrl('/api/imgchest-upload'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageDataUrl: prepared.dataUrl, filename: name }),
+    });
+  } catch {
+    throw new Error('Could not reach the server. Check your internet connection and try again.');
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Failed to upload image.');
+  if (!res.ok) {
+    if (data.error) throw new Error(data.error);
+    if (res.status === 413) throw new Error('That picture is too large to upload. Try a smaller one.');
+    throw new Error(`Failed to upload image (server error ${res.status}).`);
+  }
   if (!data.url) throw new Error('Upload succeeded but no image link was returned.');
   return data.url;
 }
