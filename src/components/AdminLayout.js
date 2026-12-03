@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Shield, Upload, LayoutDashboard, Download, X, RefreshCw, LogOut, Users, Image as ImageIcon, Sun, Moon, ClipboardCheck, Sparkles, Menu, ArrowLeft } from 'lucide-react';
+import { Shield, Upload, LayoutDashboard, Download, X, RefreshCw, LogOut, Users, Image as ImageIcon, Sun, Moon, ClipboardCheck, Sparkles, Menu, ArrowLeft, Bell, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDrugs } from '../hooks/useDrugs';
@@ -133,22 +133,61 @@ export default function AdminLayout({ children }) {
         </div>
       )}
 
-      {/* ── Admin Header ─────────────────────────────────────────────────── */}
-      <header className="mi-admin-header sticky top-0 z-40 w-full">
+      {/* ── Admin header (desktop): same light dashboard header as the public site ── */}
+      <header className="mi-header mi-header--admin">
+        <div className="mi-header-left">
+          <button
+            type="button"
+            className="mi-theme mi-menu-btn"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            title="Menu"
+          >
+            <Menu size={22} strokeWidth={2.4} />
+          </button>
+          {location.pathname !== '/admin' && (
+            <BackNavButton fallback="/admin" className="mi-theme" style={{ flex: '0 0 auto', marginRight: 6 }} />
+          )}
+          <Link to="/admin" className="mi-brand" aria-label="Admin dashboard">
+            <img src={`${process.env.PUBLIC_URL || ''}/img/mi/logo-book.png`} alt="" className="mi-brand-logo" />
+            <span>
+              <span className="mi-brand-name" style={{ display: 'block' }}>Med<span>Index</span></span>
+              <span className="mi-brand-tag" style={{ display: 'block' }}>Admin Portal</span>
+            </span>
+          </Link>
+        </div>
+        <div className="mi-header-actions">
+          <button
+            type="button"
+            className="mi-theme"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2.4} fill="currentColor" />}
+          </button>
+          <Link
+            to="/admin/review"
+            className="mi-bell-wrap"
+            aria-label={pendingReviewCount ? `Review queue (${pendingReviewCount} pending)` : 'Review queue'}
+            title="Review queue"
+          >
+            <span className="mi-bell" style={{ display: 'grid' }}>
+              <Bell size={22} strokeWidth={2.2} />
+              {pendingReviewCount > 0 && <span className="mi-badge">{pendingReviewCount}</span>}
+            </span>
+          </Link>
+          <Link to="/admin" className="mi-avatar" aria-label="Admin account" title={user?.email || 'Admin'}>
+            {user?.photoURL ? <img src={user.photoURL} alt="" /> : <User size={38} strokeWidth={0} fill="currentColor" />}
+          </Link>
+        </div>
+      </header>
+
+      {/* ── Admin Header (phones) ─────────────────────────────────────────────────── */}
+      <header className="mi-admin-header sticky top-0 z-40 w-full md:hidden">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8" style={{ width: '100%', boxSizing: 'border-box' }}>
           <div className="flex items-center justify-between h-14 gap-2">
-
-            {/* Hamburger (desktop): holds the nav, Public Site and Sign Out */}
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              title="Menu"
-              className="hidden md:flex items-center justify-center w-9 h-9 rounded-lg mi-admin-link transition-colors shrink-0"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
 
             {/* Back (every admin page) */}
             <BackNavButton fallback="/admin" className="mi-admin-link" />

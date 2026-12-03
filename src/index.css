@@ -2130,3 +2130,20 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 @keyframes mi-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mi-slide { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mi-drawer, .mi-drawer-overlay { animation: none; } }
+
+/* Admin header: phones keep the compact admin bar; desktop gets the dashboard header */
+.mi-header--admin { display: none; background: #f3f6fc; }
+.dark .mi-header--admin { background: #0f1c36; }
+@media (min-width: 768px) {
+  .mi-header--admin { display: flex; }
+  .mi-header--admin .mi-bell { background: #fff; box-shadow: 0 3px 10px -3px rgba(10, 29, 87, .3); }
+  .dark .mi-header--admin .mi-bell { background: #1a2a4a; }
+  .mi-header--admin a.mi-bell-wrap { display: block; text-decoration: none; color: inherit; }
+}
+@media (min-width: 768px) {
+  .mi-header--admin span.mi-bell {
+    position: relative; place-items: center; border-radius: 50%; color: var(--mi-ink); cursor: pointer;
+    width: max(30px, calc(var(--u) * 68)); height: max(30px, calc(var(--u) * 68)); margin-top: calc(var(--u) * 20);
+  }
+  .mi-header--admin span.mi-bell svg { width: 55%; height: 55%; }
+}
