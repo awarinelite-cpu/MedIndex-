@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Shield, Upload, LayoutDashboard, Download, X, RefreshCw, LogOut, Users, Image as ImageIcon, Sun, Moon, ClipboardCheck, Sparkles } from 'lucide-react';
+import { Shield, Upload, LayoutDashboard, Download, X, RefreshCw, LogOut, Users, Image as ImageIcon, Sun, Moon, ClipboardCheck, Sparkles, Menu, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDrugs } from '../hooks/useDrugs';
@@ -12,6 +12,7 @@ export default function AdminLayout({ children }) {
   const [showInstall,   setShowInstall]   = useState(false);
   const [isInstalled,   setIsInstalled]   = useState(false);
   const [showUpdate,    setShowUpdate]    = useState(false);
+  const [menuOpen,      setMenuOpen]      = useState(false);
 
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
@@ -26,6 +27,15 @@ export default function AdminLayout({ children }) {
       .reduce((sum, list) => sum + (list || []).filter(c => c.needs_review).length, 0);
     return drugCount + conditionCount;
   }, [drugs, customConditionsBySystem]);
+
+  // Desktop hamburger drawer closes on navigation and Esc
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const handleLogout = async () => {
     await logout();
@@ -128,11 +138,23 @@ export default function AdminLayout({ children }) {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8" style={{ width: '100%', boxSizing: 'border-box' }}>
           <div className="flex items-center justify-between h-14 gap-2">
 
+            {/* Hamburger (desktop): holds the nav, Public Site and Sign Out */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              title="Menu"
+              className="hidden md:flex items-center justify-center w-9 h-9 rounded-lg mi-admin-link transition-colors shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
             {/* Back (every admin page) */}
             <BackNavButton fallback="/admin" className="mi-admin-link" />
 
             {/* Logo */}
-            <div className="flex items-center gap-2 shrink-0 min-w-0">
+            <div className="flex items-center gap-2 shrink-0 min-w-0 md:mr-auto">
               <div style={{ background: 'rgba(255,255,255,.16)', borderRadius: 32 }} className="w-9 h-9 flex items-center justify-center shrink-0">
                 <Shield className="w-5 h-5 text-white" />
               </div>
@@ -148,7 +170,7 @@ export default function AdminLayout({ children }) {
             {/* Nav links — scrolls internally instead of blowing out the page
                 width if it doesn't fit (topbar overflow was the mobile bug). */}
             <nav
-              className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto min-w-0 flex-1"
+              className="flex md:hidden items-center gap-0.5 sm:gap-1 overflow-x-auto min-w-0 flex-1"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
             >
               {navLinks.map(link => (
@@ -189,7 +211,7 @@ export default function AdminLayout({ children }) {
               <Link
                 to="/"
                 title="Public Site"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium mi-admin-link transition-colors shrink-0"
+                className="flex md:hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium mi-admin-link transition-colors shrink-0"
               >
                 <span aria-hidden="true">←</span>
                 <span className="hidden sm:inline">Public Site</span>
@@ -200,7 +222,7 @@ export default function AdminLayout({ children }) {
                 <button
                   onClick={handleLogout}
                   title={`Sign out (${user.email})`}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium mi-admin-link transition-colors shrink-0"
+                  className="flex md:hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-sm font-medium mi-admin-link transition-colors shrink-0"
                 >
                   <LogOut className="w-4 h-4" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -210,6 +232,55 @@ export default function AdminLayout({ children }) {
           </div>
         </div>
       </header>
+
+      {/* ── Desktop menu drawer (hamburger) ─────────────────────────────── */}
+      {menuOpen && (
+        <div className="hidden md:block">
+          <div className="mi-drawer-overlay" onClick={() => setMenuOpen(false)} />
+          <aside className="mi-drawer" role="dialog" aria-modal="true" aria-label="Admin menu">
+            <div className="mi-drawer-head">
+              <span className="mi-drawer-title">Admin Menu</span>
+              <button type="button" className="mi-drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+                <X size={20} />
+              </button>
+            </div>
+
+            <nav className="mi-drawer-nav" aria-label="Admin sections">
+              {navLinks.map(link => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`mi-drawer-link ${isActive(link.to) ? 'is-active' : ''}`}
+                >
+                  <link.icon size={18} />
+                  <span>{link.label}</span>
+                  {link.to === '/admin/review' && pendingReviewCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 ml-auto rounded-full bg-red-500 text-white text-[10px] font-bold">
+                      {pendingReviewCount}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="mi-drawer-foot">
+              <Link to="/" className="mi-drawer-link">
+                <ArrowLeft size={18} />
+                <span>Public Site</span>
+              </Link>
+              {user && (
+                <div className="mi-drawer-user">
+                  <Users size={18} />
+                  <span className="mi-drawer-user-name">{user.email}</span>
+                  <button type="button" onClick={handleLogout} title="Sign out" aria-label="Sign out">
+                    <LogOut size={18} />
+                  </button>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* ── Main ─────────────────────────────────────────────────────────── */}
       <main className="flex-1 mi-page" style={{ width: '100%', maxWidth: '100vw', boxSizing: 'border-box', overflowX: 'hidden' }}>
