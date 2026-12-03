@@ -2510,25 +2510,14 @@ export default function DrugDetailPage() {
       {sheet === 'strength' && (
         <Sheet title="Strength" onClose={() => setSheet(null)}>
           {drug.strength ? (
-            <ul className="space-y-3">
+            <div className="space-y-3">
               {summariseStrength(drug.strength).map((g, i) => (
-                <li key={i} className="flex gap-2 text-drug-text leading-relaxed">
-                  <span className="text-primary-500 leading-relaxed">•</span>
-                  <div className="min-w-0">
-                    {g.form && <div className="font-bold">{g.form}</div>}
-                    {g.form ? (
-                      <ul className="mt-1 space-y-1">
-                        {g.items.map((it, j) => (
-                          <li key={j} className="flex gap-2">
-                            <span className="text-primary-400">–</span><span>{it}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : g.items.map((it, j) => <div key={j}>{it}</div>)}
-                  </div>
-                </li>
+                <div key={i} className="text-drug-text leading-relaxed">
+                  {g.form && <div className="font-bold">{g.form}</div>}
+                  {g.items.map((it, j) => <div key={j}>{it}</div>)}
+                </div>
               ))}
-            </ul>
+            </div>
           ) : <em className="text-drug-muted">No data available</em>}
           {detectedRoutes.length > 0 && (
             <SubSection title="Routes">
