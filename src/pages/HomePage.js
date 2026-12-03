@@ -95,6 +95,9 @@ function RxBadge({ status }) {
 }
 
 
+// Rows shown under "Recently viewed" before "View All".
+const RECENT_PREVIEW = 6;
+
 export default function HomePage() {
   const { user } = useAuth();
   const { imagesByCondition } = useConditionClinicalInfo();
@@ -189,7 +192,7 @@ export default function HomePage() {
 
     return [...items.values()].sort((a, b) => b.t - a.t).slice(0, 16);
   }, [ALL_DRUGS, recent, customConditionsBySystem, hiddenConditionIdsBySystem, labelOverridesBySystem]);
-  const recentShown = showAllRecent ? RECENT : RECENT.slice(0, 3);
+  const recentShown = showAllRecent ? RECENT : RECENT.slice(0, RECENT_PREVIEW);
 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -455,7 +458,7 @@ export default function HomePage() {
         {/* Recently viewed */}
         <div className="mi-sec-head">
           <h2 className="mi-bar">Recently viewed</h2>
-          {RECENT.length > 3 ? (
+          {RECENT.length > RECENT_PREVIEW ? (
             <span
               role="button"
               tabIndex={0}
