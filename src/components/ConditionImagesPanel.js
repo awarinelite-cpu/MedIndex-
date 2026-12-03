@@ -66,7 +66,7 @@ function ConditionImageGallery({ images, altBase, fullWidth = false, framed = fa
         onTouchMove={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
         className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth ${fullWidth ? '' : 'rounded-lg border border-drug-border'}`}
-        style={{ scrollbarWidth: 'none', touchAction: 'pan-x' }}
+        style={{ scrollbarWidth: 'none', touchAction: 'pan-x pan-y' }}
       >
         {images.map((img, i) => (
           <img

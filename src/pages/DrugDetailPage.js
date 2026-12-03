@@ -691,7 +691,7 @@ function DrugImageGallery({ images, altBase }) {
         onTouchMove={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
         className="flex overflow-x-auto snap-x snap-mandatory rounded-lg border border-drug-border scroll-smooth"
-        style={{ scrollbarWidth: 'none', touchAction: 'pan-x' }}
+        style={{ scrollbarWidth: 'none', touchAction: 'pan-x pan-y' }}
       >
         {images.map((img, i) => (
           <img
@@ -1749,7 +1749,7 @@ function DrugHeroImage({ drug, onOpen }) {
           onTouchMove={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
           className="flex h-full overflow-x-auto snap-x snap-mandatory scroll-smooth"
-          style={{ scrollbarWidth: 'none', touchAction: 'pan-x' }}
+          style={{ scrollbarWidth: 'none', touchAction: 'pan-x pan-y' }}
         >
           {images.map((img, i) => (
             <div key={img.url + i} {...tap(onOpen)} className="cursor-pointer w-full h-full flex-shrink-0 snap-center flex items-center justify-center">

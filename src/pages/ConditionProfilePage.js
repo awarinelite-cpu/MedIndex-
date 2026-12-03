@@ -379,13 +379,11 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
     return () => document.removeEventListener('click', onClick);
   }, [anyOpen, selectMode]);
 
-  // Small select icon, shown directly below the first category header.
+  // Select icon, shown inside the "Medications Used for this Condition" header card.
   const selectIcon = isAdmin && !selectMode ? (
-    <div className="cp-sel-icon-row">
-      <button type="button" className="cp-sel-icon" onClick={() => setSelectMode(true)} aria-label="Select medications" title="Select">
-        <ListChecks size={16} strokeWidth={2.4} />
-      </button>
-    </div>
+    <button type="button" className="cp-sel-icon" onClick={() => setSelectMode(true)} aria-label="Select medications" title="Select">
+      <ListChecks size={16} strokeWidth={2.4} />
+    </button>
   ) : null;
 
   if (allKeys.length === 0) {
@@ -409,6 +407,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
         <div className="cp-meds-strip">
           <span className="cp-meds-chip"><i className="cp-dot is-a" /><b>{groups.reduce((n, [, items]) => n + items.filter(x => !x.note).length, 0) + regimens.length}</b> medications</span>
           <span className="cp-meds-chip"><i className="cp-dot is-b" /><b>{groups.length}</b> {groups.length === 1 ? 'category' : 'categories'}</span>
+          {selectIcon}
         </div>
       </div>
 
@@ -428,7 +427,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
       <div className="cp-cats">
         {groups.map(([cat, items], gi) => (
           <CategoryGroup key={cat} catKey={cat} title={sentenceCase(cat)} count={items.filter(x => !x.note).length} open={open.has(cat)} onToggle={() => toggle(cat)}
-            onClose={() => closeCat(cat)} canDoubleTap={!selectMode} extra={gi === 0 ? selectIcon : null}>
+            onClose={() => closeCat(cat)} canDoubleTap={!selectMode}>
             {items.map(({ drug, note, role, sub }, i) => (
               <React.Fragment key={drug ? drug.id : `note-${note.id}`}>
                 {sub !== (items[i - 1]?.sub || '') && (sub || items[i - 1]?.sub) && <div className="cp-sub-head">{sub || 'Other'}</div>}
@@ -441,7 +440,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
         ))}
         {regimens.length > 0 && (
           <CategoryGroup catKey={REGIMENS} title={REGIMENS} count={regimens.length} open={open.has(REGIMENS)} onToggle={() => toggle(REGIMENS)}
-            onClose={() => closeCat(REGIMENS)} canDoubleTap={!selectMode} extra={groups.length === 0 ? selectIcon : null}>
+            onClose={() => closeCat(REGIMENS)} canDoubleTap={!selectMode}>
             {regimens.map(r => <RegimenRow key={r.id} regimen={r} sel={sel} />)}
           </CategoryGroup>
         )}
