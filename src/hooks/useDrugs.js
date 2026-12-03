@@ -16,6 +16,7 @@ import { useState, useEffect, useMemo } from 'react';
 import SEED_DRUGS from '../data/seedDrugs.json';
 import { createDeltaStore } from '../utils/deltaCollection';
 import { splitDrugRecords } from '../utils/classRecords';
+import { cleanCitationsDeep } from '../utils/parseAiDrugDetail';
 
 // Pre-process seed data once — give each drug a stable id
 const SEED_WITH_IDS = SEED_DRUGS.map(d => ({
@@ -32,6 +33,24 @@ const SEED_WITH_IDS = SEED_DRUGS.map(d => ({
 // No limit on purpose: this hook backs Home, Browse, System, and Drug Detail
 // app-wide, so capping it would silently hide drugs everywhere.
 const store = createDeltaStore({ path: 'drugs', field: 'last_updated' });
+
+// Drugs saved from Google-grounded AI answers can still carry citation markers
+// such as "[1] (/goto?url=CAES...)" inside fields like drug_class. Clean them
+// on read so every screen (condition medication lists, drug pages, search)
+// shows plain text. Cached per record so unchanged drugs are only scanned once.
+const CITATION_HINT = /\/goto\?|\[\d+(?:,\s*\d+)*\]|\(\s*https?:\/\//;
+const cleanedCache = new WeakMap();
+function cleanRecord(rec) {
+  if (!rec || typeof rec !== 'object') return rec;
+  const hit = cleanedCache.get(rec);
+  if (hit) return hit;
+  let out = rec;
+  try {
+    if (CITATION_HINT.test(JSON.stringify(rec))) out = cleanCitationsDeep(rec);
+  } catch { /* keep the record as-is */ }
+  cleanedCache.set(rec, out);
+  return out;
+}
 
 let liveDrugs = null; // most recent data, so later mounts start with it
 
@@ -52,7 +71,7 @@ export function useDrugs({ includeClasses = false } = {}) {
         else console.info('[useDrugs] Firestore empty — using local seed data');
         next = err ? (liveDrugs || SEED_WITH_IDS) : SEED_WITH_IDS;
       } else {
-        next = arr;
+        next = arr.map(cleanRecord);
       }
       liveDrugs = next;
       setRecords(next);
