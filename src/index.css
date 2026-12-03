@@ -2051,7 +2051,7 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 
 /* Medications header card: dimmed neutral tint so it reads apart from the blue category tabs;
    the select icon sits at the right end of its chip row. */
-.cp-screen .cp-meds-hero { background: linear-gradient(135deg, #dfe3eb 0%, #e9ecf2 100%); border-color: #cfd5e1; }
+.cp-screen .cp-meds-hero { background: linear-gradient(135deg, #c8ecd9 0%, #dbf3e6 100%); border-color: #a9dcc2; }
 .cp-screen .cp-meds-hero::after { opacity: .45; }
-.dark .cp-screen .cp-meds-hero { background: linear-gradient(135deg, #141d30 0%, #18233a 100%); border-color: #26324c; }
+.dark .cp-screen .cp-meds-hero { background: linear-gradient(135deg, #12342a 0%, #17402f 100%); border-color: #1f5a43; }
 .cp-meds-strip .cp-sel-icon { margin-left: auto; }
