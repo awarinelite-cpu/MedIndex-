@@ -251,7 +251,7 @@ export function parseManualDrugCsv(text, allowed = FIELDS, tabLabel = '') {
   return { updates, ignored, csvName };
 }
 
-export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview' }) {
+export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview', embedded = false }) {
   const tab = TAB_FIELDS[tabId] || TAB_FIELDS.overview;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -330,15 +330,17 @@ export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview' 
 
   return (
     <>
-    <div className="rounded-[10px] border border-primary-200 bg-primary-50/60 overflow-hidden mt-4">
+    <div className={embedded ? 'space-y-3' : 'rounded-[10px] border border-primary-200 bg-primary-50/60 overflow-hidden mt-4'}>
+      {!embedded && (
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-center gap-3 px-3 py-3 text-left">
         <ClipboardPaste className="w-6 h-6 text-primary-600" />
         <span className="flex-1 text-base sm:text-lg font-extrabold text-primary-900">Add {tab.label.toLowerCase()} information from Google</span>
         <ChevronDown className={`w-5 h-5 text-primary-700 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <div className="px-3 pb-3 space-y-3">
+      )}
+      {(embedded || open) && (
+        <div className={embedded ? 'space-y-3' : 'px-3 pb-3 space-y-3'}>
           <p className="text-xs text-drug-muted">
             Paste Google's answer as it is (section titles like Adult Dose with their text), or a CSV, or upload a file. Citation links are removed automatically. Every section found is saved to <strong>{drug.generic_name}</strong>, whichever tab you paste on; sections not in the paste are left as they are.
           </p>
@@ -390,14 +392,11 @@ export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview' 
         </div>
       )}
     </div>
-    <div className="mt-3 mb-4">
+    <div className={embedded ? '' : 'mt-3 mb-4'}>
       <a href={googleDrugInfoUrl(drug.generic_name || '', tabId, drug.drug_class || '', drug.brand_names || '', buildKnownDrugData(drug, 250, 2500, tabId === 'overview' ? ['overview'] : []))} target="_blank" rel="noopener noreferrer"
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary-600 text-white font-semibold text-sm">
         <Search className="w-4 h-4" /> Get {drug.generic_name || 'drug'} {tab.label.toLowerCase()} on Google <ExternalLink className="w-4 h-4" />
       </a>
-      <p className="mt-2 text-xs text-drug-muted">
-        Opens Google with the same prompt the AI uses for the {tab.label} tab. Copy the answer, then paste it in “Add {tab.label.toLowerCase()} information from Google” above.
-      </p>
     </div>
     </>
   );

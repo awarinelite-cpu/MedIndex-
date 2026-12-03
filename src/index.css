@@ -2041,3 +2041,9 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   /* modal dialogs: same large radius as cards */
   .mi-page [role="dialog"] { border-radius: var(--mi-card-r); }
 }
+
+/* Home: the footer already clears the floating tab bar, so drop the extra
+   padding that left an empty band under "Recently viewed". */
+@media (max-width: 767px) {
+  .mi-home { padding-bottom: 0; }
+}

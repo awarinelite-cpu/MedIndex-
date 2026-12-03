@@ -2051,7 +2051,6 @@ export default function DrugDetailPage() {
   const provenance = drug.needs_review === true
     ? { label: 'Pending review', cls: 'bg-amber-100 text-amber-800' }
     : isAiSource && adminReviewed ? { label: 'AI-generated · admin-reviewed', cls: 'bg-blue-100 text-blue-800' }
-    : isAiSource ? { label: 'AI-generated', cls: 'bg-gray-100 text-gray-700' }
     : adminReviewed ? { label: 'Admin-reviewed', cls: 'bg-blue-100 text-blue-800' }
     : null;
 
@@ -2442,7 +2441,7 @@ export default function DrugDetailPage() {
                 className="cursor-pointer w-full flex items-center gap-3 px-3 py-3 text-left"
               >
                 <Sparkles className="w-6 h-6 text-primary-600" />
-                <span className="flex-1 text-base sm:text-lg font-extrabold" style={{ color: 'var(--navy-text)' }}>AI-assisted information</span>
+                <span className="flex-1 text-base sm:text-lg font-extrabold" style={{ color: 'var(--navy-text)' }}>{isAdmin ? 'AI & Google information' : 'AI-assisted information'}</span>
                 <ChevronDown className={`w-5 h-5 text-primary-700 transition-transform ${aiOpen ? 'rotate-180' : ''}`} />
               </div>
               {aiOpen && (
@@ -2451,11 +2450,10 @@ export default function DrugDetailPage() {
                   <button type="button" onClick={() => goToTab('ai-insights')} className="text-sm font-semibold text-primary-700 hover:underline">
                     Open AI Insights →
                   </button>
+                  {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
                 </div>
               )}
             </div>
-
-            {isAdmin && <ManualDrugInfoEntry drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
           </div>
         )}
 
@@ -2604,15 +2602,6 @@ export default function DrugDetailPage() {
           {drug.renal_dose && <SubSection title="Renal Dosing"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.renal_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
         </Sheet>
-      )}
-
-      {/* Footer disclaimer — admin only */}
-      {isAdmin && (
-        <div className="mt-10 pt-6 border-t border-drug-border text-xs text-drug-muted leading-relaxed">
-          <strong>Disclaimer:</strong> This information is for educational and clinical reference purposes only.
-          Always verify drug information against current product monographs and consult appropriate clinical resources
-          before prescribing or administering medications.
-        </div>
       )}
     </div>
   );
