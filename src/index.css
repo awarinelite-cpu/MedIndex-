@@ -2047,17 +2047,20 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
    Drug page v2 — dark dashboard layout (hero banner, icon tabs, colour cards).
    Self-contained: every colour is set here so it reads the same at any width.
    =========================================================================== */
-main.mi-page:has(.dd-root) {
+main.mi-page:has(.dd-root) { background-color: #fbfbfd; background-image: linear-gradient(180deg, #f3f6fc 0, #fbfbfd 240px); }
+.dark main.mi-page:has(.dd-root) {
   background-color: #040e28;
   background-image: radial-gradient(120% 55% at 50% 0, #0b2457 0%, #061538 48%, #040e28 100%);
 }
-.dd-root { color: #dbe7ff; }
+.dd-root { color: #0a1d57; }
+.dark .dd-root { color: #dbe7ff; }
 .dd-root h1, .dd-root h2 { letter-spacing: -.01em; }
 
 .dd-back {
   align-items: center; gap: 4px; margin-bottom: 12px; padding: 8px 14px 8px 8px; border-radius: 999px;
-  font-weight: 700; font-size: .9rem; color: #dbe7ff; background: rgba(255,255,255,.08);
+  font-weight: 700; font-size: .9rem; color: #0a1d57; background: #e7eefb;
 }
+.dark .dd-back { color: #dbe7ff; background: rgba(255,255,255,.08); }
 
 /* ── Hero banner ─────────────────────────────────────────────────────────── */
 .dd-hero {
@@ -2119,20 +2122,25 @@ main.mi-page:has(.dd-root) {
 }
 
 /* ── Tabs ────────────────────────────────────────────────────────────────── */
-.dd-tabs-wrap { margin: 0 -12px 10px; padding: 6px 12px; background: #040e28; }
-.dd-mini-name { display: block; color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.2; }
-.dd-mini-class { display: block; color: #8fa6d1; font-size: .75rem; }
+.dd-tabs-wrap { margin: 0 -12px 10px; padding: 6px 12px; background: #fbfbfd; }
+.dark .dd-tabs-wrap { background: #040e28; }
+.dd-mini-name { display: block; color: #0a1d57; font-weight: 800; font-size: 1rem; line-height: 1.2; }
+.dark .dd-mini-name { color: #fff; }
+.dd-mini-class { display: block; color: #6b7a9c; font-size: .75rem; }
+.dark .dd-mini-class { color: #8fa6d1; }
 .dd-tabs {
   display: flex; gap: 2px; padding: 5px; overflow-x: auto; border-radius: 24px;
-  background: rgba(10, 30, 76, .92); border: 1px solid rgba(88, 150, 255, .22);
+  background: #fff; border: 1px solid #e0e9f6; box-shadow: 0 6px 16px -10px rgba(10, 29, 87, .35);
 }
+.dark .dd-tabs { background: rgba(10, 30, 76, .92); border-color: rgba(88, 150, 255, .22); box-shadow: none; }
 .dd-tab {
   flex: 0 0 calc((100% - 10px) / 5); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  padding: 10px 2px; border-radius: 19px; color: #c6d6f4; font-size: .72rem; font-weight: 600; white-space: nowrap;
+  padding: 10px 2px; border-radius: 19px; color: #34496f; font-size: .72rem; font-weight: 600; white-space: nowrap;
   background: transparent;
 }
+.dark .dd-tab { color: #c6d6f4; }
 .dd-tab-ico { width: 26px; height: 26px; stroke-width: 1.8; }
-.dd-tab.is-active {
+.dd-tab.is-active, .dark .dd-tab.is-active {
   color: #fff; background: linear-gradient(180deg, #3b95ff 0%, #1565e8 100%);
   box-shadow: 0 8px 18px -8px rgba(40, 140, 255, .9), inset 0 1px 0 rgba(255,255,255,.25);
 }
@@ -2205,18 +2213,24 @@ main.mi-page:has(.dd-root) {
 .dd-pops-note { margin-top: 8px; text-align: center; font-size: .7rem; color: #2c5a52; }
 
 /* AI-assisted info + disclaimer */
-.dd-ai { border-radius: 24px; overflow: hidden; background: #0a2358; border: 1.5px solid #1c4fa5; color: #e6eeff; }
-.dd-ai-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; font-weight: 800; font-size: 1.15rem; color: #fff; }
-.dd-ai-head svg:first-child { color: #6db3ff; }
+.dd-ai { border-radius: 24px; overflow: hidden; background: #eef3fc; border: 1.5px solid #cfe0fb; color: #0a1d57; }
+.dark .dd-ai { background: #0a2358; border-color: #1c4fa5; color: #e6eeff; }
+.dd-ai-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; font-weight: 800; font-size: 1.15rem; color: #0a1d57; }
+.dark .dd-ai-head { color: #fff; }
+.dd-ai-head svg:first-child { color: #1769e0; }
+.dark .dd-ai-head svg:first-child { color: #6db3ff; }
 .dd-ai-head span { flex: 1; }
 .dd-ai-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
-.dd-ai-link { align-self: flex-start; color: #7dc0ff; font-weight: 700; font-size: .95rem; background: transparent; }
+.dd-ai-link { align-self: flex-start; color: #1769e0; font-weight: 700; font-size: .95rem; background: transparent; }
+.dark .dd-ai-link { color: #7dc0ff; }
 .dd-disclaimer {
   display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 24px;
-  background: #081b44; border: 1.5px solid #1f4f9e; color: #d6e3ff; font-size: .9rem; line-height: 1.45;
+  background: #eef3fc; border: 1.5px solid #cfe0fb; color: #34496f; font-size: .9rem; line-height: 1.45;
 }
 .dd-disclaimer p { margin: 0; font-style: italic; }
-.dd-disclaimer strong { font-weight: 800; color: #fff; }
+.dd-disclaimer strong { font-weight: 800; color: #0a1d57; }
+.dark .dd-disclaimer { background: #081b44; border-color: #1f4f9e; color: #d6e3ff; }
+.dark .dd-disclaimer strong { color: #fff; }
 
 /* Desktop: keep the single-column look, just centred and a little roomier */
 @media (min-width: 768px) {
@@ -2224,4 +2238,12 @@ main.mi-page:has(.dd-root) {
   .dd-hero-body { width: 56%; }
   .dd-tabs-wrap { margin: 0 0 10px; padding: 6px 0; }
   .dd-stack { max-width: 720px; }
+}
+
+/* Drug page: make sure the navy hero and the active tab read the same in light and dark themes */
+.dd-root .dd-hero .dd-title { color: #fff; }
+.dd-root .dd-hero .dd-sub, .dd-root .dd-hero .dd-sub a { color: #b4c5e8; }
+.dd-root .dd-tabs .dd-tab.is-active {
+  color: #fff; background: linear-gradient(180deg, #3b95ff 0%, #1565e8 100%);
+  box-shadow: 0 8px 18px -8px rgba(40, 140, 255, .9), inset 0 1px 0 rgba(255,255,255,.25);
 }

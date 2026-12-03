@@ -14,7 +14,6 @@ import { recordRecentDrug } from '../hooks/useRecentlyViewed';
 import DrugInteractionChecker from '../components/DrugInteractionChecker';
 import FavouriteHeart from '../components/FavouriteHeart';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useAiProvider } from '../context/AiProviderContext';
 import { renderAiText } from '../utils/renderAiText';
 import { parseAiDrugDetail, cleanCitationsDeep } from '../utils/parseAiDrugDetail';
@@ -1907,19 +1906,6 @@ export default function DrugDetailPage() {
   const [aiPatch, setAiPatch] = useState({});
   useEffect(() => { setAiPatch({}); }, [id]);
   const drug = useMemo(() => (baseDrug ? cleanCitationsDeep({ ...baseDrug, ...aiPatch }) : null), [baseDrug, aiPatch]);
-  // The drug page is a dark design: keep the app's dark theme on while it is open,
-  // then hand back whatever theme the person actually chose.
-  const { isDark: userPrefersDark } = useTheme();
-  const userDarkRef = useRef(userPrefersDark);
-  userDarkRef.current = userPrefersDark;
-  useEffect(() => {
-    const root = document.documentElement;
-    const force = () => { if (!root.classList.contains('dark')) root.classList.add('dark'); };
-    force();
-    const mo = new MutationObserver(force);
-    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => { mo.disconnect(); if (!userDarkRef.current) root.classList.remove('dark'); };
-  }, []);
   const [activeTab, setActiveTab] = useState('overview');
   const [sheet, setSheet] = useState(null);   // which row/tile sheet is open
   const [aiOpen, setAiOpen] = useState(false); // AI-assisted information card
