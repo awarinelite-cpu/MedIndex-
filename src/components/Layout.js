@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Pill, Search, X, Home, Grid3X3, Download, RefreshCw, FlaskConical, Calculator, LogOut, User, Sun, Moon, Bell, ClipboardList, Heart, Bookmark, ShieldAlert } from 'lucide-react';
+import { Pill, Search, X, Home, Grid3X3, Download, RefreshCw, FlaskConical, Calculator, LogOut, User, Sun, Moon, Bell, ClipboardList, Heart, Bookmark, ShieldAlert, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDrugs } from '../hooks/useDrugs';
@@ -36,6 +36,16 @@ export default function Layout({ children }) {
 
   const location = useLocation();
   const navigate  = useNavigate();
+
+  // Desktop hamburger drawer: holds everything that used to sit in the top bar.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   // Close the notifications popover on outside click
   useEffect(() => {
@@ -85,6 +95,7 @@ export default function Layout({ children }) {
     if (searchQuery.trim()) {
       navigate(`/browse?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
+      setMenuOpen(false);
     }
   };
 
@@ -162,17 +173,29 @@ export default function Layout({ children }) {
       <IosInstallModal open={showIosInstructions} onClose={closeIosInstructions} />
 
       {/* ── Dashboard header (all pages, phones) ─────────────────────────── */}
-      <header className={`mi-header md:hidden ${(path === '/browse' || path === '/conditions') ? 'mi-header--art' : ''} ${isHome ? 'mi-header--home' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
-        {!isHome && (
-          <BackNavButton fallback="/" className="mi-theme" style={{ flex: '0 0 auto', marginRight: 6 }} />
-        )}
-        <Link to="/" className="mi-brand" aria-label="MedIndex home">
-          <img src={`${process.env.PUBLIC_URL || ''}/img/mi/logo-book.png`} alt="" className="mi-brand-logo" />
-          <span>
-            <span className="mi-brand-name" style={{ display: 'block' }}>Med<span>Index</span></span>
-            <span className="mi-brand-tag" style={{ display: 'block' }}>Learn &bull; Reference &bull; Excel</span>
-          </span>
-        </Link>
+      <header className={`mi-header ${(path === '/browse' || path === '/conditions') ? 'mi-header--art' : ''} ${isHome ? 'mi-header--home' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="mi-header-left">
+          <button
+            type="button"
+            className="mi-theme mi-menu-btn"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            title="Menu"
+          >
+            <Menu size={22} strokeWidth={2.4} />
+          </button>
+          {!isHome && (
+            <BackNavButton fallback="/" className="mi-theme" style={{ flex: '0 0 auto', marginRight: 6 }} />
+          )}
+          <Link to="/" className="mi-brand" aria-label="MedIndex home">
+            <img src={`${process.env.PUBLIC_URL || ''}/img/mi/logo-book.png`} alt="" className="mi-brand-logo" />
+            <span>
+              <span className="mi-brand-name" style={{ display: 'block' }}>Med<span>Index</span></span>
+              <span className="mi-brand-tag" style={{ display: 'block' }}>Learn &bull; Reference &bull; Excel</span>
+            </span>
+          </Link>
+        </div>
         <div className="mi-header-actions">
           <button
             type="button"
@@ -206,139 +229,73 @@ export default function Layout({ children }) {
         </div>
       </header>
 
-      {/* ── Header (desktop) ─────────────────────────────────────────────── */}
-      <header className="bg-primary-900 text-white sticky top-0 z-40 hidden md:block">
-        {/* Single compact desktop bar: brand, search, nav. Fits the viewport
-            width at any desktop size (nav labels collapse to icons below xl). */}
-        <div className="w-full max-w-[1600px] mx-auto px-3 lg:px-6">
-          <div className="flex items-center gap-3 lg:gap-5 h-16">
-            <BackNavButton fallback="/" className="text-white/80 hover:text-white hover:bg-white/10" />
-            <Link to="/" className="flex items-center gap-2 flex-shrink-0 min-w-0">
-              <span className="p-1.5 bg-white/10 rounded-lg flex-shrink-0">
-                <Pill className="w-6 h-6" />
-              </span>
-              <span className="min-w-0 hidden sm:block">
-                <span className="block text-2xl lg:text-3xl font-bold tracking-tight leading-none whitespace-nowrap">MedIndex</span>
-                <span className="hidden lg:block text-[11px] font-medium text-primary-200 leading-tight mt-0.5 whitespace-nowrap">
-                  Your Medication Database
-                </span>
-              </span>
-            </Link>
+      {/* ── Desktop menu drawer (hamburger) ─────────────────────────────── */}
+      {menuOpen && (
+        <div className="hidden md:block">
+          <div className="mi-drawer-overlay" onClick={() => setMenuOpen(false)} />
+          <aside className="mi-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="mi-drawer-head">
+              <span className="mi-drawer-title">Menu</span>
+              <button type="button" className="mi-drawer-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+                <X size={20} />
+              </button>
+            </div>
 
-            {/* Search - desktop */}
-            <form onSubmit={handleSearch} className="hidden md:flex flex-1 min-w-0 max-w-xl">
-              <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search medications, conditions, classes..."
-                  className="w-full min-w-0 pl-10 pr-4 py-2 bg-white/10 border border-white/20 rounded-lg
-                             text-white placeholder-white/50 focus:outline-none focus:ring-2
-                             focus:ring-white/30 focus:bg-white/15 transition-all"
-                />
-              </div>
+            <form onSubmit={handleSearch} className="mi-drawer-search">
+              <Search size={16} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search medications, conditions, classes..."
+              />
             </form>
 
-            <div className="flex-1 md:flex-none" />
-
-            {/* Desktop nav */}
-            <nav className="hidden md:flex items-center gap-0.5 xl:gap-1 flex-shrink-0">
+            <nav className="mi-drawer-nav" aria-label="Sections">
               {navLinks.map(link => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  title={link.label}
-                  className={`flex items-center gap-2 px-2.5 xl:px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                    isActive(link.to)
-                      ? 'bg-white/20 text-white'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
+                  className={`mi-drawer-link ${isActive(link.to) ? 'is-active' : ''}`}
                 >
-                  <link.icon className="w-4 h-4" />
-                  <span className="hidden xl:inline">{link.label}</span>
+                  <link.icon size={18} />
+                  <span>{link.label}</span>
                 </Link>
               ))}
-              {/* Return to Admin Portal — only shown to logged-in admins browsing the public site */}
               {isAdmin && (
-                <Link
-                  to="/admin"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium ml-1"
-                  style={{ background: 'rgba(0,201,167,0.2)', color: '#00C9A7' }}
-                >
-                  ← Admin Portal
+                <Link to="/admin" className="mi-drawer-link mi-drawer-link--admin">
+                  <ShieldAlert size={18} />
+                  <span>Admin Portal</span>
                 </Link>
               )}
-              {/* Install button in nav (desktop, only when prompt available) */}
+            </nav>
+
+            <div className="mi-drawer-foot">
               {showInstall && !isInstalled && (
-                <button
-                  onClick={handleInstall}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium
-                             bg-white/15 hover:bg-white/25 text-white transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  {platform === 'ios' ? 'How to install' : 'Install'}
+                <button type="button" className="mi-drawer-link" onClick={() => { handleInstall(); setMenuOpen(false); }}>
+                  <Download size={18} />
+                  <span>{platform === 'ios' ? 'How to install' : 'Install app'}</span>
                 </button>
               )}
-              {/* Dark mode toggle */}
-              <button
-                onClick={toggleTheme}
-                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="flex items-center justify-center w-9 h-9 rounded-lg text-white/80
-                           hover:text-white hover:bg-white/15 transition-colors flex-shrink-0"
-              >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-              {/* AI Provider selector */}
-              {user && <AiProviderDropdown />}
-
-              {/* User avatar + sign out */}
               {user && (
-                <div className="flex items-center gap-2 ml-2 pl-2 border-l border-white/20">
-                  <div className="flex items-center gap-1.5 text-white/80 text-sm">
-                    <User className="w-4 h-4" />
-                    <span className="hidden lg:inline max-w-[120px] truncate">
-                      {user.displayName || user.email?.split('@')[0]}
-                    </span>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-white/70
-                               hover:text-white hover:bg-white/10 transition-colors text-sm"
-                    title="Sign out"
-                  >
-                    <LogOut className="w-4 h-4" />
+                <div className="mi-drawer-ai">
+                  <span>AI provider</span>
+                  <AiProviderDropdown placement="left" />
+                </div>
+              )}
+              {user && (
+                <div className="mi-drawer-user">
+                  <User size={18} />
+                  <span className="mi-drawer-user-name">{user.displayName || user.email?.split('@')[0]}</span>
+                  <button type="button" onClick={handleLogout} title="Sign out" aria-label="Sign out">
+                    <LogOut size={18} />
                   </button>
                 </div>
               )}
-              {/* Notifications */}
-              <div className="relative" ref={notifRef}>
-                <button
-                  onClick={() => setShowNotifications(v => !v)}
-                  aria-label="Notifications"
-                  className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-                >
-                  <Bell className="w-5 h-5" />
-                </button>
-                {showNotifications && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white text-drug-text rounded-xl shadow-2xl border border-drug-border overflow-hidden z-50">
-                    <div className="px-4 py-3 border-b border-drug-border">
-                      <p className="text-sm font-bold">Notifications</p>
-                    </div>
-                    <div className="px-4 py-6 text-center text-sm text-drug-muted">
-                      No new notifications
-                    </div>
-                  </div>
-                )}
-              </div>
-            </nav>
-          </div>
+            </div>
+          </aside>
         </div>
-
-        {/* Mobile menu — see /more page (MorePage.js) for the full menu,
-            opened via the bottom "More" tab instead of a dropdown here. */}
-      </header>
+      )}
 
       {/* ── Main ─────────────────────────────────────────────────────────── */}
       <main className={isHome ? '' : 'flex-1 mi-page'}>

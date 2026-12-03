@@ -2080,3 +2080,53 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   .mi-recent { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mi-recent.mi-matches { display: flex; }
 }
+
+
+/* ===========================================================================
+   Desktop: same header as the phone dashboard, plus a hamburger (top-left)
+   that opens a drawer holding the nav, search, AI provider and account.
+   =========================================================================== */
+.mi-header-left { display: flex; align-items: flex-start; gap: calc(var(--u) * 16); min-width: 0; }
+.mi-header button.mi-menu-btn { display: none; }
+@media (min-width: 768px) {
+  .mi-header {
+    --u: 0.72px;
+    padding-left: max(40px, calc((100vw - 1240px) / 2 + 40px));
+    padding-right: max(40px, calc((100vw - 1240px) / 2 + 40px));
+  }
+  .mi-header button.mi-menu-btn { display: grid; margin-top: calc(var(--u) * 20); }
+  .mi-header .mi-header-left .mi-brand { margin-top: calc(var(--u) * 22); }
+
+  .mi-drawer-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10, 29, 87, .45); animation: mi-fade .15s ease; }
+  .mi-drawer {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: 340px; max-width: 90vw;
+    display: flex; flex-direction: column; gap: 18px; padding: 20px 18px; overflow-y: auto;
+    background: #0a1d57; color: #fff; box-shadow: 18px 0 40px -16px rgba(0, 0, 0, .5);
+    animation: mi-slide .18s ease;
+  }
+  .mi-drawer-head { display: flex; align-items: center; justify-content: space-between; }
+  .mi-drawer-title { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+  .mi-drawer button.mi-drawer-close, .mi-drawer-user button {
+    width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .1); background-image: none; color: #fff; box-shadow: none; filter: none; transform: none;
+  }
+  .mi-drawer-search { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 44px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); }
+  .mi-drawer-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font-size: 14px; box-shadow: none; }
+  .mi-drawer-search input::placeholder { color: rgba(255, 255, 255, .55); }
+  .mi-drawer-nav, .mi-drawer-foot { display: flex; flex-direction: column; gap: 4px; }
+  .mi-drawer a.mi-drawer-link, .mi-drawer button.mi-drawer-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 0;
+    background: transparent; background-image: none; color: rgba(255, 255, 255, .88); font-size: 15px; font-weight: 600;
+    text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; filter: none; transform: none;
+  }
+  .mi-drawer a.mi-drawer-link:hover, .mi-drawer button.mi-drawer-link:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+  .mi-drawer a.mi-drawer-link.is-active { background: rgba(224, 165, 43, .2); color: #f3c25a; }
+  .mi-drawer a.mi-drawer-link--admin { color: #00c9a7; }
+  .mi-drawer-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .15); gap: 12px; }
+  .mi-drawer-ai { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .mi-drawer-user { display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; color: rgba(255, 255, 255, .85); font-size: 14px; }
+  .mi-drawer-user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@keyframes mi-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mi-slide { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mi-drawer, .mi-drawer-overlay { animation: none; } }
