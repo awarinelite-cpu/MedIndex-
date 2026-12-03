@@ -9,7 +9,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
-  ExternalLink, FileText, ListChecks, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
+  ExternalLink, FileText, GitMerge, ListChecks, MoveRight, X, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
 } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
 import { useCustomConditions } from '../hooks/useCustomConditions';
@@ -20,6 +20,7 @@ import ConditionGoogleInfo from '../components/ConditionGoogleInfo';
 import { useAuth } from '../context/AuthContext';
 import { recordRecentCondition } from '../hooks/useRecentlyViewed';
 import { deleteReviewedDrug } from '../utils/aiDrugSave';
+import { setConditionHeadings } from '../utils/conditionGroupEdit';
 import { useFavourites, conditionFavKey } from '../hooks/useFavourites';
 import { groupDrugsByCondition } from '../data/systemConditions';
 import { ANATOMICAL_SYSTEMS } from '../data/anatomicalSystems';
@@ -257,6 +258,89 @@ function classNotesFor(classRecords, conditionId) {
     && !(c._memberIds && c._memberIds.length));
 }
 
+// Admin-only sheet for re-filing medications on this condition page.
+//   mode 'move'  : send the selected drugs to an existing or brand-new category
+//   mode 'merge' : fold two or more categories into one
+function RegroupSheet({ mode, categories, selectedCount, onClose, onApply, busy }) {
+  const [picked, setPicked] = useState(() => new Set());
+  const [target, setTarget] = useState('');
+  const [err, setErr] = useState('');
+  const togglePick = (cat) => setPicked(prev => {
+    const n = new Set(prev);
+    if (n.has(cat)) n.delete(cat); else n.add(cat);
+    return n;
+  });
+  const chosen = categories.filter(c => picked.has(c.key));
+  // Merge: the first ticked category supplies the default name.
+  useEffect(() => {
+    if (mode === 'merge' && !target && chosen.length) setTarget(chosen[0].key);
+  }, [mode, chosen, target]);
+
+  const submit = async () => {
+    const name = target.trim();
+    if (!name) { setErr('Choose or type a category name.'); return; }
+    if (mode === 'merge' && chosen.length < 2) { setErr('Tick at least two categories to merge.'); return; }
+    setErr('');
+    try { await onApply({ heading: name, sources: chosen.map(c => c.key) }); }
+    catch (e) { setErr(e.message || 'Could not save the change.'); }
+  };
+
+  return (
+    <div className="cp-mv-overlay" onClick={busy ? undefined : onClose}>
+      <div className="cp-mv-sheet" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+        <div className="cp-mv-head">
+          <h3>{mode === 'move' ? `Move ${selectedCount} medication${selectedCount === 1 ? '' : 's'} to…` : 'Merge categories'}</h3>
+          <button type="button" className="cp-mv-x" onClick={onClose} disabled={busy} aria-label="Close"><X size={20} /></button>
+        </div>
+        <p className="cp-mv-hint">
+          {mode === 'move'
+            ? 'Pick a category, or type a new one. This only changes where the medication is listed on this condition.'
+            : 'Tick the categories to combine, then choose the name to keep. Medications from all of them end up together.'}
+        </p>
+        {mode === 'merge' && (
+          <div className="cp-mv-list">
+            {categories.map(c => (
+              <button key={c.key} type="button" className={`cp-mv-row ${picked.has(c.key) ? 'is-on' : ''}`} onClick={() => togglePick(c.key)}>
+                <SelectBox checked={picked.has(c.key)} />
+                <span className="cp-mv-name">{sentenceCase(c.key)}</span>
+                <span className="cp-cat-count">{c.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {mode === 'move' && (
+          <div className="cp-mv-list">
+            {categories.map(c => (
+              <button key={c.key} type="button" className={`cp-mv-row ${target === c.key ? 'is-on' : ''}`} onClick={() => setTarget(c.key)}>
+                <span className="cp-mv-radio" aria-hidden="true">{target === c.key && <i />}</span>
+                <span className="cp-mv-name">{sentenceCase(c.key)}</span>
+                <span className="cp-cat-count">{c.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <label className="cp-mv-label" htmlFor="cp-mv-name">{mode === 'move' ? 'Or a new category name' : 'Keep this name'}</label>
+        {mode === 'merge' && chosen.length > 0 && (
+          <div className="cp-mv-chips">
+            {chosen.map(c => (
+              <button key={c.key} type="button" className={`cp-mv-chip ${target === c.key ? 'is-on' : ''}`} onClick={() => setTarget(c.key)}>{sentenceCase(c.key)}</button>
+            ))}
+          </div>
+        )}
+        <input id="cp-mv-name" className="cp-mv-input" value={target} onChange={e => setTarget(e.target.value)}
+          placeholder={mode === 'move' ? 'e.g. Alpha-1 blockers' : 'Category name'} />
+        {err && <p className="cp-mv-err">{err}</p>}
+        <div className="cp-mv-actions">
+          <button type="button" className="cp-sel-btn is-ghost" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="button" className="cp-sel-btn is-primary" onClick={submit} disabled={busy}>
+            {busy ? 'Saving…' : mode === 'move' ? 'Move' : 'Merge'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) {
   const { isAdmin } = useAuth();
   const classNotes = useMemo(() => classNotesFor(classRecords, conditionId), [classRecords, conditionId]);
@@ -323,7 +407,43 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
     toggle: (id) => setSelectedIds(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; }),
   } : null;
   const allSelected = selectable.length > 0 && selectable.every(d => selectedIds.has(d.id));
-  const exitSelect = () => { setSelectMode(false); setSelectedIds(new Set()); };
+  const exitSelect = () => { setSelectMode(false); setSelectedIds(new Set()); setSheet(null); };
+
+  // ── Admin: move drugs to another category / merge categories ─────────────
+  const [sheet, setSheet] = useState(null); // null | 'move' | 'merge'
+  const [regrouping, setRegrouping] = useState(false);
+  const categoryList = useMemo(() => groups.map(([key, items]) => ({ key, count: items.filter(x => !x.note).length })), [groups]);
+  const groupOf = (x) => (x.drug || x.note)?.condition_groups?.[conditionId];
+  // Where a heading sorts: its saved position, or after all saved headings.
+  const headingPos = (heading) => {
+    let saved = null; let maxPos = -1;
+    groups.forEach(([, items]) => items.forEach(x => {
+      const g = groupOf(x);
+      if (!g?.heading) return;
+      maxPos = Math.max(maxPos, g.hOrder || 0);
+      if (g.heading.toLowerCase() === heading.toLowerCase() && saved === null) saved = g.hOrder || 0;
+    }));
+    return saved !== null ? saved : maxPos + 1;
+  };
+  const applyRegroup = async ({ heading, sources }) => {
+    // Reuse an existing category's exact spelling if the typed name matches one.
+    const existing = categoryList.find(c => c.key.toLowerCase() === heading.toLowerCase());
+    const name = existing ? existing.key : heading;
+    const byId = new Map();
+    groups.forEach(([cat, items]) => items.forEach(x => {
+      const rec = x.drug || x.note;
+      if (!rec || rec._seed) return;
+      const inScope = sheet === 'move' ? (x.drug && selectedIds.has(x.drug.id)) : sources.includes(cat);
+      if (inScope) byId.set(rec.id, { id: rec.id, group: groupOf(x) });
+    }));
+    const items = [...byId.values()];
+    if (!items.length) throw new Error('Nothing to change: built-in sample medications cannot be moved.');
+    setRegrouping(true);
+    try {
+      await setConditionHeadings({ conditionId, items, heading: name, hOrder: headingPos(name), clearSub: sheet === 'move' });
+      exitSelect();
+    } finally { setRegrouping(false); }
+  };
   const deleteSelected = async () => {
     const targets = selectable.filter(d => selectedIds.has(d.id));
     if (!targets.length || deleting) return;
@@ -417,6 +537,12 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
             onClick={() => setSelectedIds(allSelected ? new Set() : new Set(selectable.map(d => d.id)))}>
             <ListChecks size={16} strokeWidth={2.4} /> {allSelected ? 'Clear all' : `Select all (${selectable.length})`}
           </button>
+          <button type="button" className="cp-sel-btn" disabled={deleting || selectedIds.size === 0} onClick={() => setSheet('move')}>
+            <MoveRight size={15} strokeWidth={2.4} /> Move ({selectedIds.size})
+          </button>
+          <button type="button" className="cp-sel-btn" disabled={deleting || groups.length < 2} onClick={() => setSheet('merge')}>
+            <GitMerge size={15} strokeWidth={2.4} /> Merge
+          </button>
           <button type="button" className="cp-sel-btn is-danger" disabled={deleting || selectedIds.size === 0} onClick={deleteSelected}>
             <Trash2 size={15} strokeWidth={2.4} /> {delProgress || `Delete (${selectedIds.size})`}
           </button>
@@ -447,6 +573,11 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
       </div>
 
       {adminTools}
+
+      {isAdmin && sheet && (
+        <RegroupSheet mode={sheet} categories={categoryList} selectedCount={selectedIds.size}
+          busy={regrouping} onClose={() => setSheet(null)} onApply={applyRegroup} />
+      )}
 
       {!isAdmin && (
         <div className="cp-note" role="note">

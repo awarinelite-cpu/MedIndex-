@@ -2147,3 +2147,27 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   }
   .mi-header--admin span.mi-bell svg { width: 55%; height: 55%; }
 }
+
+/* Condition page: admin move / merge sheet */
+.cp-mv-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 29, 87, .45); }
+.cp-mv-sheet { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; background: #fff; color: #0a1d57; box-shadow: 0 -18px 40px -16px rgba(10, 29, 87, .45); }
+.dark .cp-mv-sheet { background: #111c31; color: #e9f1ff; }
+@media (min-width: 768px) { .cp-mv-overlay { align-items: center; } .cp-mv-sheet { border-radius: 22px; } }
+.cp-mv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-mv-head h3 { font-size: 18px; font-weight: 800; }
+.cp-screen button.cp-mv-x { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #e8effb; color: inherit; cursor: pointer; }
+.cp-mv-hint { margin: 6px 0 12px; font-size: 14px; line-height: 1.4; color: #5b6b8c; }
+.cp-mv-list { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; margin-bottom: 12px; }
+.cp-screen button.cp-mv-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1.5px solid #dbe6f8; border-radius: 14px; background: #f4f8ff; color: inherit; text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cp-screen button.cp-mv-row.is-on { border-color: #1769e0; background: #e3eeff; }
+.cp-mv-name { flex: 1; min-width: 0; }
+.cp-mv-radio { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; border: 2px solid #9db7e3; border-radius: 50%; }
+.cp-mv-radio i { width: 10px; height: 10px; border-radius: 50%; background: #1769e0; }
+.cp-mv-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #5b6b8c; }
+.cp-mv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cp-screen button.cp-mv-chip { padding: 6px 12px; border: 1.5px solid #dbe6f8; border-radius: 999px; background: #f4f8ff; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cp-screen button.cp-mv-chip.is-on { border-color: #1769e0; background: #e3eeff; }
+.cp-mv-input { width: 100%; padding: 11px 14px; border: 1.5px solid #dbe6f8; border-radius: 14px; background: #fff; color: #0a1d57; font-size: 15px; }
+.dark .cp-mv-input { background: #0b1220; color: #e9f1ff; border-color: #22314d; }
+.cp-mv-err { margin-top: 8px; font-size: 13px; font-weight: 600; color: #b91c1c; }
+.cp-mv-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
