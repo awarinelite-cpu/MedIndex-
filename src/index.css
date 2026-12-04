@@ -2208,3 +2208,14 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   .mi-dotd-frame { height: 100%; padding: 0; border-radius: 0; }
   .mi-dotd-frame img { border-radius: 0; }
 }
+
+/* Stethoscope/book slides: fill the right side and fade into the banner (no visible image edge) */
+.mi-banner-art:not(.is-photo):not(.is-drug) {
+  right: 0; left: auto; top: 0; bottom: 0; width: 54%; max-width: none;
+  background-size: cover; background-position: center right; background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 45%);
+}
+@media (min-width: 768px) {
+  .mi-banner-art:not(.is-photo):not(.is-drug) { width: 46%; }
+}
