@@ -9,11 +9,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
-  ExternalLink, FileText, GitMerge, ListChecks, MoveRight, X, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
+  ExternalLink, FileText, Pencil, GitMerge, ListChecks, MoveRight, X, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
 } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
-import { useCustomConditions } from '../hooks/useCustomConditions';
-import { useConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
+import { useCustomConditions, renameCondition } from '../hooks/useCustomConditions';
+import { useConditionClinicalInfo, saveConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import ConditionImagesPanel from '../components/ConditionImagesPanel';
 import PasteMedicationsPanel from '../components/PasteMedicationsPanel';
 import ConditionGoogleInfo from '../components/ConditionGoogleInfo';
@@ -604,6 +604,67 @@ const DETAIL_SECTIONS = [
   ['nursingConsideration', 'Nursing Consideration'],
 ];
 
+
+// Admin: edit a condition's name and every clinical-information section.
+const EDIT_FIELDS = [['introduction', 'About this Condition'], ...DETAIL_SECTIONS];
+
+function EditConditionModal({ systemId, condition, info, onClose }) {
+  const [label, setLabel] = useState(condition.label || '');
+  const [vals, setVals] = useState(() => {
+    const o = {};
+    EDIT_FIELDS.forEach(([k]) => { o[k] = typeof info?.[k] === 'string' ? info[k] : ''; });
+    return o;
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const save = async () => {
+    setErr('');
+    if (!label.trim()) { setErr('Condition name cannot be empty.'); return; }
+    setBusy(true);
+    try {
+      if (label.trim() !== (condition.label || '')) await renameCondition(systemId, condition.id, label);
+      const changed = {};
+      EDIT_FIELDS.forEach(([k]) => {
+        if ((vals[k] || '').trim() !== (typeof info?.[k] === 'string' ? info[k].trim() : '')) changed[k] = vals[k].trim();
+      });
+      if (Object.keys(changed).length) await saveConditionClinicalInfo(condition.id, changed);
+      onClose();
+    } catch (e) {
+      setErr(e.message || 'Could not save changes.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="cp-mv-overlay" onClick={busy ? undefined : onClose}>
+      <div className="cp-mv-sheet" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+        <div className="cp-mv-head">
+          <h3>Edit condition</h3>
+          <button type="button" className="cp-mv-x" onClick={onClose} disabled={busy} aria-label="Close"><X size={20} /></button>
+        </div>
+        <label className="cp-mv-label" htmlFor="cp-ed-name" style={{ marginTop: 12 }}>Condition name</label>
+        <input id="cp-ed-name" className="cp-mv-input" value={label} onChange={e => setLabel(e.target.value)} disabled={busy} />
+        {EDIT_FIELDS.map(([k, name]) => (
+          <div key={k}>
+            <label className="cp-mv-label" htmlFor={`cp-ed-${k}`} style={{ marginTop: 12 }}>{name}</label>
+            <textarea
+              id={`cp-ed-${k}`} className="cp-mv-input" rows={k === 'introduction' ? 5 : 4}
+              value={vals[k]} onChange={e => setVals(v => ({ ...v, [k]: e.target.value }))} disabled={busy}
+              style={{ resize: 'vertical', fontFamily: 'inherit' }}
+            />
+          </div>
+        ))}
+        {err && <p className="cp-mv-err">{err}</p>}
+        <div className="cp-mv-actions">
+          <button type="button" className="cp-sel-btn is-ghost" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="button" className="cp-sel-btn is-primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function isApplicable(key, body) {
   if (!body) return false;
   if (key === 'types') return !hasNoDistinctTypes(body);
@@ -618,6 +679,8 @@ export default function ConditionProfilePage() {
   const { customConditionsBySystem, hiddenConditionIdsBySystem, labelOverridesBySystem, loading: condLoading } = useCustomConditions();
   const { clinicalInfoByCondition, imagesByCondition } = useConditionClinicalInfo();
 
+  const { isAdmin } = useAuth();
+  const [editing, setEditing] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const aboutRef = useRef(null);
   const aboutDoubleTap = useDoubleTapClose(aboutOpen, () => setAboutOpen(false));
@@ -777,6 +840,11 @@ export default function ConditionProfilePage() {
             <div className="cp-badges">
               <Link to={`/system/${systemId}`} className="cp-badge is-system">{systemName}</Link>
               <span className="cp-badge is-profile"><span className="cp-badge-check"><Check size={16} strokeWidth={3.4} /></span>Condition Profile</span>
+              {isAdmin && entry?.condition && (
+                <button type="button" className="cp-edit-btn" onClick={() => setEditing(true)} aria-label="Edit condition" title="Edit condition">
+                  <Pencil size={20} strokeWidth={2.4} />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -791,6 +859,10 @@ export default function ConditionProfilePage() {
           {content}
         </div>
       </main>
+
+      {editing && entry?.condition && (
+        <EditConditionModal systemId={systemId} condition={entry.condition} info={info} onClose={() => setEditing(false)} />
+      )}
 
       <nav className="cp-nav" aria-label="Main">
         {bottomTabs.map(t => (

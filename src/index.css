@@ -2219,3 +2219,7 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 @media (min-width: 768px) {
   .mi-banner-art:not(.is-photo):not(.is-drug) { width: 46%; }
 }
+
+/* Admin: edit-condition pencil in the condition header */
+.cp-edit-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #bcd0f3; background: #fff; color: #1d4fb8; cursor: pointer; }
+.dark .cp-edit-btn { background: #0b1220; border-color: #22314d; color: #9fc0ff; }
