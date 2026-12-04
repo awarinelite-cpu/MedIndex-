@@ -37,6 +37,20 @@ function fmtDate(iso) {
   } catch { return iso; }
 }
 
+
+// Friendly initials + a stable colour per person, so the list feels like people, not rows.
+function initialsOf(name) {
+  const parts = String(name || '?').replace(/@.*/, '').trim().split(/[\s._-]+/).filter(Boolean);
+  const a = parts[0]?.[0] || '?';
+  const b = parts.length > 1 ? parts[parts.length - 1][0] : '';
+  return (a + b).toUpperCase();
+}
+function avatarHue(name) {
+  let h = 0;
+  for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+
 // ── Per-user activity: saved drug lists + recent searches ─────────────────
 function UserActivityPanel({ uid }) {
   const [state, setState] = useState('loading'); // loading | done | error
@@ -264,34 +278,37 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="au-root">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-drug-text flex items-center gap-2">
-            <Users className="w-6 h-6 text-primary-600" /> Users
-          </h1>
-          <p className="text-sm text-drug-muted mt-1">Manage accounts, reset passwords, and review activity.</p>
+      <header className="au-hero">
+        <div className="au-hero-text">
+          <span className="au-eyebrow"><Users size={15} strokeWidth={2.4} /> Community</span>
+          <h1>Users</h1>
+          <p>
+            {loading
+              ? 'Gathering your community…'
+              : `${stats.total} ${stats.total === 1 ? 'person is' : 'people are'} learning with MedIndex. Look after their accounts, reset passwords and see how they use the app.`}
+          </p>
         </div>
-        <button
-          onClick={loadUsers}
-          disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-drug-border rounded-lg text-sm font-semibold hover:bg-gray-50 disabled:opacity-50"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+        <button type="button" onClick={loadUsers} disabled={loading} className="au-refresh">
+          <RefreshCw size={17} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
-      </div>
+      </header>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="au-stats">
         {[
-          { label: 'Total Users', value: stats.total,    bg: 'bg-primary-50', color: 'text-drug-text' },
-          { label: 'Active',      value: stats.active,   bg: 'bg-green-50',   color: 'text-green-700' },
-          { label: 'Disabled',    value: stats.disabled,  bg: 'bg-red-50',     color: 'text-red-700'   },
-        ].map(s => (
-          <div key={s.label} className={`border border-drug-border rounded-xl p-4 ${s.bg}`}>
-            <p className="text-xs text-drug-muted">{s.label}</p>
-            <p className={`text-2xl font-bold ${s.color}`}>{loading ? '—' : s.value}</p>
+          { label: 'Members',  value: stats.total,    tone: 'blue',  icon: <Users size={22} strokeWidth={2.2} />,       note: 'in total' },
+          { label: 'Active',   value: stats.active,   tone: 'green', icon: <ShieldCheck size={22} strokeWidth={2.2} />, note: 'can sign in' },
+          { label: 'Disabled', value: stats.disabled, tone: 'rose',  icon: <ShieldOff size={22} strokeWidth={2.2} />,   note: 'paused' },
+        ].map(st => (
+          <div key={st.label} className={`au-stat is-${st.tone}`}>
+            <span className="au-stat-icon">{st.icon}</span>
+            <div>
+              <p className="au-stat-label">{st.label}</p>
+              <p className="au-stat-value">{loading ? '—' : st.value}</p>
+              <p className="au-stat-note">{st.note}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -325,140 +342,137 @@ export default function AdminUsersPage() {
       )}
 
       {/* Search + filter */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+      <div className="au-tools">
+        <div className="au-search">
+          <Search size={18} />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search by name or email…"
-            className="w-full pl-9 pr-3 py-2 border border-drug-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
           />
         </div>
-        <select
-          value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-drug-border rounded-lg text-sm"
-        >
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="au-select" aria-label="Filter by status">
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="disabled">Disabled</option>
         </select>
       </div>
+      <p className="au-count">{loading ? '' : `Showing ${filtered.length} of ${stats.total}`}</p>
 
       {/* Table */}
-      <div className="bg-white border border-drug-border rounded-xl overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <table className="w-full text-sm min-w-[820px]">
-          <thead className="bg-gray-50 text-xs text-drug-muted uppercase tracking-wide">
+      <div className="au-table-wrap">
+        <table className="au-table">
+          <thead>
             <tr>
-              <th className="text-left px-4 py-3 w-8"></th>
-              <th className="text-left px-4 py-3">User</th>
-              <th className="text-left px-4 py-3">Status</th>
-              <th className="text-left px-4 py-3">Created</th>
-              <th className="text-left px-4 py-3">Last Sign-in</th>
-              <th className="text-right px-4 py-3">Actions</th>
+              <th className="au-th-chev"></th>
+              <th>User</th>
+              <th>Status</th>
+              <th className="au-col-created">Joined</th>
+              <th>Last seen</th>
+              <th className="au-th-actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={6} className="text-center py-10 text-drug-muted">
-                <RefreshCw className="w-5 h-5 animate-spin inline-block mr-2" /> Loading users…
+              <tr><td colSpan={6} className="au-empty">
+                <RefreshCw size={18} className="animate-spin inline-block mr-2" /> Loading users…
               </td></tr>
             )}
             {!loading && filtered.length === 0 && (
-              <tr><td colSpan={6} className="text-center py-10 text-drug-muted">No users found.</td></tr>
+              <tr><td colSpan={6} className="au-empty">No one matches that search.</td></tr>
             )}
             {!loading && filtered.map(u => {
               const isOpen = expandedUid === u.uid;
               const busy = rowBusy === u.uid;
               const msg = rowMsg[u.uid];
+              const nm = u.displayName || u.email || '?';
               return (
                 <React.Fragment key={u.uid}>
-                  <tr className="border-t border-drug-border hover:bg-gray-50/60">
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => setExpandedUid(isOpen ? null : u.uid)}
-                        className="text-drug-muted hover:text-drug-text"
-                      >
-                        {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                  <tr className={`au-row ${isOpen ? 'is-open' : ''}`}>
+                    <td className="au-td-chev">
+                      <button type="button" className="au-ib au-chev" onClick={() => setExpandedUid(isOpen ? null : u.uid)} aria-label={isOpen ? 'Hide activity' : 'Show activity'}>
+                        {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-drug-text">{u.displayName || '(no name)'}</div>
-                      <div className="text-xs text-drug-muted">{u.email}</div>
-                      {u.adminRole && (
-                        <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                          u.adminRole === 'admin' ? 'bg-primary-50 text-primary-700' : 'bg-purple-50 text-purple-700'
-                        }`}>
-                          {u.adminRole === 'admin' ? 'Admin' : 'Sub-admin'}
-                        </span>
-                      )}
+                    <td>
+                      <div className="au-person">
+                        <span className="au-avatar" style={{ '--h': avatarHue(nm) }} aria-hidden="true">{initialsOf(nm)}</span>
+                        <div className="au-person-text">
+                          <div className="au-name">{u.displayName || '(no name)'}</div>
+                          <div className="au-email">{u.email}</div>
+                          {u.adminRole && (
+                            <span className={`au-role ${u.adminRole === 'admin' ? 'is-admin' : 'is-sub'}`}>
+                              {u.adminRole === 'admin' ? 'Admin' : 'Sub-admin'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td>
                       {u.disabled ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-red-700 rounded-full text-xs font-bold">
-                          <ShieldOff className="w-3 h-3" /> Disabled
-                        </span>
+                        <span className="au-pill is-off"><ShieldOff size={14} /> Disabled</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 rounded-full text-xs font-bold">
-                          <ShieldCheck className="w-3 h-3" /> Active
-                        </span>
+                        <span className="au-pill is-on"><ShieldCheck size={14} /> Active</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-drug-muted text-xs">{fmtDate(u.createdAt)}</td>
-                    <td className="px-4 py-3 text-drug-muted text-xs">{fmtDate(u.lastSignInAt)}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                    <td className="au-col-created au-date">{fmtDate(u.createdAt)}</td>
+                    <td className="au-date">{fmtDate(u.lastSignInAt)}</td>
+                    <td>
+                      <div className="au-actions">
                         <button
+                          type="button"
                           onClick={() => handleResetPassword(u)}
                           disabled={busy}
                           title="Send password reset email"
-                          className="p-1.5 rounded-lg text-primary-600 hover:bg-primary-50 disabled:opacity-50"
+                          aria-label="Send password reset email"
+                          className="au-ib is-blue"
                         >
-                          <KeyRound className="w-4 h-4" />
+                          <KeyRound size={18} />
                         </button>
                         {isSuperAdmin && u.adminRole !== 'admin' && (
                           <button
+                            type="button"
                             onClick={() => setConfirmRole({ user: u, make: u.adminRole !== 'subadmin' })}
                             disabled={busy}
                             title={u.adminRole === 'subadmin' ? 'Remove sub-admin access' : 'Make sub-admin'}
-                            className={`p-1.5 rounded-lg disabled:opacity-50 ${
-                              u.adminRole === 'subadmin' ? 'text-purple-600 hover:bg-purple-50' : 'text-primary-600 hover:bg-primary-50'
-                            }`}
+                            aria-label={u.adminRole === 'subadmin' ? 'Remove sub-admin access' : 'Make sub-admin'}
+                            className={`au-ib ${u.adminRole === 'subadmin' ? 'is-purple' : 'is-blue'}`}
                           >
-                            {u.adminRole === 'subadmin' ? <UserMinus className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                            {u.adminRole === 'subadmin' ? <UserMinus size={18} /> : <UserPlus size={18} />}
                           </button>
                         )}
                         {(isSuperAdmin || !u.adminRole) && (<>
                         <button
+                          type="button"
                           onClick={() => handleToggleDisabled(u)}
                           disabled={busy}
                           title={u.disabled ? 'Re-enable account' : 'Disable account'}
-                          className={`p-1.5 rounded-lg disabled:opacity-50 ${
-                            u.disabled ? 'text-green-600 hover:bg-green-50' : 'text-amber-600 hover:bg-amber-50'
-                          }`}
+                          aria-label={u.disabled ? 'Re-enable account' : 'Disable account'}
+                          className={`au-ib ${u.disabled ? 'is-green' : 'is-amber'}`}
                         >
-                          {u.disabled ? <ShieldCheck className="w-4 h-4" /> : <ShieldOff className="w-4 h-4" />}
+                          {u.disabled ? <ShieldCheck size={18} /> : <ShieldOff size={18} />}
                         </button>
                         <button
+                          type="button"
                           onClick={() => setConfirmDelete(u)}
                           disabled={busy}
                           title="Delete account"
-                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          aria-label="Delete account"
+                          className="au-ib is-red"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 size={18} />
                         </button>
                         </>)}
                       </div>
                       {msg && (
-                        <div className={`text-xs mt-1 text-right ${msg.type === 'error' ? 'text-red-600' : 'text-green-700'}`}>
+                        <div className={`au-msg ${msg.type === 'error' ? 'is-err' : 'is-ok'}`}>
                           {msg.text}
                         </div>
                       )}
                     </td>
                   </tr>
                   {isOpen && (
-                    <tr className="border-t border-drug-border bg-gray-50/40">
+                    <tr className="au-detail">
                       <td colSpan={6}><UserActivityPanel uid={u.uid} /></td>
                     </tr>
                   )}
