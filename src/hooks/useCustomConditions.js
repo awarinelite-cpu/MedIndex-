@@ -362,3 +362,65 @@ export async function renameCondition(systemId, conditionId, newLabel) {
     throw err;
   }
 }
+
+// Moves a condition to a different body system (admin only).
+//   - Source system: a custom condition is removed from its list; a seeded one
+//     (systemConditions.js) is recorded in "hidden" so it no longer shows there.
+//   - Destination system: if the destination already has this id as a seeded
+//     condition (e.g. moving it back home) it is just un-hidden; otherwise it is
+//     added as a custom condition carrying its current label, icon and keywords.
+// The condition id never changes, so its clinical info, pictures, favourites'
+// medication groupings and drug tags keep working under the new system.
+export async function moveCondition(fromSystemId, toSystemId, condition) {
+  if (!condition?.id) throw new Error('Missing condition.');
+  if (!toSystemId || toSystemId === fromSystemId) return;
+
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) throw new Error('Not signed in. Please sign in as admin and try again.');
+  if (!(await isCurrentUserAdmin(user))) throw new Error('Only an admin can change or delete conditions.');
+
+  const ref = doc(db, ...DOC_REF_PATH);
+  const snap = await getDoc(ref);
+  const current   = snap.exists() ? snap.data() : {};
+  const systems   = { ...(current.systems   || {}) };
+  const hidden    = { ...(current.hidden    || {}) };
+  const overrides = { ...(current.overrides || {}) };
+  const id = condition.id;
+  const label = String(condition.label || '').trim();
+
+  // Refuse a name clash in the destination.
+  const toBase   = SYSTEM_CONDITIONS[toSystemId] || [];
+  const toCustom = systems[toSystemId] || [];
+  const toOverrides = overrides[toSystemId] || {};
+  const toHidden = new Set(hidden[toSystemId] || []);
+  const clash = [...toBase, ...toCustom]
+    .filter(c => c.id !== id && !toHidden.has(c.id))
+    .some(c => normalizeConditionLabel(toOverrides[c.id] || c.label) === normalizeConditionLabel(label));
+  if (clash) throw new Error(`The destination system already has a condition named "${label}".`);
+
+  // Leave the source system.
+  const fromCustom = systems[fromSystemId] || [];
+  if (fromCustom.some(c => c.id === id)) {
+    systems[fromSystemId] = fromCustom.filter(c => c.id !== id);
+  } else {
+    const h = hidden[fromSystemId] || [];
+    if (!h.includes(id)) hidden[fromSystemId] = [...h, id];
+  }
+  if (overrides[fromSystemId]?.[id]) {
+    const { [id]: _drop, ...rest } = overrides[fromSystemId];
+    overrides[fromSystemId] = rest;
+  }
+
+  // Join the destination system.
+  if (toBase.some(c => c.id === id)) {
+    hidden[toSystemId] = (hidden[toSystemId] || []).filter(x => x !== id);
+    if (label) overrides[toSystemId] = { ...(overrides[toSystemId] || {}), [id]: label };
+  } else if (!toCustom.some(c => c.id === id)) {
+    systems[toSystemId] = [...toCustom, {
+      id, label, icon: condition.icon || '🩺', keywords: condition.keywords || [label.toLowerCase()], moved_at: Date.now(),
+    }];
+  }
+
+  await setDoc(ref, { systems, hidden, overrides, last_updated: serverTimestamp() }, { merge: true });
+}

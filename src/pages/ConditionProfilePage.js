@@ -12,7 +12,7 @@ import {
   ExternalLink, FileText, Pencil, GitMerge, ListChecks, MoveRight, X, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
 } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
-import { useCustomConditions, renameCondition } from '../hooks/useCustomConditions';
+import { useCustomConditions, renameCondition, moveCondition } from '../hooks/useCustomConditions';
 import { useConditionClinicalInfo, saveConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import ConditionImagesPanel from '../components/ConditionImagesPanel';
 import PasteMedicationsPanel from '../components/PasteMedicationsPanel';
@@ -608,7 +608,8 @@ const DETAIL_SECTIONS = [
 // Admin: edit a condition's name and every clinical-information section.
 const EDIT_FIELDS = [['introduction', 'About this Condition'], ...DETAIL_SECTIONS];
 
-function EditConditionModal({ systemId, condition, info, onClose }) {
+function EditConditionModal({ systemId, condition, info, onClose, onMoved }) {
+  const [targetSystem, setTargetSystem] = useState(systemId);
   const [label, setLabel] = useState(condition.label || '');
   const [vals, setVals] = useState(() => {
     const o = {};
@@ -623,12 +624,18 @@ function EditConditionModal({ systemId, condition, info, onClose }) {
     if (!label.trim()) { setErr('Condition name cannot be empty.'); return; }
     setBusy(true);
     try {
-      if (label.trim() !== (condition.label || '')) await renameCondition(systemId, condition.id, label);
+      const renamed = label.trim() !== (condition.label || '');
+      if (renamed && targetSystem === systemId) await renameCondition(systemId, condition.id, label);
       const changed = {};
       EDIT_FIELDS.forEach(([k]) => {
         if ((vals[k] || '').trim() !== (typeof info?.[k] === 'string' ? info[k].trim() : '')) changed[k] = vals[k].trim();
       });
       if (Object.keys(changed).length) await saveConditionClinicalInfo(condition.id, changed);
+      if (targetSystem !== systemId) {
+        await moveCondition(systemId, targetSystem, { ...condition, label: label.trim() });
+        onMoved?.(targetSystem);
+        return;
+      }
       onClose();
     } catch (e) {
       setErr(e.message || 'Could not save changes.');
@@ -645,6 +652,10 @@ function EditConditionModal({ systemId, condition, info, onClose }) {
         </div>
         <label className="cp-mv-label" htmlFor="cp-ed-name" style={{ marginTop: 12 }}>Condition name</label>
         <input id="cp-ed-name" className="cp-mv-input" value={label} onChange={e => setLabel(e.target.value)} disabled={busy} />
+        <label className="cp-mv-label" htmlFor="cp-ed-system" style={{ marginTop: 12 }}>System it belongs to</label>
+        <select id="cp-ed-system" className="cp-mv-input" value={targetSystem} onChange={e => setTargetSystem(e.target.value)} disabled={busy}>
+          {ANATOMICAL_SYSTEMS.map(sys => <option key={sys.id} value={sys.id}>{sys.name}</option>)}
+        </select>
         {EDIT_FIELDS.map(([k, name]) => (
           <div key={k}>
             <label className="cp-mv-label" htmlFor={`cp-ed-${k}`} style={{ marginTop: 12 }}>{name}</label>
@@ -861,7 +872,8 @@ export default function ConditionProfilePage() {
       </main>
 
       {editing && entry?.condition && (
-        <EditConditionModal systemId={systemId} condition={entry.condition} info={info} onClose={() => setEditing(false)} />
+        <EditConditionModal systemId={systemId} condition={entry.condition} info={info} onClose={() => setEditing(false)}
+          onMoved={(sid) => { setEditing(false); navigate(`/condition/${sid}/${entry.condition.id}`, { replace: true }); }} />
       )}
 
       <nav className="cp-nav" aria-label="Main">
