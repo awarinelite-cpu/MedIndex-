@@ -2191,3 +2191,20 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
   .mi-dotd-frame { height: min(100%, 230px); padding: 14px; border-radius: 28px; }
   .mi-dotd-frame img { border-radius: 18px; }
 }
+
+/* Drug of the Day: wide picture that fades into the banner, same as the lab slide */
+.mi-banner-art.is-drug {
+  display: block; left: auto; right: 0; top: 0; bottom: 0; width: 58%; max-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+}
+.mi-dotd-frame, .mi-dotd-frame.is-placeholder {
+  display: block; width: 100%; height: 100%; aspect-ratio: auto; max-width: none; padding: 0;
+  border-radius: 0; background: none; box-shadow: none;
+}
+.mi-dotd-frame img, .mi-dotd-frame.is-placeholder img { width: 100%; height: 100%; object-fit: cover; object-position: center right; border-radius: 0; }
+@media (min-width: 768px) {
+  .mi-banner-art.is-drug { right: 0; bottom: 0; width: 52%; }
+  .mi-dotd-frame { height: 100%; padding: 0; border-radius: 0; }
+  .mi-dotd-frame img { border-radius: 0; }
+}
