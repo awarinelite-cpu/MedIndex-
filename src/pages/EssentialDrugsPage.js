@@ -6,6 +6,12 @@ import { ESSENTIAL_CATEGORIES, ESSENTIAL_REFERENCES, matchEssentialList } from '
 import { getDisplayDrugClass } from '../utils/drugCategory';
 import AddToFavoritesHeart from '../components/AddToFavoritesHeart';
 
+// One colour per category (dark for light mode, light for dark mode).
+const HEAD_COLORS = [
+  ['#c2410c', '#fdba74'], ['#1d4ed8', '#93c5fd'], ['#0f766e', '#5eead4'], ['#7e22ce', '#d8b4fe'], ['#be123c', '#fda4af'],
+  ['#4d7c0f', '#bef264'], ['#0369a1', '#7dd3fc'], ['#a16207', '#fde047'], ['#c026d3', '#f0abfc'], ['#047857', '#6ee7b7'],
+];
+
 const TOTAL_LISTED = ESSENTIAL_CATEGORIES.reduce((n, c) => n + c.items.length, 0);
 
 export default function EssentialDrugsPage() {
@@ -92,10 +98,13 @@ export default function EssentialDrugsPage() {
       ) : (
         sections.map(({ cat, rows }) => (
           <section key={cat.id} id={`ess-cat-${cat.id}`} className="mb-8" style={{ scrollMarginTop: 80 }}>
-            <h2 className="text-lg font-bold mb-3 flex items-center gap-2">
-              <span className="inline-grid place-items-center w-7 h-7 rounded-full bg-green-100 text-green-700 text-sm">{cat.id}</span>
-              {cat.title}
-              <span className="text-xs font-semibold text-drug-muted">({rows.length})</span>
+            <h2
+              className="ess-head"
+              style={{ '--c': HEAD_COLORS[(cat.id - 1) % HEAD_COLORS.length][0], '--cd': HEAD_COLORS[(cat.id - 1) % HEAD_COLORS.length][1] }}
+            >
+              <span className="ess-head-num">{cat.id}</span>
+              <span className="ess-head-title">{cat.title}</span>
+              <span className="ess-head-count">{rows.length}</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {rows.map(({ name, drug }) => (drug ? (
