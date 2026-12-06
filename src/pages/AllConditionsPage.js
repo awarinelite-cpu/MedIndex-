@@ -17,7 +17,7 @@ import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
 import { ENDEMIC_CATEGORIES, ENDEMIC_STATUS, ENDEMIC_PRIORITY, ENDEMIC_CONDITION_MAP } from '../data/endemicDiseases';
 
-const VIEWS = [['all', 'All conditions'], ['system', 'Body system'], ['az', 'A-Z'], ['endemic', 'Endemic']];
+const VIEWS = [['all', 'All conditions'], ['system', 'Body system'], ['az', 'A-Z'], ['endemic', 'Local Endemic conditions']];
 
 export default function AllConditionsPage() {
   const navigate = useNavigate();
