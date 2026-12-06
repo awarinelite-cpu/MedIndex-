@@ -15,8 +15,9 @@ import { useConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import { useAuth } from '../context/AuthContext';
 import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
+import { ENDEMIC_CATEGORIES, ENDEMIC_STATUS, ENDEMIC_PRIORITY } from '../data/endemicDiseases';
 
-const VIEWS = [['all', 'All conditions'], ['system', 'Body system'], ['az', 'A-Z']];
+const VIEWS = [['all', 'All conditions'], ['system', 'Body system'], ['az', 'A-Z'], ['endemic', 'Endemic']];
 
 export default function AllConditionsPage() {
   const navigate = useNavigate();
@@ -77,6 +78,30 @@ export default function AllConditionsPage() {
     });
     return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [filtered, view]);
+
+  // Endemic tab: Nigerian endemic diseases by category. A disease that has a
+  // matching condition profile in the app opens it; the rest are listed as reference.
+  const endemicGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const norm = (t) => t.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const findCondition = (name) => {
+      const raw = name.toLowerCase();
+      const n = norm(name);
+      const paren = (name.match(/\(([^)]+)\)/) || [])[1];
+      const alt = paren ? norm(paren) : '';
+      return all.find(c => {
+        const l = c.label.toLowerCase();
+        const ln = norm(c.label);
+        return l === raw || ln === n || (alt && alt.length > 3 && ln === alt) || (n.length > 4 && ln.includes(n));
+      }) || null;
+    };
+    return ENDEMIC_CATEGORIES.map(cat => ({
+      cat,
+      rows: cat.items
+        .filter(name => !q || name.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q))
+        .map(name => ({ name, condition: findCondition(name), status: ENDEMIC_STATUS[name], priority: ENDEMIC_PRIORITY.includes(name) })),
+    })).filter(g => g.rows.length > 0);
+  }, [all, query]);
 
   const jumpTo = (letter) => {
     const el = document.getElementById(`cond-group-${letter}`);
@@ -142,7 +167,47 @@ export default function AllConditionsPage() {
         </div>
       )}
 
-      {groups.length === 0 ? (
+      {view === 'endemic' ? (
+        endemicGroups.length === 0 ? (
+          <p className="mi-cond-empty">No endemic diseases match "{query}".</p>
+        ) : (
+          <>
+            <p className="mi-cond-sub" style={{ margin: '12px 4px 0', fontSize: 13 }}>
+              Diseases endemic or regularly occurring in Nigeria. Not every disease is endemic nationwide; some occur as outbreaks or in particular regions.
+            </p>
+            {endemicGroups.map(({ cat, rows }) => (
+              <section key={cat.id} id={`cond-group-${cat.id}`} className="mi-cond-group">
+                <h2>{cat.title}</h2>
+                <div className="mi-recent mi-cond-cards">
+                  {rows.map(r => {
+                    const c = r.condition;
+                    const url = c ? imagesByCondition?.[c.id]?.[0]?.url : null;
+                    const sub = [r.priority ? 'Priority' : null, r.status].filter(Boolean).join(' \u00b7 ') || 'Endemic disease';
+                    return (
+                      <button
+                        type="button"
+                        key={`${cat.id}:${r.name}`}
+                        className="mi-recent-row mi-cond-card"
+                        onClick={() => c && openCondition(c)}
+                        style={c ? undefined : { cursor: 'default' }}
+                      >
+                        <span className="mi-recent-thumb" style={{ background: '#e3eeff', color: '#1769e0' }}>
+                          <ConditionThumb key={url || 'none'} url={url} art={c ? ORGAN_THUMBS[c.systemId] : undefined} />
+                        </span>
+                        <span className="mi-recent-main">
+                          <span className="mi-recent-name">{r.name}</span>
+                          <span className="mi-recent-sub">{sub}</span>
+                        </span>
+                        {c && <ChevronRight size={20} strokeWidth={2.4} className="mi-recent-chev" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </>
+        )
+      ) : groups.length === 0 ? (
         <p className="mi-cond-empty">No conditions match "{query}".</p>
       ) : (
         groups.map(([heading, items]) => (
