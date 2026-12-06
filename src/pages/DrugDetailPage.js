@@ -5,7 +5,7 @@ import {
   FlaskConical, ChevronLeft, Stethoscope, ClipboardList, Check, X, Plus,
   Sparkles, RefreshCw, Save, ImageIcon, Volume2, Share2, Loader2,
   Upload, ClipboardPaste, Tag, ChevronRight, Trash2, ImagePlus,
-  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2,
+  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2, Pencil,
 } from 'lucide-react';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
 import { useDrugs } from '../hooks/useDrugs';
@@ -309,6 +309,32 @@ function renderOffLabelList(value) {
         );
       })}
     </ul>
+  );
+}
+
+/* Admin-only small pencil beside the drug name: renames the drug (generic_name). */
+function EditDrugNameButton({ drug, onSaved }) {
+  const { isAdmin } = useAuth();
+  const [busy, setBusy] = useState(false);
+  if (!isAdmin) return null;
+  const onClick = async () => {
+    if (busy) return;
+    if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data and cannot be renamed here.`); return; }
+    const typed = window.prompt('Edit drug name:', drug.generic_name || '');
+    const name = String(typed || '').trim();
+    if (!name || name === drug.generic_name) return;
+    setBusy(true);
+    try {
+      await updateDoc(doc(db, 'drugs', drug.firestoreId || drug.id), { generic_name: name, last_updated: serverTimestamp() });
+      onSaved({ generic_name: name });
+    } catch (err) { window.alert(`Could not rename: ${err.message || err}`); }
+    setBusy(false);
+  };
+  return (
+    <button type="button" onClick={onClick} disabled={busy} aria-label={`Edit name of ${drug.generic_name}`} title="Edit drug name"
+      className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-50 text-primary-700 border border-primary-100 disabled:opacity-50">
+      {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Pencil className="w-3.5 h-3.5" strokeWidth={2.4} />}
+    </button>
   );
 }
 
@@ -2289,6 +2315,7 @@ export default function DrugDetailPage() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
             <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
+            <EditDrugNameButton drug={drug} onSaved={handleSectionFilled} />
             <span className={`inline-flex items-center gap-1 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
               drug.prescription_status === 'Controlled' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
             }`}>
