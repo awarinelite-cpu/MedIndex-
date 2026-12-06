@@ -5,7 +5,7 @@
 // ones). Tapping a condition opens its system page with that condition's
 // card already expanded, the same state SystemPage restores on Back.
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Search, X } from 'lucide-react';
 import { WaveBackdrop, CrossArt } from '../components/dashboard/HeroArt';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
@@ -25,7 +25,12 @@ export default function AllConditionsPage() {
   const { imagesByCondition } = useConditionClinicalInfo();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
-  const [view, setView] = useState('all');
+  // The selected tab lives in the URL (?view=endemic) so that Back from a
+  // condition profile returns to the same tab instead of resetting to All.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get('view');
+  const view = VIEWS.some(([k]) => k === requested) ? requested : 'all';
+  const setView = (v) => setSearchParams(v === 'all' ? {} : { view: v }, { replace: true });
 
   const all = useMemo(() => {
     const systemNames = new Map(ANATOMICAL_SYSTEMS.map(s => [s.id, s.name]));
