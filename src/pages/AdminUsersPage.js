@@ -427,7 +427,7 @@ export default function AdminUsersPage() {
                           aria-label="Send password reset email"
                           className="au-ib is-blue"
                         >
-                          <KeyRound size={18} />
+                          <KeyRound size={18} /><span className="au-ib-lbl">Reset password</span>
                         </button>
                         {isSuperAdmin && u.adminRole !== 'admin' && (
                           <button
@@ -439,6 +439,7 @@ export default function AdminUsersPage() {
                             className={`au-ib ${u.adminRole === 'subadmin' ? 'is-purple' : 'is-blue'}`}
                           >
                             {u.adminRole === 'subadmin' ? <UserMinus size={18} /> : <UserPlus size={18} />}
+                            <span className="au-ib-lbl">{u.adminRole === 'subadmin' ? 'Remove sub-admin' : 'Make sub-admin'}</span>
                           </button>
                         )}
                         {(isSuperAdmin || !u.adminRole) && (<>
@@ -451,6 +452,7 @@ export default function AdminUsersPage() {
                           className={`au-ib ${u.disabled ? 'is-green' : 'is-amber'}`}
                         >
                           {u.disabled ? <ShieldCheck size={18} /> : <ShieldOff size={18} />}
+                          <span className="au-ib-lbl">{u.disabled ? 'Enable' : 'Disable'}</span>
                         </button>
                         <button
                           type="button"
@@ -461,6 +463,7 @@ export default function AdminUsersPage() {
                           className="au-ib is-red"
                         >
                           <Trash2 size={18} />
+                          <span className="au-ib-lbl">Delete</span>
                         </button>
                         </>)}
                       </div>
