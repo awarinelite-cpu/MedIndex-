@@ -32,7 +32,7 @@ const SEED_WITH_IDS = SEED_DRUGS.map(d => ({
 
 // No limit on purpose: this hook backs Home, Browse, System, and Drug Detail
 // app-wide, so capping it would silently hide drugs everywhere.
-const store = createDeltaStore({ path: 'drugs', field: 'last_updated' });
+const store = createDeltaStore({ path: 'drugs', field: 'last_updated', snapshotUrl: '/api/drugs-snapshot' });
 
 // Drugs saved from Google-grounded AI answers can still carry citation markers
 // such as "[1] (/goto?url=CAES...)" inside fields like drug_class. Clean them

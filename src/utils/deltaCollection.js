@@ -38,6 +38,44 @@ const FULL_RESYNC_MS = 7 * 24 * 60 * 60 * 1000;   // safety-net full re-sync
 const RECHECK_AFTER_MS = 30 * 60 * 1000;          // count check when the app returns after this long
 const COUNT_SKIP_MS = 60 * 60 * 1000;             // back off if a re-sync still leaves a count mismatch
 
+
+// ── own on-device copy (used by stores that start from a server snapshot) ──
+const IDB_NAME = 'mi_delta_v1';
+const idbOpen = () => new Promise((res, rej) => {
+  const r = indexedDB.open(IDB_NAME, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('s');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function idbGet(k) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => { const q = db.transaction('s').objectStore('s').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  } catch { return null; }
+}
+async function idbSet(k, v) {
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => { const t = db.transaction('s', 'readwrite'); t.objectStore('s').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  } catch { /* storage unavailable */ }
+}
+const isPlain = (o) => { const p = Object.getPrototypeOf(o); return p === Object.prototype || p === null; };
+function ser(v) {
+  if (v instanceof Timestamp) return { __t: [v.seconds, v.nanoseconds] };
+  if (Array.isArray(v)) return v.map(ser);
+  if (v && typeof v === 'object' && isPlain(v)) { const o = {}; Object.keys(v).forEach((k) => { o[k] = ser(v[k]); }); return o; }
+  return v;
+}
+function revive(v) {
+  if (Array.isArray(v)) return v.map(revive);
+  if (v && typeof v === 'object') {
+    if (Array.isArray(v.__t) && v.__t.length === 2 && Object.keys(v).length === 1) return new Timestamp(v.__t[0], v.__t[1]);
+    const o = {}; Object.keys(v).forEach((k) => { o[k] = revive(v[k]); }); return o;
+  }
+  return v;
+}
+const SNAPSHOT_MAX_AGE_MS = 36 * 60 * 60 * 1000; // a snapshot-loaded list is trusted this long before a count check
+
 const stores = new Map(); // path -> store (so delete helpers can find it)
 
 const loadMeta = (key) => {
@@ -62,7 +100,7 @@ const sortMillis = (docSnap, field) => {
  *   (matches the old `orderBy(field)` listeners). false: every document counts, and `field` is only
  *   used to spot changes (older documents may not have it yet).
  */
-export function createDeltaStore({ path, field, key = path, sort = true, requireField = true }) {
+export function createDeltaStore({ path, field, key = path, sort = true, requireField = true, snapshotUrl = null }) {
   const subscribers = new Set();
   const map = new Map();          // id -> { id, data, ms }
   let meta = loadMeta(key);
@@ -95,8 +133,55 @@ export function createDeltaStore({ path, field, key = path, sort = true, require
       current = arr.map((e) => e.data);
       subscribers.forEach((fn) => { try { fn(current); } catch (e) { console.error(e); } });
       readyResolve();
+      scheduleSave();
     }, 0);
   };
+
+  let saveTimer = null;
+  function scheduleSave() {
+    if (!snapshotUrl || saveTimer) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      idbSet(key, [...map.values()].filter((e) => !e.pending).map((e) => ({ id: e.id, ms: e.ms, data: ser(e.data) })));
+    }, 1500);
+  }
+
+  // Load the CDN-cached copy of the collection (free for Firestore) and point
+  // the live "changed since" listener at the time the copy was made.
+  async function loadSnapshot() {
+    const docs = [];
+    let after = '';
+    let oldest = Infinity;
+    for (let i = 0; i < 100; i++) {
+      const res = await fetch(`${snapshotUrl}?limit=100${after ? `&after=${encodeURIComponent(after)}` : ''}`);
+      if (!res.ok) throw new Error(`snapshot ${res.status}`);
+      const j = await res.json();
+      (j.docs || []).forEach((d) => docs.push(d));
+      if (typeof j.generatedAt === 'number') oldest = Math.min(oldest, j.generatedAt);
+      if (!j.next) break;
+      after = j.next;
+      if (i === 99) throw new Error('snapshot too long');
+    }
+    if (!docs.length || !Number.isFinite(oldest)) throw new Error('snapshot empty');
+    const next = new Map();
+    docs.forEach(({ id, data }) => {
+      if (deleted.has(id)) return;
+      const d = revive(data);
+      const t = d[field];
+      const ms = t instanceof Timestamp ? t.toMillis() : 0;
+      const old = next.get(id);
+      if (old && old.ms > ms) return; // keep the newest copy if pages overlap
+      next.set(id, { id, data: { id, ...d }, ms });
+    });
+    const keep = [...map.values()].filter((e) => e.pending);
+    map.clear();
+    next.forEach((e, id) => map.set(id, e));
+    keep.forEach((e) => map.set(e.id, e));
+    // Everything changed after the oldest page was made (plus a safety margin) is fetched live.
+    meta = { ...meta, fullAt: Date.now(), wm: { s: Math.max(0, oldest - 600), n: 0 } };
+    persist();
+    emit();
+  }
 
   const maxStamp = (docs, from) => {
     let best = from ? { s: from.s, n: from.n } : null;
@@ -131,6 +216,7 @@ export function createDeltaStore({ path, field, key = path, sort = true, require
 
   async function countCheck(force = false) {
     if (!force && Date.now() < (meta.countSkipUntil || 0)) return;
+    if (!force && snapshotUrl && Date.now() - (meta.fullAt || 0) < SNAPSHOT_MAX_AGE_MS) return; // snapshot may still hold recent deletes; it refreshes itself
     lastCheckAt = Date.now();
     try {
       if ([...map.values()].some((e) => e.pending)) return; // our own unsent writes would skew the count
@@ -147,7 +233,7 @@ export function createDeltaStore({ path, field, key = path, sort = true, require
     }
   }
 
-  function attachListener() {
+  function attachListener(onFirst) {
     const wm = meta.wm ? new Timestamp(meta.wm.s, meta.wm.n) : new Timestamp(0, 0);
     const q = field
       ? query(colRef(), where(field, '>', wm), orderBy(field))
@@ -174,6 +260,7 @@ export function createDeltaStore({ path, field, key = path, sort = true, require
           persist();
         }
         if (changed) emit();
+        if (onFirst) { const f = onFirst; onFirst = null; f(); }
       },
       (err) => {
         console.warn(`[delta:${path}] listener error:`, err.message);
@@ -191,6 +278,26 @@ export function createDeltaStore({ path, field, key = path, sort = true, require
       try { cacheDocs = (await getDocsFromCache(allQuery())).docs; } catch { /* nothing cached */ }
       const visible = cacheDocs.filter((d) => !deleted.has(d.id));
       const stale = !meta.fullAt || Date.now() - meta.fullAt > FULL_RESYNC_MS;
+
+      if (snapshotUrl) {
+        // Own on-device copy first, then anything newer from Firestore's cache.
+        const saved = await idbGet(key);
+        if (Array.isArray(saved)) {
+          saved.forEach((e) => { if (!deleted.has(e.id)) map.set(e.id, { id: e.id, ms: e.ms, data: revive(e.data) }); });
+        }
+        visible.forEach((d) => {
+          const e = toEntry(d);
+          const old = map.get(e.id);
+          if (!old || e.ms >= old.ms) map.set(e.id, e);
+        });
+        const refresh = async () => {
+          try { await loadSnapshot(); } catch (err) { console.warn(`[delta:${path}] snapshot unavailable, reading Firestore:`, err.message); await fullResync(); }
+        };
+        if (map.size === 0 || !meta.fullAt) await refresh();       // first run on this device
+        else { emit(); if (stale) await refresh(); }               // instant, from the device
+        attachListener(() => { if (!stale) countCheck(); });
+        return;
+      }
 
       if (visible.length === 0 || !meta.fullAt) {
         await fullResync();                         // first run on this device
