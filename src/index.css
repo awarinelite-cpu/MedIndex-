@@ -1009,12 +1009,18 @@ a[class*="bg-"][class*="px-"][class*="rounded"]:active {
 
 /* treatment categories */
 .cp-cats { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.cp-cat { border-radius: 12px; overflow: hidden; background: var(--cp-soft); }
+.cp-cat { position: relative; border-radius: 12px; overflow: hidden; background: var(--cp-soft); }
 .cp-cat.is-open { border: 1px solid var(--cp-soft-2); }
 .cp-screen .cp-cat-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: var(--cp-soft); color: var(--cp-ink); }
 .cp-cat-icon { display: inline-flex; flex: 0 0 auto; }
 .cp-cat-icon svg { width: 24px; height: 24px; }
 .cp-cat-title { font-size: 16.5px; font-weight: 700; }
+.cp-cat-actions { position: absolute; top: 0; right: 46px; height: 50px; display: flex; align-items: center; gap: 6px; }
+.cp-cat-act { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #e3ecff; color: #1d3a8a; cursor: pointer; }
+.cp-cat-act.is-del { background: #fdecec; color: #c62828; }
+.cp-cat-act:disabled { opacity: .5; }
+.dark .cp-cat-act { background: #1f2d52; color: #9dbcff; }
+.dark .cp-cat-act.is-del { background: #3a1d1d; color: #ff8a80; }
 .cp-cat-count { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: var(--cp-soft-2); font-size: 14px; font-weight: 600; text-align: center; }
 .cp-cat-head > svg:last-child { width: 20px; height: 20px; margin-left: auto; color: var(--cp-blue); }
 .dark .cp-cat-head > svg:last-child { color: #6fa8ff; }

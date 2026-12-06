@@ -92,7 +92,7 @@ function DrugThumb({ drug }) {
   );
 }
 
-function CategoryGroup({ catKey, title, count, open, onToggle, onClose, canDoubleTap = true, extra = null, children }) {
+function CategoryGroup({ catKey, title, count, open, onToggle, onClose, canDoubleTap = true, extra = null, actions = null, children }) {
   const onDoubleTap = useDoubleTapClose(open, onClose || (() => {}), canDoubleTap && !!onClose);
   return (
     <div className={`cp-cat ${open ? 'is-open' : ''}`} data-cat-key={catKey} onClickCapture={onDoubleTap}>
@@ -102,6 +102,7 @@ function CategoryGroup({ catKey, title, count, open, onToggle, onClose, canDoubl
         <span className="cp-cat-count">{count}</span>
         {open ? <ChevronUp size={22} strokeWidth={2.6} /> : <ChevronDown size={22} strokeWidth={2.6} />}
       </button>
+      {actions && <div className="cp-cat-actions" onClick={(e) => e.stopPropagation()}>{actions}</div>}
       {extra}
       {open && <div className="cp-cat-body">{children}</div>}
     </div>
@@ -444,6 +445,39 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
       exitSelect();
     } finally { setRegrouping(false); }
   };
+  // ── Admin: rename / delete a whole drug class (category) ─────────────────
+  const [catBusy, setCatBusy] = useState(false);
+  const renameCategory = async (cat, items) => {
+    if (catBusy) return;
+    const typed = window.prompt('Edit drug class name:', sentenceCase(cat));
+    const heading = String(typed || '').trim();
+    if (!heading || heading === cat || heading === sentenceCase(cat)) return;
+    const existing = categoryList.find(c => c.key.toLowerCase() === heading.toLowerCase());
+    const name = existing ? existing.key : heading;
+    const recs = items.map(x => ({ rec: x.drug || x.note, g: groupOf(x) })).filter(({ rec }) => rec && !rec._seed);
+    if (!recs.length) { window.alert('Built-in sample medications cannot be renamed here.'); return; }
+    const own = recs.find(({ g }) => g?.heading);
+    const hOrder = existing ? headingPos(name) : (own ? (own.g.hOrder || 0) : headingPos(name));
+    setCatBusy(true);
+    try {
+      await setConditionHeadings({ conditionId, items: recs.map(({ rec, g }) => ({ id: rec.id, group: g })), heading: name, hOrder, clearSub: false });
+    } catch (err) { window.alert(`Could not rename: ${err.message || err}`); }
+    setCatBusy(false);
+  };
+  const deleteCategory = async (cat, items) => {
+    if (catBusy) return;
+    const targets = items.map(x => x.drug || x.note).filter(r => r && !r._seed);
+    if (!targets.length) { window.alert('Built-in sample medications cannot be deleted here.'); return; }
+    if (!window.confirm(`Delete the drug class "${sentenceCase(cat)}"?\n\nThis permanently removes its ${targets.length} item${targets.length === 1 ? '' : 's'} from the system, and they will disappear from every condition they are listed under.`)) return;
+    setCatBusy(true);
+    const failed = [];
+    for (const t of targets) {
+      try { await deleteReviewedDrug({ id: t.id }); }
+      catch (err) { failed.push(`${t.generic_name}: ${err.message || err}`); }
+    }
+    setCatBusy(false);
+    if (failed.length) window.alert(`${targets.length - failed.length} deleted. ${failed.length} failed:\n\n${failed.slice(0, 5).join('\n')}`);
+  };
   const deleteSelected = async () => {
     const targets = selectable.filter(d => selectedIds.has(d.id));
     if (!targets.length || deleting) return;
@@ -553,7 +587,17 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
       <div className="cp-cats">
         {groups.map(([cat, items], gi) => (
           <CategoryGroup key={cat} catKey={cat} title={sentenceCase(cat)} count={items.filter(x => !x.note).length} open={open.has(cat)} onToggle={() => toggle(cat)}
-            onClose={() => closeCat(cat)} canDoubleTap={!selectMode}>
+            onClose={() => closeCat(cat)} canDoubleTap={!selectMode}
+            actions={isAdmin && !selectMode ? (
+              <>
+                <button type="button" className="cp-cat-act" disabled={catBusy} onClick={() => renameCategory(cat, items)} aria-label={`Edit ${sentenceCase(cat)}`} title="Edit drug class">
+                  <Pencil size={14} strokeWidth={2.4} />
+                </button>
+                <button type="button" className="cp-cat-act is-del" disabled={catBusy} onClick={() => deleteCategory(cat, items)} aria-label={`Delete ${sentenceCase(cat)}`} title="Delete drug class">
+                  <Trash2 size={14} strokeWidth={2.4} />
+                </button>
+              </>
+            ) : null}>
             {items.map(({ drug, note, role, sub }, i) => (
               <React.Fragment key={drug ? drug.id : `note-${note.id}`}>
                 {sub !== (items[i - 1]?.sub || '') && (sub || items[i - 1]?.sub) && <div className="cp-sub-head">{sub || 'Other'}</div>}
