@@ -15,7 +15,7 @@ import { useConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import { useAuth } from '../context/AuthContext';
 import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
-import { ENDEMIC_CATEGORIES, ENDEMIC_STATUS, ENDEMIC_PRIORITY } from '../data/endemicDiseases';
+import { ENDEMIC_CATEGORIES, ENDEMIC_STATUS, ENDEMIC_PRIORITY, ENDEMIC_CONDITION_MAP } from '../data/endemicDiseases';
 
 const VIEWS = [['all', 'All conditions'], ['system', 'Body system'], ['az', 'A-Z'], ['endemic', 'Endemic']];
 
@@ -79,27 +79,25 @@ export default function AllConditionsPage() {
     return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [filtered, view]);
 
-  // Endemic tab: Nigerian endemic diseases by category. A disease that has a
-  // matching condition profile in the app opens it; the rest are listed as reference.
+  // Endemic tab: Nigerian endemic diseases by category. Every disease maps to a
+  // real condition profile (see ENDEMIC_CONDITION_MAP), so each row opens it.
   const endemicGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const norm = (t) => t.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-    const findCondition = (name) => {
-      const raw = name.toLowerCase();
-      const n = norm(name);
-      const paren = (name.match(/\(([^)]+)\)/) || [])[1];
-      const alt = paren ? norm(paren) : '';
-      return all.find(c => {
-        const l = c.label.toLowerCase();
-        const ln = norm(c.label);
-        return l === raw || ln === n || (alt && alt.length > 3 && ln === alt) || (n.length > 4 && ln.includes(n));
-      }) || null;
-    };
+    const byKey = new Map(all.map(c => [`${c.systemId}:${c.id}`, c]));
     return ENDEMIC_CATEGORIES.map(cat => ({
       cat,
       rows: cat.items
         .filter(name => !q || name.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q))
-        .map(name => ({ name, condition: findCondition(name), status: ENDEMIC_STATUS[name], priority: ENDEMIC_PRIORITY.includes(name) })),
+        .map(name => {
+          const [systemId, id] = ENDEMIC_CONDITION_MAP[name] || [];
+          return {
+            name,
+            // Falls back to the raw ids if an admin has hidden the condition.
+            condition: byKey.get(`${systemId}:${id}`) || (systemId && id ? { systemId, id } : null),
+            status: ENDEMIC_STATUS[name],
+            priority: ENDEMIC_PRIORITY.includes(name),
+          };
+        }),
     })).filter(g => g.rows.length > 0);
   }, [all, query]);
 
@@ -189,7 +187,6 @@ export default function AllConditionsPage() {
                         key={`${cat.id}:${r.name}`}
                         className="mi-recent-row mi-cond-card"
                         onClick={() => c && openCondition(c)}
-                        style={c ? undefined : { cursor: 'default' }}
                       >
                         <span className="mi-recent-thumb" style={{ background: '#e3eeff', color: '#1769e0' }}>
                           <ConditionThumb key={url || 'none'} url={url} art={c ? ORGAN_THUMBS[c.systemId] : undefined} />
