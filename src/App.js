@@ -45,6 +45,7 @@ import EmergencyDetailPage from './pages/EmergencyDetailPage';
 import OfflinePage from './pages/OfflinePage';
 import AppLockGate from './components/AppLockGate';
 import BackButtonHandler from './components/BackButtonHandler';
+import ScrollRestorer from './components/ScrollRestorer';
 function App() {
   return (
     <ErrorBoundary>
@@ -54,6 +55,7 @@ function App() {
       <AiInsightProvider>
       <AppLockGate>
       <BackButtonHandler />
+      <ScrollRestorer />
       <Routes>
 {/* ── Auth pages (public — no login required) ──────────────────── */}
         <Route path="/login" element={<UserAuthPage />} />

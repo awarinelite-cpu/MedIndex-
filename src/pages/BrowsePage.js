@@ -119,25 +119,7 @@ export default function BrowsePage() {
   const [filterClass,  setFilterClass]  = useState(initialClass);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
 
-  // Restore scroll position when returning via Back button
-  const SCROLL_KEY = 'browse_scroll_y';
-  useEffect(() => {
-    const saved = sessionStorage.getItem(SCROLL_KEY);
-    if (saved) {
-      requestAnimationFrame(() => window.scrollTo(0, parseInt(saved, 10)));
-      sessionStorage.removeItem(SCROLL_KEY);
-    }
-  }, []);
-  useEffect(() => {
-    const save = () => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
-    window.addEventListener('beforeunload', save);
-    // Also save on any link click (SPA navigation)
-    document.addEventListener('click', save);
-    return () => {
-      window.removeEventListener('beforeunload', save);
-      document.removeEventListener('click', save);
-    };
-  }, []);
+  // Scroll position on Back is restored app-wide by <ScrollRestorer />.
 
   // Keep the URL in sync with the current filters (replacing, not pushing, so
   // this doesn't spam the history stack). This way, if the user navigates

@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Pill, Search, ShieldCheck, ArrowLeft, ExternalLink } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
 import { ESSENTIAL_CATEGORIES, ESSENTIAL_REFERENCES, matchEssentialList } from '../data/essentialMedicines';
 import { getDisplayDrugClass } from '../utils/drugCategory';
 import AddToFavoritesHeart from '../components/AddToFavoritesHeart';
+import { useAuth } from '../context/AuthContext';
+import { createPlaceholderDrug } from '../utils/aiDrugSave';
 
 // One colour per category (dark for light mode, light for dark mode).
 const HEAD_COLORS = [
@@ -17,6 +19,30 @@ const TOTAL_LISTED = ESSENTIAL_CATEGORIES.reduce((n, c) => n + c.items.length, 0
 export default function EssentialDrugsPage() {
   const { drugs: ALL_DRUGS, loading } = useDrugs();
   const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const [openingName, setOpeningName] = useState('');
+  const [openError, setOpenError] = useState('');
+
+  // Every listed medicine gets a profile, even if it is empty. Admin: create a
+  // name-only drug and open it, so the Google / AI tools on the drug page can
+  // fill it in. Everyone else: open the AI profile (same as other lists).
+  const openMissing = async (name, categoryTitle) => {
+    if (openingName) return;
+    setOpenError('');
+    if (!isAdmin) {
+      navigate(`/ai-drug/${encodeURIComponent(name)}?class=${encodeURIComponent(categoryTitle)}`);
+      return;
+    }
+    setOpeningName(name);
+    try {
+      const id = await createPlaceholderDrug(name);
+      navigate(`/drug/${id}`);
+    } catch (e) {
+      setOpenError(e.message || `Could not open ${name}.`);
+      setOpeningName('');
+    }
+  };
 
   // For every medicine on the list, which of the app's drugs it matches.
   const matches = useMemo(() => matchEssentialList(ALL_DRUGS), [ALL_DRUGS]);
@@ -90,6 +116,8 @@ export default function EssentialDrugsPage() {
         )}
       </div>
 
+      {openError && <p className="text-sm text-red-600 mb-3" role="alert">{openError}</p>}
+
       {visibleCount === 0 ? (
         <div className="text-center py-20">
           <Pill className="w-12 h-12 text-gray-300 mx-auto mb-4" />
@@ -132,13 +160,14 @@ export default function EssentialDrugsPage() {
                   <p className="text-sm text-drug-muted mt-1.5 line-clamp-2">{drug.indications || drug.primary_indications}</p>
                 </Link>
               ) : (
-                <div key={name} className="bg-white/60 border border-dashed border-drug-border rounded-xl p-4 flex items-center gap-3">
+                <button key={name} type="button" onClick={() => openMissing(name, cat.title)} disabled={!!openingName}
+                        className="text-left w-full bg-white/60 border border-dashed border-drug-border rounded-xl p-4 flex items-center gap-3 hover:border-green-300 hover:bg-white transition-all">
                   <div className="p-2 bg-gray-100 rounded-lg"><Pill className="w-5 h-5 text-gray-400" /></div>
                   <div className="min-w-0">
                     <h3 className="text-base font-bold text-drug-text">{name}</h3>
-                    <p className="text-xs text-drug-muted">Not in your library yet</p>
+                    <p className="text-xs text-drug-muted">{openingName === name ? 'Opening…' : 'Not in your library yet — tap to open its profile'}</p>
                   </div>
-                </div>
+                </button>
               )))}
             </div>
           </section>
