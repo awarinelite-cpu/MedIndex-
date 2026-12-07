@@ -342,13 +342,25 @@ export async function renameCondition(systemId, conditionId, newLabel) {
       throw new Error(`Another condition in this system is already named "${trimmed}".`);
     }
 
+    // A condition id can exist in BOTH places: as a seeded condition in
+    // systemConditions.js AND as a custom copy saved to Firestore earlier
+    // (e.g. added by the AI before the seeded one existed). groupDrugsByCondition
+    // dedupes by id and keeps the seeded copy first, so updating only the
+    // custom copy left the old name on screen. Record the override whenever
+    // the id is seeded or already has an override (an old override would
+    // otherwise keep winning over the new custom label), and update the custom
+    // copy as well when there is one.
+    const isSeeded = baseForSystem.some(c => c.id === conditionId);
+    const hasOverride = Object.prototype.hasOwnProperty.call(systemOverrides, conditionId);
+
     const update = {};
     if (isCustom) {
       update.systems = {
         ...systems,
         [systemId]: existingForSystem.map(c => c.id === conditionId ? { ...c, label: trimmed, edited_at: Date.now() } : c),
       };
-    } else {
+    }
+    if (isSeeded || hasOverride || !isCustom) {
       update.overrides = {
         ...overrides,
         [systemId]: { ...systemOverrides, [conditionId]: trimmed },
@@ -356,7 +368,7 @@ export async function renameCondition(systemId, conditionId, newLabel) {
     }
 
     await setDoc(ref, { ...update, last_updated: serverTimestamp() }, { merge: true });
-    console.log('[renameCondition] ✅ renamed', conditionId, 'to', trimmed, 'in', systemId, isCustom ? '(custom)' : '(seeded, override)');
+    console.log('[renameCondition] ✅ renamed', conditionId, 'to', trimmed, 'in', systemId, isCustom ? '(custom)' : '', update.overrides ? '(override)' : '');
   } catch (err) {
     console.error('[renameCondition] ❌ Firestore error:', err.code, err.message);
     throw err;
