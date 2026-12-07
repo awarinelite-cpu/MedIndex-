@@ -1014,7 +1014,7 @@ a[class*="bg-"][class*="px-"][class*="rounded"]:active {
 .cp-screen .cp-cat-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; background: var(--cp-soft); color: var(--cp-ink); }
 .cp-cat-icon { display: inline-flex; flex: 0 0 auto; }
 .cp-cat-icon svg { width: 24px; height: 24px; }
-.cp-cat-title { font-size: 16.5px; font-weight: 700; }
+.cp-cat-title { font-size: 16.5px; font-weight: 800; }
 .cp-cat-actions { position: absolute; top: 0; right: 46px; height: 50px; display: flex; align-items: center; gap: 6px; }
 .cp-cat-act { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #e3ecff; color: #1d3a8a; cursor: pointer; }
 .cp-cat-act.is-del { background: #fdecec; color: #c62828; }

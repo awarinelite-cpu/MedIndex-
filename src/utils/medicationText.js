@@ -172,9 +172,51 @@ function headingText(line) {
   return /^[A-Z0-9]/.test(t) && t.length <= 70 && words <= 8 ? t : null;
 }
 
+// Structured outline, e.g. a Markdown answer:
+//   ### 5\. Beta-Adrenergic Blockers      -> heading  (a dropdown)
+//   A. Combined Alpha and Beta Blockers   -> sub      (a bold label inside the dropdown)
+//   * Carvedilol  /  \- Aliskiren         -> drug     (listed under the sub, or directly under the heading)
+// Titles, intro lines and anything else are ignored. Returns null when the text
+// is not in this shape, so the other parsers still handle it.
+const unescapeMd = s => s.replace(/\\([\\`*_{}[\]()#+\-.!])/g, '$1');
+function parseOutline(lines) {
+  const HEAD_RE = /^\d+\s*[.)]\s+(\S.*)$/;
+  const SUB_RE = /^[A-Za-z]\s*[.)]\s+(\S.*)$/;
+  const DRUG_RE = /^[-*•·]\s+(\S.*)$/;
+  const clean = s => s.replace(/\*\*|__/g, '').replace(/:+\s*$/, '').replace(/\s+/g, ' ').trim();
+  const rows = lines.map(l => {
+    const t = unescapeMd(l).replace(/^#{1,6}\s*/, '').replace(/^\*\*(.+)\*\*$/, '$1').trim();
+    let m;
+    if ((m = t.match(HEAD_RE))) return { k: 'heading', t: clean(m[1]) };
+    if ((m = t.match(SUB_RE))) return { k: 'sub', t: clean(m[1]) };
+    if ((m = t.match(DRUG_RE))) return { k: 'drug', t: clean(stripParens(m[1])) };
+    return { k: 'other', t: t };
+  });
+  const headings = rows.filter(r => r.k === 'heading').length;
+  const drugs = rows.filter(r => r.k === 'drug').length;
+  if (headings < 2 || drugs < 3) return null;
+
+  const entries = [], seen = new Set();
+  let heading = '', sub = '', hOrder = -1;
+  for (const r of rows) {
+    if (r.k === 'heading' && r.t) { heading = r.t; sub = ''; hOrder += 1; entries.push({ type: 'heading', text: r.t }); }
+    else if (r.k === 'sub' && r.t && heading) { sub = r.t; entries.push({ type: 'sub', text: r.t }); }
+    else if (r.k === 'drug' && r.t && heading) {
+      const name = cap(r.t);
+      const k = key(name);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      entries.push({ type: 'drug', text: name, underSub: !!sub, heading, sub, hOrder: Math.max(hOrder, 0), order: entries.length });
+    }
+  }
+  return entries.some(e => e.type === 'drug') ? entries : null;
+}
+
 // fallback(text) -> string[] is the plain one-name-per-line parser.
 export function parseMedicationEntries(text, fallback) {
   const lines = stripCitations(text).filter(Boolean);
+  const outline = parseOutline(lines);
+  if (outline) return outline;
   const bulletRe = /^[\u2022\u00b7*-]\s*/;
   const hasDescription = l => bulletRe.test(l) && /[.:]\s+\S/.test(l.replace(bulletRe, '').replace(/\([^)]*\)/g, ''));
   const rich = lines.some(l => l.length > 100 || hasDescription(l));
