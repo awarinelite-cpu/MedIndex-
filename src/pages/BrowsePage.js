@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Pill, Sparkles, RefreshCw, CheckCircle, Search, LayoutGrid, Activity, ChevronDown } from 'lucide-react';
+import { Pill, Sparkles, RefreshCw, CheckCircle, Search, Activity, ChevronDown } from 'lucide-react';
 import { WaveBackdrop, PillsArt, CrossArt } from '../components/dashboard/HeroArt';
 import { useDrugs } from '../hooks/useDrugs';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ import { fetchStrengthText, saveStrengthOnly, needsStrengthOnly } from '../utils
 import { logSearch } from '../utils/logSearch';
 import TaxonomyBrowser, { DrugRow } from '../components/TaxonomyBrowser';
 import AiClassFallback from '../components/AiClassInsight';
+import ClassPicker, { classKey } from '../components/ClassPicker';
 import { DRUG_CLASS_TAXONOMY, UNCLASSIFIED_BUCKET } from '../data/drugClassTaxonomy';
 import { classifyDrugTaxonomyAll } from '../utils/classifyDrugTaxonomy';
 
@@ -154,13 +155,14 @@ export default function BrowsePage() {
   }, [searchQuery]);
 
   const filteredDrugs = useMemo(() => {
-    const fc = filterClass.trim().toLowerCase();
+    // Compare cleaned names so ". Foo Agents." and "Foo Agents" are one class.
+    const fc = classKey(filterClass);
 
     // First apply class + status filters
     let pool = ALL_DRUGS.filter(drug => {
       const matchesClass  = !fc ||
-        drug.drug_class?.toLowerCase() === fc ||
-        drug.drug_subclass?.toLowerCase() === fc;
+        classKey(drug.drug_class) === fc ||
+        classKey(drug.drug_subclass) === fc;
       const matchesStatus = !filterStatus || drug.prescription_status === filterStatus;
       return matchesClass && matchesStatus;
     });
@@ -197,10 +199,10 @@ export default function BrowsePage() {
   // visible), so it never suggests duplicates of a drug that's simply
   // filtered out of view right now.
   const classDrugs = useMemo(() => {
-    const fc = filterClass.trim().toLowerCase();
+    const fc = classKey(filterClass);
     if (!fc) return [];
     return ALL_DRUGS.filter(drug =>
-      drug.drug_class?.toLowerCase() === fc || drug.drug_subclass?.toLowerCase() === fc
+      classKey(drug.drug_class) === fc || classKey(drug.drug_subclass) === fc
     );
   }, [ALL_DRUGS, filterClass]);
 
@@ -230,21 +232,7 @@ export default function BrowsePage() {
           />
         </label>
         <div className="bx-selects">
-          <label className="bx-select">
-            <LayoutGrid size={20} strokeWidth={2.4} className="bx-select-icon" />
-            <select value={filterClass} onChange={e => setFilterClass(e.target.value)} aria-label="Filter by class">
-              <option value="">All Classes &amp; Subclasses</option>
-              <optgroup label="Drug Classes">
-                {ALL_CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
-              </optgroup>
-              {ALL_SUBCLASSES.length > 0 && (
-                <optgroup label="Drug Subclasses">
-                  {ALL_SUBCLASSES.map(s => <option key={s} value={s}>{s}</option>)}
-                </optgroup>
-              )}
-            </select>
-            <ChevronDown size={18} strokeWidth={2.6} className="bx-select-caret" />
-          </label>
+          <ClassPicker value={filterClass} onChange={setFilterClass} classes={ALL_CLASSES} subclasses={ALL_SUBCLASSES} drugs={ALL_DRUGS} />
           <label className="bx-select">
             <Activity size={20} strokeWidth={2.4} className="bx-select-icon" />
             <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} aria-label="Filter by status">
