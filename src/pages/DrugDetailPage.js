@@ -2591,7 +2591,9 @@ export default function DrugDetailPage() {
       })()}
       {sheet === 'note' && (
         <Sheet title="Administration" onClose={() => setSheet(null)}>
-          <p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.administration || <em className="text-drug-muted">No administration information available.</em>}</p>
+          {drug.administration
+            ? renderBullets(drug.administration)
+            : <em className="text-drug-muted">No administration information available.</em>}
         </Sheet>
       )}
       {sheet === 'pharm' && (
