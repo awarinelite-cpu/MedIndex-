@@ -664,13 +664,13 @@ function BrandsButton({ drug, onFilled, drugs }) {
 }
 
 const TABS = [
-  { id: 'overview',     label: 'Overview',     icon: Pill          },
-  { id: 'dosage',       label: 'Dosage',        icon: Clock         },
-  { id: 'safety',       label: 'Safety',        icon: AlertTriangle },
-  { id: 'interactions', label: 'Interactions',  icon: FlaskConical  },
-  { id: 'pharmacology', label: 'Pharmacology',  icon: Heart         },
-  { id: 'nursing',      label: 'Nursing Notes', icon: Stethoscope   },
-  { id: 'ai-insights',  label: 'AI Insights',   icon: Sparkles      },
+  { id: 'overview',     label: 'Overview',     icon: Pill,          color: '#0B3A82' },
+  { id: 'dosage',       label: 'Dosage',        icon: Clock,         color: '#0F766E' },
+  { id: 'safety',       label: 'Safety',        icon: AlertTriangle, color: '#B91C1C' },
+  { id: 'interactions', label: 'Interactions',  icon: FlaskConical,  color: '#C2410C' },
+  { id: 'pharmacology', label: 'Pharmacology',  icon: Heart,         color: '#7E22CE' },
+  { id: 'nursing',      label: 'Nursing Notes', icon: Stethoscope,   color: '#15803D' },
+  { id: 'ai-insights',  label: 'AI Insights',   icon: Sparkles,      color: '#BE185D' },
 ];
 
 /* ── Drug Image gallery (swipe to view more than one picture) ───────────── */
@@ -2396,15 +2396,18 @@ export default function DrugDetailPage() {
           <FavouriteHeart item={{ type: 'drug', refId: drug.id, name: drug.generic_name, subtitle: getDisplayDrugClass(drug) }} />
         </div>
       )}
-      <div className="flex rounded-full border border-primary-100 bg-primary-50/70 p-1 overflow-x-auto shadow-sm" style={{ scrollbarWidth: 'none' }}>
+      <div className="flex gap-1 rounded-full border border-primary-100 bg-primary-50/70 p-1 overflow-x-auto shadow-sm" style={{ scrollbarWidth: 'none' }}>
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => goToTab(tab.id)}
             className={`flex-1 flex-shrink-0 min-h-[44px] px-3 py-2 rounded-full text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors ${
-              activeTab === tab.id ? 'text-white shadow' : 'text-primary-900 hover:bg-primary-100'
+              activeTab === tab.id ? 'text-white shadow' : 'hover:brightness-95'
             }`}
-            style={activeTab === tab.id ? { background: NAVY } : undefined}
+            // Each tab has its own colour: solid when selected, soft tint + coloured text otherwise.
+            style={activeTab === tab.id
+              ? { background: tab.color }
+              : { color: tab.color, background: `${tab.color}14` }}
           >
             {tab.label}
           </button>
