@@ -27,76 +27,118 @@ function isJunkLabel(label) {
 export const classKey = (raw) => cleanClassLabel(raw).toLowerCase();
 
 const COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true, ignorePunctuation: true });
+const byLabel = (x, y) => COLLATOR.compare(x.label, y.label);
 
-function buildItems(rawList, counts, isSub) {
-  const seen = new Map();
-  for (const raw of rawList) {
-    const label = cleanClassLabel(raw);
-    if (isJunkLabel(label)) continue;
-    const key = label.toLowerCase();
-    if (!seen.has(key)) seen.set(key, { label, count: counts.get(key) || 0, isSub });
+// Builds [{ label, count, subs: [{label, count}] }] — each class followed by
+// its own subclasses (taken from the drugs that carry both), all A–Z.
+// Subclasses whose class is hidden/unknown go in a final "Other subclasses" group.
+function buildTree(classes, subclasses, drugs) {
+  const classCount = new Map();
+  const subCount = new Map();
+  const subsOfClass = new Map(); // classKey -> Map(subKey -> label)
+  const labelOf = new Map();     // key -> display label
+
+  const remember = (raw) => { const l = cleanClassLabel(raw); if (l) labelOf.set(l.toLowerCase(), l); return l.toLowerCase(); };
+
+  for (const d of drugs || []) {
+    const ck = d.drug_class ? remember(d.drug_class) : '';
+    const sk = d.drug_subclass ? remember(d.drug_subclass) : '';
+    if (ck) classCount.set(ck, (classCount.get(ck) || 0) + 1);
+    if (sk) subCount.set(sk, (subCount.get(sk) || 0) + 1);
+    if (ck && sk && ck !== sk) {
+      if (!subsOfClass.has(ck)) subsOfClass.set(ck, new Set());
+      subsOfClass.get(ck).add(sk);
+    }
   }
-  return [...seen.values()];
+
+  const classKeys = new Set();
+  for (const raw of classes) {
+    const l = cleanClassLabel(raw);
+    if (!isJunkLabel(l)) { classKeys.add(l.toLowerCase()); labelOf.set(l.toLowerCase(), l); }
+  }
+
+  const placed = new Set();
+  const tree = [...classKeys].map(ck => {
+    const subs = [...(subsOfClass.get(ck) || [])]
+      .filter(sk => !classKeys.has(sk) && !isJunkLabel(labelOf.get(sk)))
+      .map(sk => { placed.add(sk); return { label: labelOf.get(sk), count: subCount.get(sk) || 0 }; })
+      .sort(byLabel);
+    return { label: labelOf.get(ck), count: classCount.get(ck) || 0, subs };
+  }).sort(byLabel);
+
+  // Subclasses not placed under any visible class.
+  const orphanKeys = new Set();
+  for (const raw of subclasses) {
+    const l = cleanClassLabel(raw); const k = l.toLowerCase();
+    if (!isJunkLabel(l) && !classKeys.has(k) && !placed.has(k)) { orphanKeys.add(k); labelOf.set(k, l); }
+  }
+  const orphans = [...orphanKeys].map(k => ({ label: labelOf.get(k), count: subCount.get(k) || 0 })).sort(byLabel);
+  return { tree, orphans };
 }
 
-function Section({ title, items, value, onPick }) {
-  if (!items.length) return null;
-  let lastLetter = '';
+function Row({ label, count, selected, onPick, sub }) {
   return (
-    <div>
-      <div className="sticky top-0 z-10 px-5 py-2 text-[11px] font-extrabold uppercase tracking-widest" style={{ background: 'var(--mi-surface)', color: 'var(--mi-blue)', borderBottom: '1px solid var(--mi-line)' }}>
-        {title} · {items.length}
-      </div>
-      {items.map(it => {
-        const letter = it.label[0].toUpperCase();
-        const showLetter = letter !== lastLetter;
-        lastLetter = letter;
-        const selected = classKey(value) === it.label.toLowerCase();
-        return (
-          <React.Fragment key={it.label}>
-            {showLetter && <div className="px-5 pt-3 pb-1 text-xs font-bold" style={{ color: 'var(--mi-muted)' }}>{letter}</div>}
-            <button
-              type="button"
-              onClick={() => onPick(it.label)}
-              className="w-full flex items-center gap-3 px-5 py-3 text-left"
-              style={{ background: selected ? 'rgba(23,105,224,.1)' : 'transparent', color: 'var(--mi-ink)' }}
-            >
-              <span className="flex-1 min-w-0 text-[15px] leading-snug font-semibold" style={{ textAlign: 'left', hyphens: 'auto', overflowWrap: 'anywhere' }}>
-                {it.label}
-                {it.isSub && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5" style={{ background: 'rgba(23,105,224,.1)', color: 'var(--mi-muted)' }}>Subclass</span>}
-              </span>
-              {it.count > 0 && (
-                <span className="flex-shrink-0 text-xs font-bold rounded-full px-2 py-0.5" style={{ background: 'rgba(23,105,224,.1)', color: 'var(--mi-blue)' }}>{it.count}</span>
-              )}
-              <span className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-                {selected && <Check size={18} strokeWidth={3} style={{ color: 'var(--mi-blue)' }} />}
-              </span>
-            </button>
-          </React.Fragment>
-        );
-      })}
-    </div>
+    <button
+      type="button"
+      onClick={() => onPick(label)}
+      className={`w-full flex items-center gap-3 text-left ${sub ? 'pl-11 pr-5 py-2' : 'px-5 py-3'}`}
+      style={{ background: selected ? 'rgba(23,105,224,.1)' : 'transparent', color: 'var(--mi-ink)' }}
+    >
+      {sub && <span aria-hidden="true" className="flex-shrink-0 -ml-4 text-base leading-none" style={{ color: 'var(--mi-blue)' }}>•</span>}
+      <span
+        className={`flex-1 min-w-0 leading-snug ${sub ? 'text-[14px] font-medium' : 'text-[15px] font-extrabold'}`}
+        style={{ textAlign: 'left', hyphens: 'auto', overflowWrap: 'anywhere' }}
+      >{label}</span>
+      {count > 0 && (
+        <span className="flex-shrink-0 text-xs font-bold rounded-full px-2 py-0.5" style={{ background: 'rgba(23,105,224,.1)', color: 'var(--mi-blue)' }}>{count}</span>
+      )}
+      <span className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+        {selected && <Check size={18} strokeWidth={3} style={{ color: 'var(--mi-blue)' }} />}
+      </span>
+    </button>
   );
+}
+
+function Tree({ tree, orphans, value, onPick, needle }) {
+  const sel = (label) => classKey(value) === label.toLowerCase();
+  const match = (label) => label.toLowerCase().includes(needle);
+  let lastLetter = '';
+  const blocks = [];
+
+  for (const c of tree) {
+    const classHit = !needle || match(c.label);
+    const subs = needle && !classHit ? c.subs.filter(sb => match(sb.label)) : c.subs;
+    if (!classHit && !subs.length) continue;
+    const letter = c.label[0].toUpperCase();
+    if (letter !== lastLetter) {
+      lastLetter = letter;
+      blocks.push(<div key={`l-${letter}`} className="px-5 pt-3 pb-1 text-xs font-bold" style={{ color: 'var(--mi-muted)' }}>{letter}</div>);
+    }
+    blocks.push(
+      <div key={c.label}>
+        <Row label={c.label} count={c.count} selected={sel(c.label)} onPick={onPick} />
+        {subs.map(sb => <Row key={`${c.label}::${sb.label}`} sub label={sb.label} count={sb.count} selected={sel(sb.label)} onPick={onPick} />)}
+      </div>
+    );
+  }
+
+  const os = needle ? orphans.filter(o => match(o.label)) : orphans;
+  if (os.length) {
+    blocks.push(
+      <div key="orphans">
+        <div className="sticky top-0 z-10 px-5 py-2 mt-2 text-[11px] font-extrabold uppercase tracking-widest" style={{ background: 'var(--mi-surface)', color: 'var(--mi-blue)', borderTop: '1px solid var(--mi-line)', borderBottom: '1px solid var(--mi-line)' }}>Other subclasses</div>
+        {os.map(o => <Row key={o.label} sub label={o.label} count={o.count} selected={sel(o.label)} onPick={onPick} />)}
+      </div>
+    );
+  }
+  return { blocks, empty: blocks.length === 0 };
 }
 
 export default function ClassPicker({ value, onChange, classes, subclasses, drugs }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
 
-  // One list, strictly A–Z (case- and punctuation-insensitive). Classes and
-  // subclasses are mixed together; subclasses carry a small tag.
-  const items = useMemo(() => {
-    const cc = new Map(); const sc = new Map();
-    for (const d of drugs || []) {
-      const c = classKey(d.drug_class); if (c) cc.set(c, (cc.get(c) || 0) + 1);
-      const s = classKey(d.drug_subclass); if (s) sc.set(s, (sc.get(s) || 0) + 1);
-    }
-    const classItems = buildItems(classes, cc, false);
-    const taken = new Set(classItems.map(i => i.label.toLowerCase()));
-    // A name already shown as a class isn't repeated as a subclass.
-    const subItems = buildItems(subclasses, sc, true).filter(i => !taken.has(i.label.toLowerCase()));
-    return [...classItems, ...subItems].sort((x, y) => COLLATOR.compare(x.label, y.label));
-  }, [classes, subclasses, drugs]);
+  const { tree, orphans } = useMemo(() => buildTree(classes, subclasses, drugs), [classes, subclasses, drugs]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -109,7 +151,7 @@ export default function ClassPicker({ value, onChange, classes, subclasses, drug
 
   const pick = (label) => { onChange(label); setOpen(false); setQ(''); };
   const needle = q.trim().toLowerCase();
-  const shown = items.filter(i => !needle || i.label.toLowerCase().includes(needle));
+  const { blocks, empty } = Tree({ tree, orphans, value, onPick: pick, needle });
   const shownLabel = value ? cleanClassLabel(value) : 'All Classes & Subclasses';
 
   return (
@@ -148,8 +190,8 @@ export default function ClassPicker({ value, onChange, classes, subclasses, drug
                   {!value && <Check size={18} strokeWidth={3} style={{ color: 'var(--mi-blue)' }} />}
                 </button>
               )}
-              <Section title="A – Z" items={shown} value={value} onPick={pick} />
-              {needle && !shown.length && (
+              {blocks}
+              {needle && empty && (
                 <p className="px-5 py-8 text-center text-sm" style={{ color: 'var(--mi-muted)' }}>No class matches “{q}”.</p>
               )}
             </div>
