@@ -1811,19 +1811,25 @@ function DrugHeroImage({ drug, onOpen }) {
 
 // One tappable summary row: icon, title, two-line preview. Tapping opens the full content.
 function InfoRow({ icon: Icon, color, title, preview, onClick }) {
+  // Each card carries its own colour: accent bar on the left, tinted icon
+  // badge, and a matching "Read more". Titles stay navy so they remain
+  // readable in dark mode.
   return (
     <div
       {...tap(onClick)}
       className="cursor-pointer w-full flex items-start gap-3 text-left bg-white border border-primary-100 rounded-[10px] px-3 py-2 shadow-sm hover:bg-primary-50/50 transition-colors"
+      style={{ borderLeft: `5px solid ${color}` }}
     >
-      <Icon className="w-7 h-7 mt-0.5 flex-shrink-0" style={{ color }} />
+      <span className="w-10 h-10 mt-0.5 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: `${color}1A` }}>
+        <Icon className="w-6 h-6" style={{ color }} />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base sm:text-lg font-extrabold leading-tight" style={{ color: 'var(--navy-text)' }}>{title}</span>
         <span className="line-clamp-2 text-[0.8125rem] sm:text-sm text-drug-text leading-snug mt-0.5">
           {preview || <span className="text-drug-muted">Tap to view</span>}
         </span>
         {preview && preview.length > 90 && (
-          <span className="block text-[0.75rem] font-semibold text-primary-700 mt-0.5">Read more ›</span>
+          <span className="block text-[0.75rem] font-semibold mt-0.5" style={{ color }}>Read more ›</span>
         )}
       </span>
     </div>
@@ -2427,22 +2433,22 @@ export default function DrugDetailPage() {
         {/* ── OVERVIEW ─────────────────────────────────────────────────── */}
         {activeTab === 'overview' && (
           <div className="space-y-2.5">
-            <InfoRow icon={Info} color="#1D4ED8" title="Overview" preview={cleanText(drug.overview)} onClick={() => setSheet('overview')} />
+            <InfoRow icon={Info} color="#2563EB" title="Overview" preview={cleanText(drug.overview)} onClick={() => setSheet('overview')} />
             <InfoRow
-              icon={PlusSquare} color="#1D4ED8" title="Strength"
+              icon={PlusSquare} color="#0F766E" title="Strength"
               preview={drug.strength ? `Available in ${drug.strength.split('\n').map(l => cleanText(l)).filter(Boolean).join('; ')}` : ''}
               onClick={() => setSheet('strength')}
             />
             <InfoRow
-              icon={ShieldCheck} color="#1D4ED8" title="What it's used for"
+              icon={ShieldCheck} color="#15803D" title="What it's used for"
               preview={(() => {
                 const src = drug.indications || drug.primary_indications || '';
                 return splitCSVRespectingParens(cleanText(String(src).replace(/\n|\|/g, ', '))).map(t => t.replace(/\.$/, '')).filter(Boolean).join(', ');
               })()}
               onClick={() => setSheet('uses')}
             />
-            <InfoRow icon={FileText} color="#1D4ED8" title="Administration" preview={cleanText(drug.administration)} onClick={() => setSheet('note')} />
-            <InfoRow icon={Atom} color="#1D4ED8" title="Pharmacology" preview={cleanText(drug.pharmacology || drug.mechanism)} onClick={() => setSheet('pharm')} />
+            <InfoRow icon={FileText} color="#C2410C" title="Administration" preview={cleanText(drug.administration)} onClick={() => setSheet('note')} />
+            <InfoRow icon={Atom} color="#7E22CE" title="Pharmacology" preview={cleanText(drug.pharmacology || drug.mechanism)} onClick={() => setSheet('pharm')} />
 
             <div className="bg-white border border-primary-100 rounded-[10px] px-3 py-2.5 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
