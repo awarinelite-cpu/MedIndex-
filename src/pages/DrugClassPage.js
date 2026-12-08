@@ -39,7 +39,9 @@ export default function DrugClassPage() {
         bySub.get(hit.subclassId).push(drug);
       }
     }
-    return classDef.subclasses.map(subclass => ({
+    return [...classDef.subclasses]
+      .sort((x, y) => (x.name || '').localeCompare(y.name || '', undefined, { sensitivity: 'base', numeric: true }))
+      .map(subclass => ({
       subclass,
       drugs: (bySub.get(subclass.id) || [])
         .sort((a, b) => (a.generic_name || '').localeCompare(b.generic_name || '')),

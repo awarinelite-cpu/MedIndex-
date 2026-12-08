@@ -26,15 +26,17 @@ function isJunkLabel(label) {
 
 export const classKey = (raw) => cleanClassLabel(raw).toLowerCase();
 
-function buildItems(rawList, counts) {
+const COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true, ignorePunctuation: true });
+
+function buildItems(rawList, counts, isSub) {
   const seen = new Map();
   for (const raw of rawList) {
     const label = cleanClassLabel(raw);
     if (isJunkLabel(label)) continue;
     const key = label.toLowerCase();
-    if (!seen.has(key)) seen.set(key, { label, count: counts.get(key) || 0 });
+    if (!seen.has(key)) seen.set(key, { label, count: counts.get(key) || 0, isSub });
   }
-  return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+  return [...seen.values()];
 }
 
 function Section({ title, items, value, onPick }) {
@@ -59,7 +61,10 @@ function Section({ title, items, value, onPick }) {
               className="w-full flex items-center gap-3 px-5 py-3 text-left"
               style={{ background: selected ? 'rgba(23,105,224,.1)' : 'transparent', color: 'var(--mi-ink)' }}
             >
-              <span className="flex-1 min-w-0 text-[15px] leading-snug font-semibold" style={{ textAlign: 'left', hyphens: 'auto', overflowWrap: 'anywhere' }}>{it.label}</span>
+              <span className="flex-1 min-w-0 text-[15px] leading-snug font-semibold" style={{ textAlign: 'left', hyphens: 'auto', overflowWrap: 'anywhere' }}>
+                {it.label}
+                {it.isSub && <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5" style={{ background: 'rgba(23,105,224,.1)', color: 'var(--mi-muted)' }}>Subclass</span>}
+              </span>
               {it.count > 0 && (
                 <span className="flex-shrink-0 text-xs font-bold rounded-full px-2 py-0.5" style={{ background: 'rgba(23,105,224,.1)', color: 'var(--mi-blue)' }}>{it.count}</span>
               )}
@@ -78,17 +83,19 @@ export default function ClassPicker({ value, onChange, classes, subclasses, drug
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
 
-  const { classItems, subItems } = useMemo(() => {
+  // One list, strictly A–Z (case- and punctuation-insensitive). Classes and
+  // subclasses are mixed together; subclasses carry a small tag.
+  const items = useMemo(() => {
     const cc = new Map(); const sc = new Map();
     for (const d of drugs || []) {
       const c = classKey(d.drug_class); if (c) cc.set(c, (cc.get(c) || 0) + 1);
       const s = classKey(d.drug_subclass); if (s) sc.set(s, (sc.get(s) || 0) + 1);
     }
-    const classItems = buildItems(classes, cc);
+    const classItems = buildItems(classes, cc, false);
     const taken = new Set(classItems.map(i => i.label.toLowerCase()));
-    // A name already shown as a class isn't repeated under subclasses.
-    const subItems = buildItems(subclasses, sc).filter(i => !taken.has(i.label.toLowerCase()));
-    return { classItems, subItems };
+    // A name already shown as a class isn't repeated as a subclass.
+    const subItems = buildItems(subclasses, sc, true).filter(i => !taken.has(i.label.toLowerCase()));
+    return [...classItems, ...subItems].sort((x, y) => COLLATOR.compare(x.label, y.label));
   }, [classes, subclasses, drugs]);
 
   useEffect(() => {
@@ -102,8 +109,7 @@ export default function ClassPicker({ value, onChange, classes, subclasses, drug
 
   const pick = (label) => { onChange(label); setOpen(false); setQ(''); };
   const needle = q.trim().toLowerCase();
-  const fc = classItems.filter(i => !needle || i.label.toLowerCase().includes(needle));
-  const fs = subItems.filter(i => !needle || i.label.toLowerCase().includes(needle));
+  const shown = items.filter(i => !needle || i.label.toLowerCase().includes(needle));
   const shownLabel = value ? cleanClassLabel(value) : 'All Classes & Subclasses';
 
   return (
@@ -142,9 +148,8 @@ export default function ClassPicker({ value, onChange, classes, subclasses, drug
                   {!value && <Check size={18} strokeWidth={3} style={{ color: 'var(--mi-blue)' }} />}
                 </button>
               )}
-              <Section title="Drug Classes" items={fc} value={value} onPick={pick} />
-              <Section title="Drug Subclasses" items={fs} value={value} onPick={pick} />
-              {needle && !fc.length && !fs.length && (
+              <Section title="A – Z" items={shown} value={value} onPick={pick} />
+              {needle && !shown.length && (
                 <p className="px-5 py-8 text-center text-sm" style={{ color: 'var(--mi-muted)' }}>No class matches “{q}”.</p>
               )}
             </div>

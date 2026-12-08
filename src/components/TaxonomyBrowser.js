@@ -161,7 +161,14 @@ export default function TaxonomyBrowser({ drugs }) {
   }, [drugs]);
 
   // Hide the Unclassified bucket when empty; it is a fallback, not one of the 21 chapters.
-  const visibleGroups = grouped.filter(g => g.classDef.id !== UNCLASSIFIED_BUCKET.id || g.total > 0);
+  const visibleGroups = grouped
+    .filter(g => g.classDef.id !== UNCLASSIFIED_BUCKET.id || g.total > 0)
+    // A–Z by class name, with the Unclassified fallback bucket always last.
+    .sort((x, y) => {
+      const xu = x.classDef.id === UNCLASSIFIED_BUCKET.id, yu = y.classDef.id === UNCLASSIFIED_BUCKET.id;
+      if (xu !== yu) return xu ? 1 : -1;
+      return (x.classDef.name || '').localeCompare(y.classDef.name || '', undefined, { sensitivity: 'base', numeric: true });
+    });
 
   return (
     <div className="tx-list">
