@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Pill, Sparkles, RefreshCw, CheckCircle, Search, Activity, ChevronDown } from 'lucide-react';
+import { Pill, Sparkles, RefreshCw, CheckCircle, Search, Activity, ChevronDown, Layers } from 'lucide-react';
 import { WaveBackdrop, PillsArt, CrossArt } from '../components/dashboard/HeroArt';
 import { useDrugs } from '../hooks/useDrugs';
 import { useAuth } from '../context/AuthContext';
@@ -111,6 +111,14 @@ export default function BrowsePage() {
   // top-level classes (e.g. "Beta-blockers" under "Cardiovascular Agents").
   const ALL_SUBCLASSES = useMemo(() => [...new Set(ALL_DRUGS.map(d => d.drug_subclass).filter(Boolean))].sort(), [ALL_DRUGS]);
 
+  // Number of drug-class cards shown below: the 21 formulary chapters, plus the
+  // "Unclassified" bucket when any drug falls into it (same rule as the list).
+  const CLASS_COUNT = useMemo(() => {
+    const unclassified = ALL_DRUGS.some(d =>
+      classifyDrugTaxonomyAll(d).some(({ classId }) => classId === UNCLASSIFIED_BUCKET.id));
+    return DRUG_CLASS_TAXONOMY.length + (unclassified ? 1 : 0);
+  }, [ALL_DRUGS]);
+
   const { condition }             = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQ                  = searchParams.get('q') || condition || '';
@@ -213,10 +221,18 @@ export default function BrowsePage() {
         <CrossArt className="bx-cross" />
         <PillsArt className="bx-pills" />
         <h1>Browse Medications</h1>
-        <p className="bx-chip">
-          <Pill size={18} strokeWidth={2.4} style={{ transform: 'rotate(-45deg)' }} />
-          {loading ? 'Loading…' : `${filteredDrugs.length} of ${ALL_DRUGS.length} drugs`}
-        </p>
+        <div className="bx-chips">
+          <p className="bx-chip">
+            <Pill size={18} strokeWidth={2.4} style={{ transform: 'rotate(-45deg)' }} />
+            {loading ? 'Loading…' : `${filteredDrugs.length} of ${ALL_DRUGS.length} drugs`}
+          </p>
+          {!loading && (
+            <p className="bx-chip">
+              <Layers size={18} strokeWidth={2.4} />
+              {CLASS_COUNT} drug classes
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Filters */}

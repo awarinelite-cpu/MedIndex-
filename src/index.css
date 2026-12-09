@@ -1079,7 +1079,9 @@ a[class*="bg-"][class*="px-"][class*="rounded"]:active {
 .bx-hero { position: relative; overflow: hidden; margin: -2rem -1rem 16px; padding: 18px 16px 22px; }
 @media (min-width: 640px) { .bx-hero { margin: -2rem -1.5rem 16px; padding-left: 24px; padding-right: 24px; } }
 @media (min-width: 1024px) { .bx-hero { margin: -2rem -2rem 16px; padding-left: 32px; padding-right: 32px; } }
-.bx-hero > h1, .bx-hero > .bx-chip { position: relative; z-index: 1; }
+.bx-hero > h1, .bx-hero > .bx-chip, .bx-hero > .bx-chips { position: relative; z-index: 1; }
+.bx-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.bx-chips .bx-chip { margin-top: 0; }
 .bx-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bx-cross { position: absolute; right: 108px; top: 22px; width: 54px; opacity: .8; }
 .bx-pills { position: absolute; right: 4px; top: 8px; width: 150px; }
