@@ -214,9 +214,25 @@ export function AiInsightProvider({ children }) {
         // stored fields (which may predate/never mention a more specific
         // or less common indication the AI is correctly aware of).
         if (Array.isArray(existing.condition_excluded) && existing.condition_excluded.includes(conditionId)) {
+          // An admin removed this drug from this condition earlier. Now that an
+          // admin is explicitly saving this condition's drug list again, bring it
+          // straight back from the system: no AI call and no re-fetching of its
+          // information, just re-tag it and clear the "removed" marker.
+          try {
+            await updateDoc(doc(db, 'drugs', existing.id || slugifyDrugName(item.name)), {
+              condition_tags:     arrayUnion(conditionId),
+              condition_excluded: arrayRemove(conditionId),
+              pending_condition_tags: arrayRemove(conditionId),
+              last_updated:       serverTimestamp(),
+            });
+            reused++;
+          } catch (e) {
+            errors.push({ name: item.name, message: `Failed to re-link existing drug: ${e.message}` });
+            failed++;
+          }
           done++;
           setConditionProgress({ done, total: items.length });
-          continue; // an admin removed this drug from this condition on purpose
+          continue;
         }
         const relevant = drugMatchesConditionKeywords(existing, conditionKeywords, item.note);
         if (relevant === false) {

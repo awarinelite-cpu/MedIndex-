@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Pill, Sparkles, RefreshCw, AlertTriangle, Save, CheckCircle, Zap, ChevronDown, ChevronUp } from 'lucide-react';
-import { doc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { useAiProvider } from '../context/AiProviderContext';
@@ -245,6 +245,9 @@ export default function ConditionInsightCard({ searchQuery, existingDrugs, aiExt
   const linkExistingDrug = async (existing, conditionId) => {
     await updateDoc(doc(db, 'drugs', existing.id || existing.firestoreId || slugifyDrugNameUtil(existing.generic_name)), {
       condition_tags: arrayUnion(conditionId),
+      // If this drug was removed from the condition earlier, clear that marker
+      // so it comes back from the system exactly as it was (no re-fetch).
+      condition_excluded: arrayRemove(conditionId),
       last_updated: serverTimestamp(),
     });
   };
