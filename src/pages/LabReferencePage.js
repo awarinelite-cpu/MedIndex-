@@ -9,6 +9,16 @@ import { LABS } from '../data/labsData';
 import { getTubes } from '../data/labTubes';
 import SampleTube from '../components/SampleTube';
 
+// Normalise text for searching: lower-case, subscript/superscript digits and
+// signs flattened (Na⁺ → na+, PaCO₂ → paco2), and spaces/dashes/dots/slashes dropped
+// so "CA 19-9", "ca19-9" and "CA199" all match, as do "HbA1c" and "hba 1c".
+const SUB = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+  '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-','β':'b' };
+const norm = (t) => String(t || '').toLowerCase()
+  .replace(/[₀-₉⁰-⁹⁺⁻β]/g, c => SUB[c] || c)
+  .replace(/[\s\-.\/:&()]+/g, '');
+const abbrMatch = (item, term) => (item.abbrs || []).some(a => norm(a).includes(term));
+
 const CATEGORIES = ['All', ...Array.from(new Set(LABS.map(l => l.cat)))];
 
 const CAT_META = {
@@ -168,6 +178,17 @@ function ParamCard({ param, meta, depth = 0 }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontWeight: 700, fontSize: S(BASE_FONT.paramName), color: theme.textHeading }}>{param.name}</span>
+            {(param.abbrs || []).length > 0 && (
+              <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+                {param.abbrs.map(a => (
+                  <span key={a} style={{
+                    fontSize: S(BASE_FONT.paramUnit), padding: '1px 7px', borderRadius: 6,
+                    background: theme.inputBg, border: `1px solid ${theme.inputBorder}`,
+                    color: theme.textMuted, fontWeight: 700, fontFamily: "'Courier New', monospace",
+                  }}>{a}</span>
+                ))}
+              </span>
+            )}
             {param.unit && (
               <span style={{
                 fontSize: S(BASE_FONT.paramUnit), padding: '2px 8px', borderRadius: 32,
@@ -238,6 +259,17 @@ function PanelCard({ lab }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontWeight: 800, fontSize: S(BASE_FONT.panelName), color: theme.textHeading }}>{lab.name}</span>
+            {(lab.abbrs || []).length > 0 && (
+              <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+                {lab.abbrs.map(a => (
+                  <span key={a} style={{
+                    fontSize: S(BASE_FONT.panelChildCount), padding: '1px 7px', borderRadius: 6,
+                    background: theme.inputBg, border: `1px solid ${theme.inputBorder}`,
+                    color: theme.textMuted, fontWeight: 700, fontFamily: "'Courier New', monospace",
+                  }}>{a}</span>
+                ))}
+              </span>
+            )}
             <span style={{
               fontSize: S(BASE_FONT.panelBadge), padding: '3px 10px', borderRadius: 32,
               background: meta.bg, color: meta.color, fontWeight: 700, border: `1px solid ${meta.border}`,
@@ -387,22 +419,19 @@ export default function LabReferencePage() {
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase().trim();
+    const nterm = norm(term);
+    const textHit = (x) => x.toLowerCase().includes(term);
+    const itemHit = (item) =>
+      item.name.toLowerCase().includes(term) ||
+      (item.abbr || '').toLowerCase().includes(term) ||
+      (nterm && abbrMatch(item, nterm)) ||
+      [...(item.lowCauses || []), ...(item.highCauses || []), ...(item.solutionLow || []), ...(item.solutionHigh || [])]
+        .some(textHit);
     return LABS.filter(lab => {
       if (activeCat !== 'All' && lab.cat !== activeCat) return false;
       if (!term) return true;
-      const inParent = lab.name.toLowerCase().includes(term) ||
-        lab.abbr.toLowerCase().includes(term) ||
-        [...(lab.lowCauses || []), ...(lab.highCauses || []), ...(lab.solutionLow || []), ...(lab.solutionHigh || [])]
-          .some(s => s.toLowerCase().includes(term));
-      if (inParent) return true;
-      if (lab.children) {
-        return lab.children.some(c =>
-          c.name.toLowerCase().includes(term) || c.abbr.toLowerCase().includes(term) ||
-          [...(c.lowCauses || []), ...(c.highCauses || []), ...(c.solutionLow || []), ...(c.solutionHigh || [])]
-            .some(s => s.toLowerCase().includes(term))
-        );
-      }
-      return false;
+      if (itemHit(lab)) return true;
+      return !!lab.children && lab.children.some(itemHit);
     });
   }, [search, activeCat]);
 
@@ -463,7 +492,7 @@ export default function LabReferencePage() {
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search panels, parameters, causes, management…"
+                placeholder="Search panels, abbreviations (e.g. FBC, ESR, SGPT), causes…"
                 style={{
                   width: '100%', padding: '12px 12px 12px 38px',
                   background: theme.inputBg, border: `1px solid ${theme.inputBorder}`,
