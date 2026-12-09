@@ -1,5 +1,5 @@
 import { drugMatchKey, drugLookupKeys } from './drugNameKey';
-import { doc, collection, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, arrayUnion, arrayRemove, FieldPath } from 'firebase/firestore';
+import { doc, collection, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, arrayUnion, arrayRemove, FieldPath, deleteField } from 'firebase/firestore';
 import { markDeleted } from './deltaCollection';
 import { db, auth } from '../firebase';
 import { parseAiDrugDetail } from './parseAiDrugDetail';
@@ -112,6 +112,24 @@ export async function saveReviewedDrugEdits({ id, edits }) {
     previous_version: null,
     last_updated: serverTimestamp(),
   });
+}
+
+// Remove a drug from ONE condition's list only. The drug record itself stays in
+// the system (and under every other condition), so it can be added back later.
+// The condition is remembered in condition_excluded so auto-tagging does not
+// silently re-add it; an admin re-adding it explicitly clears that marker.
+export async function removeDrugFromCondition({ id, conditionId }) {
+  const { isAdmin } = await getContributorInfo();
+  if (!isAdmin) throw new Error('Only an admin can remove drugs from a condition.');
+  if (!conditionId) throw new Error('No condition specified.');
+  await updateDoc(doc(db, 'drugs', id),
+    'condition_tags', arrayRemove(conditionId),
+    'pending_condition_tags', arrayRemove(conditionId),
+    'condition_excluded', arrayUnion(conditionId),
+    new FieldPath('condition_roles', conditionId), deleteField(),
+    new FieldPath('condition_groups', conditionId), deleteField(),
+    'last_updated', serverTimestamp(),
+  );
 }
 
 export async function deleteReviewedDrug({ id }) {

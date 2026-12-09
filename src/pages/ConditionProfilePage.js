@@ -19,7 +19,7 @@ import PasteMedicationsPanel from '../components/PasteMedicationsPanel';
 import ConditionGoogleInfo from '../components/ConditionGoogleInfo';
 import { useAuth } from '../context/AuthContext';
 import { recordRecentCondition } from '../hooks/useRecentlyViewed';
-import { deleteReviewedDrug } from '../utils/aiDrugSave';
+import { removeDrugFromCondition } from '../utils/aiDrugSave';
 import { setConditionHeadings } from '../utils/conditionGroupEdit';
 import { useFavourites, conditionFavKey } from '../hooks/useFavourites';
 import { groupDrugsByCondition } from '../data/systemConditions';
@@ -109,22 +109,23 @@ function CategoryGroup({ catKey, title, count, open, onToggle, onClose, canDoubl
   );
 }
 
-// Admin-only small trash icon on a drug row: permanently deletes the drug.
-function DeleteDrugButton({ drug }) {
+// Admin-only small trash icon on a drug row: removes the drug from THIS condition
+// only. The drug stays in the system and under any other condition.
+function DeleteDrugButton({ drug, conditionId }) {
   const { isAdmin } = useAuth();
   const [busy, setBusy] = useState(false);
   if (!isAdmin) return null;
   const onClick = async (e) => {
     e.preventDefault(); e.stopPropagation();
     if (busy) return;
-    if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data and cannot be deleted here.`); return; }
-    if (!window.confirm(`Delete "${drug.generic_name}" from the system?\n\nThis permanently removes the drug and its information, and it will disappear from every condition it is listed under.`)) return;
+    if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data and cannot be removed here.`); return; }
+    if (!window.confirm(`Remove "${drug.generic_name}" from this condition?\n\nThe drug stays in the system and under any other conditions, so you can add it back whenever it is needed.`)) return;
     setBusy(true);
-    try { await deleteReviewedDrug({ id: drug.id }); }
-    catch (err) { window.alert(`Could not delete: ${err.message || err}`); setBusy(false); }
+    try { await removeDrugFromCondition({ id: drug.id, conditionId }); }
+    catch (err) { window.alert(`Could not remove: ${err.message || err}`); setBusy(false); }
   };
   return (
-    <button type="button" className="cp-drug-del" onClick={onClick} disabled={busy} aria-label={`Delete ${drug.generic_name}`} title="Delete drug">
+    <button type="button" className="cp-drug-del" onClick={onClick} disabled={busy} aria-label={`Remove ${drug.generic_name} from this condition`} title="Remove from this condition">
       <Trash2 size={16} strokeWidth={2.2} />
     </button>
   );
@@ -135,7 +136,7 @@ function SelectBox({ checked }) {
   return <span className={`cp-sel-check ${checked ? 'is-on' : ''}`} aria-hidden="true">{checked && <Check size={16} strokeWidth={3.2} />}</span>;
 }
 
-function DrugRow({ drug, role, inCombination, sel }) {
+function DrugRow({ drug, role, inCombination, sel, conditionId }) {
   const label = role === 'main' ? 'First-line option' : 'Alternative option';
   const selecting = !!sel?.on;
   const body = (
@@ -150,7 +151,7 @@ function DrugRow({ drug, role, inCombination, sel }) {
         {label}
         {role === 'main' && inCombination && <span className="cp-tag-extra">(in combinations)</span>}
       </span>
-      {!selecting && <DeleteDrugButton drug={drug} />}
+      {!selecting && <DeleteDrugButton drug={drug} conditionId={conditionId} />}
       {!selecting && <ChevronRight size={22} strokeWidth={2.4} className="cp-drug-go" />}
     </>
   );
@@ -167,7 +168,7 @@ function DrugRow({ drug, role, inCombination, sel }) {
   return <Link to={`/drug/${drug.id}`} className="cp-drug">{body}</Link>;
 }
 
-function RegimenRow({ regimen, sel }) {
+function RegimenRow({ regimen, sel, conditionId }) {
   const parts = (Array.isArray(regimen.combination_components) ? regimen.combination_components : [])
     .map(c => (typeof c === 'string' ? c : c?.name)).filter(Boolean);
   const selecting = !!sel?.on;
@@ -180,7 +181,7 @@ function RegimenRow({ regimen, sel }) {
         {parts.length > 0 && <span className="cp-drug-sub">{parts.join(' + ')}</span>}
       </span>
       <span className="cp-tag is-alt">Regimen</span>
-      {!selecting && <DeleteDrugButton drug={regimen} />}
+      {!selecting && <DeleteDrugButton drug={regimen} conditionId={conditionId} />}
       {!selecting && <ChevronRight size={22} strokeWidth={2.4} className="cp-drug-go" />}
     </>
   );
@@ -467,32 +468,32 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
   const deleteCategory = async (cat, items) => {
     if (catBusy) return;
     const targets = items.map(x => x.drug || x.note).filter(r => r && !r._seed);
-    if (!targets.length) { window.alert('Built-in sample medications cannot be deleted here.'); return; }
-    if (!window.confirm(`Delete the drug class "${sentenceCase(cat)}"?\n\nThis permanently removes its ${targets.length} item${targets.length === 1 ? '' : 's'} from the system, and they will disappear from every condition they are listed under.`)) return;
+    if (!targets.length) { window.alert('Built-in sample medications cannot be removed here.'); return; }
+    if (!window.confirm(`Remove the drug class "${sentenceCase(cat)}" from this condition?\n\nIts ${targets.length} item${targets.length === 1 ? '' : 's'} will only be removed from this condition's list. ${targets.length === 1 ? 'It stays' : 'They stay'} in the system and under any other conditions.`)) return;
     setCatBusy(true);
     const failed = [];
     for (const t of targets) {
-      try { await deleteReviewedDrug({ id: t.id }); }
+      try { await removeDrugFromCondition({ id: t.id, conditionId }); }
       catch (err) { failed.push(`${t.generic_name}: ${err.message || err}`); }
     }
     setCatBusy(false);
-    if (failed.length) window.alert(`${targets.length - failed.length} deleted. ${failed.length} failed:\n\n${failed.slice(0, 5).join('\n')}`);
+    if (failed.length) window.alert(`${targets.length - failed.length} removed. ${failed.length} failed:\n\n${failed.slice(0, 5).join('\n')}`);
   };
   const deleteSelected = async () => {
     const targets = selectable.filter(d => selectedIds.has(d.id));
     if (!targets.length || deleting) return;
-    if (!window.confirm(`Delete ${targets.length} item${targets.length === 1 ? '' : 's'} from the system?\n\nThis permanently removes ${targets.length === 1 ? 'it' : 'them'} and all their information, and ${targets.length === 1 ? 'it' : 'they'} will disappear from every condition ${targets.length === 1 ? 'it is' : 'they are'} listed under.`)) return;
+    if (!window.confirm(`Remove ${targets.length} item${targets.length === 1 ? '' : 's'} from this condition?\n\n${targets.length === 1 ? 'It stays' : 'They stay'} in the system and under any other conditions, so ${targets.length === 1 ? 'it' : 'they'} can be added back whenever needed.`)) return;
     setDeleting(true);
     const failed = [];
     for (let i = 0; i < targets.length; i++) {
-      setDelProgress(`Deleting ${i + 1} of ${targets.length}…`);
-      try { await deleteReviewedDrug({ id: targets[i].id }); }
+      setDelProgress(`Removing ${i + 1} of ${targets.length}…`);
+      try { await removeDrugFromCondition({ id: targets[i].id, conditionId }); }
       catch (err) { failed.push(`${targets[i].generic_name}: ${err.message || err}`); }
     }
     setDelProgress('');
     setDeleting(false);
     if (failed.length) {
-      window.alert(`${targets.length - failed.length} deleted. ${failed.length} failed:\n\n${failed.slice(0, 5).join('\n')}`);
+      window.alert(`${targets.length - failed.length} removed. ${failed.length} failed:\n\n${failed.slice(0, 5).join('\n')}`);
       setSelectedIds(new Set(targets.filter(d => failed.some(f => f.startsWith(`${d.generic_name}:`))).map(d => d.id)));
     } else {
       exitSelect();
@@ -578,7 +579,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
             <GitMerge size={15} strokeWidth={2.4} /> Merge
           </button>
           <button type="button" className="cp-sel-btn is-danger" disabled={deleting || selectedIds.size === 0} onClick={deleteSelected}>
-            <Trash2 size={15} strokeWidth={2.4} /> {delProgress || `Delete (${selectedIds.size})`}
+            <Trash2 size={15} strokeWidth={2.4} /> {delProgress || `Remove (${selectedIds.size})`}
           </button>
           <button type="button" className="cp-sel-btn is-ghost" disabled={deleting} onClick={exitSelect}>Cancel</button>
         </div>
@@ -593,7 +594,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
                 <button type="button" className="cp-cat-act" disabled={catBusy} onClick={() => renameCategory(cat, items)} aria-label={`Edit ${sentenceCase(cat)}`} title="Edit drug class">
                   <Pencil size={14} strokeWidth={2.4} />
                 </button>
-                <button type="button" className="cp-cat-act is-del" disabled={catBusy} onClick={() => deleteCategory(cat, items)} aria-label={`Delete ${sentenceCase(cat)}`} title="Delete drug class">
+                <button type="button" className="cp-cat-act is-del" disabled={catBusy} onClick={() => deleteCategory(cat, items)} aria-label={`Remove ${sentenceCase(cat)} from this condition`} title="Remove drug class from this condition">
                   <Trash2 size={14} strokeWidth={2.4} />
                 </button>
               </>
@@ -602,7 +603,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
               <React.Fragment key={drug ? drug.id : `note-${note.id}`}>
                 {sub !== (items[i - 1]?.sub || '') && (sub || items[i - 1]?.sub) && <div className="cp-sub-head">{sub || 'Other'}</div>}
                 {note ? <ClassNote cls={note} /> : (
-                  <DrugRow drug={drug} role={role} inCombination={comboNames.has(norm(drug.generic_name))} sel={sel} />
+                  <DrugRow drug={drug} role={role} inCombination={comboNames.has(norm(drug.generic_name))} sel={sel} conditionId={conditionId} />
                 )}
               </React.Fragment>
             ))}
@@ -611,7 +612,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
         {regimens.length > 0 && (
           <CategoryGroup catKey={REGIMENS} title={REGIMENS} count={regimens.length} open={open.has(REGIMENS)} onToggle={() => toggle(REGIMENS)}
             onClose={() => closeCat(REGIMENS)} canDoubleTap={!selectMode}>
-            {regimens.map(r => <RegimenRow key={r.id} regimen={r} sel={sel} />)}
+            {regimens.map(r => <RegimenRow key={r.id} regimen={r} sel={sel} conditionId={conditionId} />)}
           </CategoryGroup>
         )}
       </div>
