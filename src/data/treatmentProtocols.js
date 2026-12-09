@@ -8,11 +8,11 @@
 // posted: do NOT "correct" them here without the authoring consultant's sign-off.
 //
 // Shape:
-//   { id, title, short, category, color, by: [..], sections: [section, ...] }
+//   { id, title, short, category, color, heading?, by: [..], sections: [section, ...] }
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -169,6 +169,60 @@ export const TREATMENT_PROTOCOLS = [
           'Antibiotics and tetanus prophylaxis if there is open wound and evidence of basal skull fracture.',
           'IM PCM 900 mg 8 hrly.',
           'IM Diclofenac 75 mg 12 hrly.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'whole-blood-transfusion',
+    title: 'Whole Blood Transfusion',
+    short: 'Order, vitals and bag record, transfusion reaction steps',
+    category: 'Transfusion',
+    color: '#be123c',
+    heading: 'Whole Blood Transfusion Order',
+    by: [],
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Order',
+        items: [
+          'Please transfuse the above named patient with ____ pint(s) of whole blood under Lasix 20 mg cover with each pint.',
+          'Blood has been screened for HIV 1 & 2, Hepatitis B & C and syphilis and found non-reactive.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Record before starting',
+        items: [
+          { label: 'Start time:', text: 'record on the order.' },
+          { label: 'Patient details and blood group:', text: 'fill in on the order.' },
+          { label: 'Pre-transfusion vitals:', text: 'Temp, PR, BP, RR, SpO₂.' },
+          { label: 'Blood bag details:', text: 'blood bag no., donor blood group, collected date, expiry date, cross-matched by.' },
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Record after transfusion',
+        items: [
+          { label: 'Stop time:', text: 'record on the order.' },
+          { label: 'Post-transfusion vitals:', text: 'Temp, PR, BP, RR, SpO₂.' },
+          { label: 'Sign-off:', text: 'doctor\'s name, signature and date; nurse\'s name, signature and date.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'In case of blood transfusion reaction',
+        items: [
+          'Stop transfusion immediately.',
+          'Inform the doctor on call.',
+          'Rush IVF 0.9% saline 1 L stat.',
+          'Give IV PCM 600 mg (double dilution) stat (if there is fever).',
+          'Give IV Promethazine 25 mg stat if vomiting.',
+          'Give IV Hydrocortisone 200 mg stat.',
+          'Collect blood sample from contralateral hand for a repeat grouping and cross-matching, and send to the lab with the blood bag.',
+          'Monitor vital signs.',
+          'Give oxygen via nasal prongs.',
+          'Send blood bag to the lab with recipient blood samples for further screening.',
         ],
       },
     ],

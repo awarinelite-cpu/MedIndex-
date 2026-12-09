@@ -59,7 +59,7 @@ export default function TreatmentProtocolDetailPage() {
         <Link to="/treatment-protocols" aria-label="Back to treatment protocols" className="em-back"><ArrowLeft size={22} /></Link>
         <div>
           <div className="em-detail-cat">{p.category}</div>
-          <h1>Protocol for managing {p.title}</h1>
+          <h1>{p.heading || `Protocol for managing ${p.title}`}</h1>
         </div>
       </div>
 
