@@ -42,6 +42,8 @@ import AiCreditsPage from './pages/AiCreditsPage';
 import NotInSystemPage from './pages/NotInSystemPage';
 import EmergencyPage from './pages/EmergencyPage';
 import EmergencyDetailPage from './pages/EmergencyDetailPage';
+import TreatmentProtocolsPage from './pages/TreatmentProtocolsPage';
+import TreatmentProtocolDetailPage from './pages/TreatmentProtocolDetailPage';
 import OfflinePage from './pages/OfflinePage';
 import AppLockGate from './components/AppLockGate';
 import BackButtonHandler from './components/BackButtonHandler';
@@ -62,6 +64,8 @@ function App() {
         <Route path="/labs" element={<Layout><LabReferencePage /></Layout>} />
         <Route path="/emergency" element={<Layout><EmergencyPage /></Layout>} />
         <Route path="/emergency/:id" element={<Layout><EmergencyDetailPage /></Layout>} />
+        <Route path="/treatment-protocols" element={<Layout><TreatmentProtocolsPage /></Layout>} />
+        <Route path="/treatment-protocols/:id" element={<Layout><TreatmentProtocolDetailPage /></Layout>} />
         <Route path="/offline" element={<Layout><OfflinePage /></Layout>} />
 
         {/* ── User-protected public routes ─────────────────────────────── */}

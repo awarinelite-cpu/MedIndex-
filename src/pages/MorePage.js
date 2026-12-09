@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Search, Home, Grid3X3, FlaskConical, Calculator, Download,
-  LogOut, User, UserCircle, Sun, Moon, ChevronRight, Sparkles, Coins, ClipboardList, ShieldAlert, CloudOff,
+  LogOut, User, UserCircle, Sun, Moon, ChevronRight, Sparkles, Coins, ClipboardList, ShieldAlert, CloudOff, Stethoscope,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -19,6 +19,7 @@ import IosInstallModal from '../components/IosInstallModal';
 
 const NAV_LINKS = [
   { to: '/emergency',   label: 'Emergency Guides',  icon: ShieldAlert  },
+  { to: '/treatment-protocols', label: 'Treatment Protocols', icon: Stethoscope },
   { to: '/offline',     label: 'Offline Mode',      icon: CloudOff     },
   { to: '/profile',     label: 'My Profile',        icon: UserCircle   },
   { to: '/',            label: 'Home',              icon: Home         },
