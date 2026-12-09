@@ -6,6 +6,8 @@
 import React, { useState, useMemo, useContext, createContext } from 'react';
 import { Moon, Sun, BookOpen } from 'lucide-react';
 import { LABS } from '../data/labsData';
+import { getTube } from '../data/labTubes';
+import SampleTube from '../components/SampleTube';
 
 const CATEGORIES = ['All', ...Array.from(new Set(LABS.map(l => l.cat)))];
 
@@ -212,6 +214,7 @@ function PanelCard({ lab }) {
   const [open, setOpen] = useState(false);
   const meta = getMeta(lab.cat);
   const hasChildren = lab.children && lab.children.length > 0;
+  const tube = getTube(lab);
 
   return (
     <div style={{
@@ -252,6 +255,11 @@ function PanelCard({ lab }) {
             </div>
           )}
         </div>
+        {/* Sample tube: cap colour = the tube this test is collected in */}
+        <div title={`${tube.label} — ${tube.sample}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, flexShrink: 0, width: 46 }}>
+          <SampleTube tube={tube} size={30} />
+          <span style={{ fontSize: S(9), fontWeight: 700, color: theme.textFaint, lineHeight: 1.1, textAlign: 'center' }}>{tube.short}</span>
+        </div>
         <div style={{
           width: 30, height: 30, borderRadius: 32, flexShrink: 0,
           background: open ? meta.bg : theme.chipInactiveBg,
@@ -267,6 +275,13 @@ function PanelCard({ lab }) {
       {/* Panel body */}
       {open && (
         <div style={{ padding: '4px 18px 16px', borderTop: `1px solid ${theme.divider}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0 0' }}>
+            <SampleTube tube={tube} size={26} />
+            <div style={{ fontSize: S(12), color: theme.textFaint, fontWeight: 600, lineHeight: 1.35 }}>
+              <span style={{ color: theme.textHeading, fontWeight: 800 }}>Sample tube: </span>{tube.label}
+              <br />{tube.sample}
+            </div>
+          </div>
           {/* If standalone param (not a panel of children) */}
           {!hasChildren && (
             <div style={{ paddingTop: 10 }}>
