@@ -37,9 +37,17 @@ const RULES = [
   [/digoxin|lithium|valpro|phenytoin|vancomycin/i, 'red'],    // chart: plain bottle for drug monitoring
 ];
 
-// Anything else (chemistry, liver, lipid, thyroid, cardiac, serology, hormones,
-// tumour markers) goes in the plain serum bottle.
-export function getTube(lab) {
-  for (const [re, id] of RULES) if (re.test(lab.name || '')) return TUBES[id];
-  return TUBES.yellow;
+// Panels the chart calls "general biochemistry": the lab accepts EITHER the plain
+// bottle (yellow) OR lithium heparin (green), so both bottles are shown.
+// Endocrine, serology, tumour markers and drug levels are plain-bottle only.
+const EITHER_YELLOW_OR_GREEN = new Set(['Liver', 'Lipid Panel', 'Electrolytes', 'Chemistry', 'Cardiac']);
+
+// All tubes a panel can be drawn into (first one is the main choice).
+export function getTubes(lab) {
+  for (const [re, id] of RULES) if (re.test(lab.name || '')) return [TUBES[id]];
+  if (EITHER_YELLOW_OR_GREEN.has(lab.cat)) return [TUBES.yellow, TUBES.green];
+  return [TUBES.yellow];
 }
+
+// Main tube only (kept for callers that want a single one).
+export function getTube(lab) { return getTubes(lab)[0]; }
