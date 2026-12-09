@@ -279,7 +279,7 @@ function PanelCard({ lab }) {
             <SampleTube tube={tube} size={26} />
             <div style={{ fontSize: S(12), color: theme.textFaint, fontWeight: 600, lineHeight: 1.35 }}>
               <span style={{ color: theme.textHeading, fontWeight: 800 }}>Sample tube: </span>{tube.label}
-              <br />{tube.sample}
+              <br />{tube.sample}{tube.note ? ` — ${tube.note}` : ''}
             </div>
           </div>
           {/* If standalone param (not a panel of children) */}
