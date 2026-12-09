@@ -15,6 +15,8 @@ import DrugDetailPage from './pages/DrugDetailPage';
 import AiDrugPage from './pages/AiDrugPage';
 import BrowsePage from './pages/BrowsePage';
 import DrugClassPage from './pages/DrugClassPage';
+import DrugClassesPage from './pages/DrugClassesPage';
+import DrugClassNotePage from './pages/DrugClassNotePage';
 import ProceduresPage from './pages/ProceduresPage';
 import ProcedureDetailPage from './pages/ProcedureDetailPage';
 import DrugListsPage from './pages/DrugListsPage';
@@ -92,6 +94,16 @@ function App() {
         <Route path="/browse" element={
           <ProtectedUserRoute>
             <Layout><BrowsePage /></Layout>
+          </ProtectedUserRoute>
+        } />
+        <Route path="/classes" element={
+          <ProtectedUserRoute>
+            <Layout><DrugClassesPage /></Layout>
+          </ProtectedUserRoute>
+        } />
+        <Route path="/classes/:classId" element={
+          <ProtectedUserRoute>
+            <Layout><DrugClassNotePage /></Layout>
           </ProtectedUserRoute>
         } />
         <Route path="/class/:classId" element={

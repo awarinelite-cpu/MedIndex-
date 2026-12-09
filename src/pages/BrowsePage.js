@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { Pill, Sparkles, RefreshCw, CheckCircle, Search, Activity, ChevronDown, Layers } from 'lucide-react';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { Pill, Sparkles, RefreshCw, CheckCircle, Search, Activity, ChevronDown, ChevronRight, Layers } from 'lucide-react';
 import { WaveBackdrop, PillsArt, CrossArt } from '../components/dashboard/HeroArt';
 import { useDrugs } from '../hooks/useDrugs';
 import { useAuth } from '../context/AuthContext';
@@ -247,6 +247,11 @@ export default function BrowsePage() {
             aria-label="Search drugs"
           />
         </label>
+        <Link to="/classes" className="bx-classes-btn">
+          <Layers size={20} strokeWidth={2.4} />
+          <span>Drug Classes</span>
+          <ChevronRight size={20} strokeWidth={2.6} />
+        </Link>
         <div className="bx-selects">
           <ClassPicker value={filterClass} onChange={setFilterClass} classes={ALL_CLASSES} subclasses={ALL_SUBCLASSES} drugs={ALL_DRUGS} />
           <label className="bx-select">
