@@ -27,7 +27,7 @@ const TOPICS = [
   { to: '/conditions',      title: 'Conditions',      sub: 'Diseases & Disorders',                    icon: 'conditions',  tone: 'blue'   },
   { to: '/browse',          title: 'Medicines',       sub: 'Drugs & Pharmacology',                    icon: 'medicines',   tone: 'green'  },
   { to: '/systems',         title: 'Browse by System', sub: 'Browse by anatomical system of the body', icon: 'systems',     tone: 'purple' },
-  { to: '/procedures',      title: 'Procedures',      sub: 'Clinical Procedures',                     icon: 'procedures',  tone: 'amber'  },
+  { to: '/treatment-protocols', title: 'Treatment Protocols', sub: 'Facility Protocols',                 icon: 'procedures',  tone: 'amber'  },
   { to: '/essential-drugs', title: 'Essential Drugs', sub: 'Essential Drugs in Nigeria',              icon: 'essential',   tone: 'lime'   },
   { to: '/calculators',     title: 'Calculators',     sub: 'Medical Calculators',                     icon: 'calculators', tone: 'violet' },
 ];
