@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -328,6 +328,86 @@ export const TREATMENT_PROTOCOLS = [
           'Children (under 18) with DKA need the paediatric DKA protocol: they get slower fluids, no bolus insulin, and a higher risk of cerebral oedema. Do not use the adult regimen above. Call the paediatrician early.',
           'Pregnant patients with DKA: manage with the obstetrician and in a high-dependency setting.',
           'Refer to ICU / senior doctor if pH < 7.0, K⁺ < 3.3 or > 6.0 mmol/L, GCS < 12, SBP < 90 mmHg, or no improvement after 4–6 hrs.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cerebral-malaria',
+    title: 'Cerebral Malaria',
+    heading: 'Protocol for managing Cerebral Malaria',
+    short: 'IV artesunate, glucose, seizures, supportive care',
+    category: 'Infectious',
+    color: '#4d7c0f',
+    by: [],
+    source: 'Based on WHO and Nigeria National Malaria guidelines for severe malaria. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          { label: 'Cerebral malaria:', text: 'P. falciparum infection (positive RDT or blood film) with unrousable coma (adult GCS < 11; child Blantyre coma score < 3) that is not explained by another cause. Fever is usually present, but may be absent.' },
+          'Convulsions, prostration, vomiting, jaundice, pallor, dark urine and fast breathing often come with it.',
+          'Treat as an emergency: any child or adult from a malaria area with fever and altered consciousness has severe malaria until proved otherwise.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Immediate care',
+        items: [
+          'Airway, breathing, circulation. Nurse in the recovery position or with head up 30°. Give oxygen if SpO₂ < 94%. Put up an IV line.',
+          'Check RBS at once and treat if < 3.9 mmol/L (70 mg/dL): I.V 50% Dextrose 25–50 ml slowly in adults, or 10% Dextrose 2–5 ml/kg in children. Then give 10% Dextrose infusion.',
+          'Send RDT or blood film (parasite count), PCV/Hb, FBC, EUCr, RBS, urinalysis, blood culture, and group and crossmatch if Hb is low.',
+          'Do a lumbar puncture if meningitis cannot be excluded (after checking for raised ICP). Give empirical antibiotics (e.g. I.V Ceftriaxone) until sepsis or meningitis is ruled out, especially in children.',
+          'Pass a urethral catheter and keep a strict fluid input/output chart.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Antimalarial treatment (start without delay)',
+        items: [
+          'FIRST CHOICE: I.V Artesunate 2.4 mg/kg at 0, 12 and 24 hrs, then once daily. Children under 20 kg: 3 mg/kg per dose. Give IM into the anterior thigh if there is no IV access.',
+          'If artesunate is not available: I.M Artemether 3.2 mg/kg stat, then 1.6 mg/kg daily.',
+          'If neither is available: I.V Quinine 20 mg/kg loading dose in 5% Dextrose over 4 hrs, then 10 mg/kg over 4 hrs every 8 hrs. Do not give the loading dose if quinine or mefloquine was taken in the last 24 hrs. Watch RBS closely (quinine causes hypoglycaemia).',
+          'Give parenteral treatment for at least 24 hrs (minimum 3 doses of artesunate), even if the patient can swallow sooner.',
+          'When the patient can take oral medicines, complete treatment with a full 3-day course of an oral ACT (e.g. Artemether-Lumefantrine, 6 doses over 3 days with food or milk). After quinine, add Doxycycline or Clindamycin for 7 days.',
+          'Pregnant women: give I.V Artesunate in all trimesters.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Supportive care and complications',
+        items: [
+          'Fever: Paracetamol (PCM) 15 mg/kg 6 hrly, and tepid sponging. Avoid NSAIDs when the kidneys are at risk.',
+          'Seizures: I.V Diazepam 0.2–0.3 mg/kg slowly (max 10 mg in adults), or rectal Diazepam 0.5 mg/kg if there is no IV line. Repeat once after 10 minutes if still fitting. Look for and treat low RBS. Do not give prophylactic anticonvulsants.',
+          'Fluids: give maintenance only. Avoid fluid overload because of the risk of pulmonary and cerebral oedema. Correct dehydration carefully in shock.',
+          'Severe anaemia: transfuse fresh whole blood or packed cells if Hb < 5 g/dL (PCV < 15%) in children, or Hb < 7 g/dL in adults.',
+          'Shock (cold clammy peripheries, low BP): think of sepsis. Give I.V antibiotics and fluid bolus, and review.',
+          'Acute kidney injury (oliguria, rising creatinine): restrict fluids, treat with the doctor and refer early for dialysis.',
+          'Pulmonary oedema or ARDS: sit up, give oxygen, stop IV fluids, and give I.V Frusemide if fluid overloaded.',
+          'Bleeding or DIC: give fresh whole blood or fresh frozen plasma and vitamin K.',
+          'Do NOT give corticosteroids, mannitol, heparin or other adjuncts. They have not been shown to help and can cause harm.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Monitoring',
+        items: [
+          'GCS or Blantyre coma score, pupils and vital signs hourly until improving.',
+          'RBS 4 hourly (hourly while on quinine or if previously low).',
+          'Urine output hourly and fluid balance. Watch for dark urine (haemolysis).',
+          'Repeat parasite count at 24 and 48 hrs, then daily until negative.',
+          'Repeat PCV/Hb and EUCr daily.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Look for another cause if the patient is not improving after 48–72 hrs: meningitis, sepsis, hypoglycaemia, encephalitis, stroke, metabolic causes.',
+          'After I.V Artesunate, delayed haemolysis can occur 1–4 weeks later. Check Hb at follow-up.',
+          'Referral: send to a higher centre with ICU early if GCS < 9, repeated fits, AKI, respiratory distress, or no improvement after 24 hrs.',
+          'Counsel on prevention: insecticide-treated nets, environmental sanitation, and early treatment of any fever. In pregnancy, give IPTp-SP.',
         ],
       },
     ],
