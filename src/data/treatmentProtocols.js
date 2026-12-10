@@ -979,6 +979,185 @@ export const TREATMENT_PROTOCOLS = [
       },
     ],
   },
+  {
+    id: 'acute-pulmonary-oedema',
+    title: 'Acute Pulmonary Oedema',
+    heading: 'Protocol for managing Acute Pulmonary Oedema (Acute Heart Failure)',
+    short: 'Sit up, oxygen, frusemide, nitrates, find the trigger',
+    category: 'Cardiovascular',
+    color: '#0369a1',
+    by: [],
+    source: 'Based on ESC / AHA acute heart failure guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Sudden severe breathlessness, unable to lie flat (orthopnoea), sweating, anxiety, frothy or pink sputum, fast breathing, crackles on both lungs, raised JVP, and low SpO₂.',
+          'Common triggers: MI, fast arrhythmia (e.g. AF), uncontrolled hypertension, missed drugs, infection, anaemia, renal failure, too much IV fluid, and peripartum cardiomyopathy.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Immediate care',
+        items: [
+          'Sit the patient upright with the legs hanging down. Reassure. Stay with the patient.',
+          'Give oxygen to keep SpO₂ 94–98%. Use CPAP or non-invasive ventilation if available and the patient is still struggling.',
+          'Put up an IV line. Attach cardiac monitor, SpO₂ and BP. Do an ECG at once.',
+          'Send EUCr, K⁺, FBC, troponin, RBS, and a CXR when stable.',
+          'I.V Frusemide 40 mg slowly (80 mg if already on diuretics). Repeat after 30–60 minutes if the urine output is poor.',
+          'Pass a urethral catheter and record hourly urine output.',
+          'If SBP > 100 mmHg: Glyceryl trinitrate 0.4–0.5 mg sublingual, repeated every 5 minutes, or an I.V nitrate infusion titrated to BP and symptoms. Do NOT give if SBP < 90–100 mmHg.',
+          'Treat the cause: see ECG for MI (follow the ACS protocol) or a fast arrhythmia; control severe hypertension; stop IV fluids; treat infection.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Monitoring',
+        items: [
+          'SpO₂, respiratory rate, pulse and BP every 15 minutes at first, then hourly.',
+          'Urine output hourly, daily weight and fluid balance. Restrict fluids and salt.',
+          'K⁺, Na⁺ and creatinine after the diuretic (every 6–12 hrs at first). Replace potassium if low.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Do not give morphine routinely. It can depress breathing and has been linked to worse outcomes.',
+          'Hypotension or shock with pulmonary oedema (cardiogenic shock): do not use nitrates or big diuretic doses. Call the senior doctor and ICU for an inotrope (e.g. Dobutamine).',
+          'Pregnant or postpartum women: involve the obstetrician and cardiologist (consider peripartum cardiomyopathy).',
+          'Intubate and ventilate if exhausted, SpO₂ < 90% despite oxygen or CPAP, or if the patient is drowsy. Refer to ICU early.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sickle-cell-crisis',
+    title: 'Sickle Cell Crisis',
+    heading: 'Protocol for managing Sickle Cell Crisis',
+    short: 'Pain relief in 30 min, fluids, find the trigger, red flags',
+    category: 'Haematology',
+    color: '#9f1239',
+    by: [],
+    source: 'Based on NHLBI / British Society for Haematology sickle cell guidelines for adults (children need weight-based doses). It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          { label: 'Vaso-occlusive (pain) crisis:', text: 'sudden severe pain in the bones, chest, back or abdomen in a known SS or SC patient. Fever is often present.' },
+          { label: 'Red flags (treat as emergencies):', text: 'chest pain with cough and low SpO₂ (acute chest syndrome), weakness, fits or speech problems (stroke), priapism over 4 hrs, rapidly falling Hb with pallor (aplastic or sequestration crisis), fever ≥ 38.5 °C, and shock.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Immediate care',
+        items: [
+          'Assess pain with a pain score and give analgesia within 30 minutes of arrival. Do not wait for blood results or doubt the patient.',
+          'Give oxygen only if SpO₂ < 95%. Put up an IV line.',
+          'Send FBC, reticulocyte count, compare Hb with the patient\'s baseline (usually 6–9 g/dL), malaria test, blood culture if febrile, EUCr, urinalysis, and group and crossmatch. Do a CXR if there are chest signs.',
+          'Pain relief, step up quickly: Paracetamol 1 g 6 hrly and, if the kidneys are normal, Diclofenac 50 mg 8 hrly. For moderate or severe pain add I.V or IM Morphine 0.1 mg/kg (about 5–10 mg), and repeat every 15–30 minutes until pain is controlled. Avoid Pethidine.',
+          'Reassess the pain score, sedation and respiratory rate every 15–30 minutes while on opioids.',
+          'Hydrate: encourage oral fluids. If drinking is poor, give I.V fluids at 1–1.5 times maintenance. Do not over-hydrate.',
+          'Warm the patient, and treat the cause: infection, dehydration, cold, hypoxia, and malaria.',
+          'Test for malaria and treat if positive. Give I.V Ceftriaxone if febrile (fever ≥ 38.5 °C) or an infection is suspected. These patients cannot clear certain bacteria well.',
+          'Continue Folic acid 5 mg daily.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Complications',
+        items: [
+          'ACUTE CHEST SYNDROME: give oxygen, I.V Ceftriaxone plus a macrolide (e.g. Azithromycin), give pain relief carefully (avoid over-sedation), encourage deep breathing, avoid over-hydration, and transfuse if Hb is falling or SpO₂ is low. Call a senior doctor early.',
+          'STROKE or neurological signs: urgent senior review and CT. Exchange or simple transfusion is needed.',
+          'PRIAPISM (> 4 hrs): give analgesia and fluids, and call the surgeon or urologist urgently.',
+          'APLASTIC CRISIS or SEQUESTRATION: transfuse. Splenic sequestration can cause shock, so give fluids and blood urgently.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB (Transfusion)',
+        items: [
+          'Simple transfusion if Hb < 5 g/dL or has dropped by 2 g/dL or more from baseline with symptoms. Do not raise Hb above 10 g/dL (thick blood can cause more sickling).',
+          'Use matched blood (Rhesus and Kell) when available. Watch for delayed transfusion reactions.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Children: use weight-based doses. Fever in a child with sickle cell disease is an emergency.',
+          'Pregnant patients: manage with the obstetrician.',
+          'Refer if pain is not controlled in 4–6 hrs, or if any red flag is present. Review the plan for hydroxyurea, vaccines and penicillin prophylaxis at follow-up.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'upper-gi-bleed',
+    title: 'Upper GI Bleed',
+    heading: 'Protocol for managing Upper Gastrointestinal Bleeding',
+    short: 'Resuscitate, PPI, blood, varices, early endoscopy',
+    category: 'Gastrointestinal',
+    color: '#b45309',
+    by: [],
+    source: 'Based on NICE / ACG / Baveno VII guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Vomiting blood (haematemesis), black tarry stool (melaena), pallor, fast pulse, low BP, dizziness or collapse.',
+          { label: 'Think of varices:', text: 'known liver disease, ascites, jaundice, splenomegaly or heavy alcohol use. Bleeding can be torrential.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Resuscitation',
+        items: [
+          'Airway, breathing, circulation. Keep the patient nil by mouth. Turn to the side if vomiting. Give oxygen.',
+          'Put up two large IV lines (14–16 G). Send FBC, EUCr (urea is often high), clotting (INR), LFT, RBS, and urgent group and crossmatch (4 units).',
+          'Give I.V crystalloid 250–500 ml boluses to restore the BP, and reassess. Avoid too much fluid, especially in suspected varices.',
+          'Blood transfusion: transfuse if Hb < 7 g/dL (< 8 g/dL if heart disease). Aim for Hb 7–9 g/dL. In shock or massive bleeding, give blood at once, whatever the Hb.',
+          'Pass a urethral catheter and keep a strict fluid chart.',
+          'Correct clotting: I.V Vitamin K 10 mg slowly if INR is high (liver disease or warfarin). Give fresh frozen plasma or platelets (if < 50 × 10⁹/L) for severe bleeding.',
+          'Stop NSAIDs, steroids and anticoagulants (and review aspirin with the doctor).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Drug treatment',
+        start: 8,
+        items: [
+          'I.V PPI: Omeprazole 80 mg (or 40 mg 12 hrly) while awaiting endoscopy.',
+          'If varices are suspected (give before endoscopy): I.V Terlipressin 2 mg 4–6 hrly (avoid in ischaemic heart disease), or I.V Octreotide 50 mcg bolus then 50 mcg/hr if available.',
+          'Also give I.V Ceftriaxone 1 g daily (for up to 7 days) to prevent infection in cirrhotic patients with bleeding.',
+          'Lactulose 30 ml 8 hrly if there is liver failure or confusion, to prevent encephalopathy.',
+          'Urgent endoscopy within 24 hrs (within 12 hrs if varices are suspected, after resuscitation). Banding for varices, and clips or injection for ulcer bleeding.',
+          'Uncontrolled variceal bleeding: a Sengstaken-Blakemore tube can be used as a temporary measure by a trained doctor. Refer for surgery or TIPS.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Monitoring',
+        items: [
+          'Pulse and BP every 15 minutes until stable, then hourly.',
+          'Urine output hourly. Hb every 6 hrs for the first 24 hrs, then daily.',
+          'Watch for re-bleeding: fresh haematemesis, melaena, rising pulse, falling BP or falling Hb.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'After an ulcer bleed: test for H. pylori and treat if positive. Continue the PPI orally for 8 weeks or longer.',
+          'In cirrhosis, do not over-transfuse, because a high portal pressure can restart bleeding. Give lactulose and avoid sedatives.',
+          'Refer to a surgeon or higher centre if bleeding is not controlled by endoscopy, or the patient is in refractory shock.',
+        ],
+      },
+    ],
+  },
 ];
 
 export const getTreatmentProtocol = (id) => TREATMENT_PROTOCOLS.find(p => p.id === id);
