@@ -78,8 +78,7 @@ export default function TreatmentProtocolDetailPage() {
         <div className="em-disclaimer">
           <AlertTriangle size={16} />
           <span>
-            Transcribed from the protocol sheet displayed at 68 Nigerian Army Reference Hospital, Yaba.
-            Quick-reference aid only. Confirm doses and rates with the prescriber before giving.
+            {p.source || 'Transcribed from the protocol sheet displayed at 68 Nigerian Army Reference Hospital, Yaba. Quick-reference aid only. Confirm doses and rates with the prescriber before giving.'}
           </span>
         </div>
       </div>

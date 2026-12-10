@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -223,6 +223,111 @@ export const TREATMENT_PROTOCOLS = [
           'Monitor vital signs.',
           'Give oxygen via nasal prongs.',
           'Send blood bag to the lab with recipient blood samples for further screening.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'diabetic-emergency',
+    title: 'Diabetic Emergency',
+    heading: 'Protocol for managing Diabetic Emergencies',
+    short: 'Hypoglycaemia, DKA and HHS: fluids, potassium, insulin',
+    category: 'Endocrine',
+    color: '#0d9488',
+    by: [],
+    source: 'Based on standard international guidelines (ADA / JBDS) for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it and check RBS first',
+        items: [
+          { label: 'Hypoglycaemia (RBS < 3.9 mmol/L, 70 mg/dL):', text: 'sweating, tremor, palpitations, hunger, confusion, odd behaviour, convulsion, coma.' },
+          { label: 'DKA:', text: 'polyuria, thirst, vomiting, abdominal pain, deep sighing (Kussmaul) breathing, acetone breath, dehydration, drowsiness. RBS usually > 11 mmol/L (200 mg/dL) with ketones.' },
+          { label: 'HHS:', text: 'mostly older type 2 patients, days of worsening thirst and weakness, severe dehydration, confusion or coma. RBS usually > 33 mmol/L (600 mg/dL), little or no ketones.' },
+          'Any unconscious or confused patient: check RBS immediately. Treat low sugar first if there is any doubt.',
+          'Conversion: mmol/L × 18 = mg/dL.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'A. Hypoglycaemia (RBS < 3.9 mmol/L)',
+        items: [
+          'Conscious and able to swallow: give 15–20 g fast-acting sugar (3–4 glucose tablets, or 3–4 teaspoons of sugar in water, or about 150 ml of fruit juice).',
+          'Recheck RBS after 15 minutes. If still < 3.9 mmol/L, repeat step 1.',
+          'Once RBS is normal, give a snack or the next meal (long-acting starch).',
+          'Unconscious, fitting or unable to swallow: do not give anything by mouth. Secure airway, give oxygen, and put up an IV line.',
+          'I.V 50% Dextrose 25–50 ml slowly into a large vein (or 10% Dextrose 150–200 ml over 15 minutes).',
+          'If there is no IV access: Glucagon 1 mg IM or subcut.',
+          'Recheck RBS after 10–15 minutes and repeat if still low.',
+          'Follow with I.V 10% Dextrose infusion and check RBS hourly until stable and eating.',
+          'Find the cause: missed meal, too much insulin, sulphonylurea, alcohol, sepsis, renal failure.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB (Hypoglycaemia)',
+        items: [
+          'Sulphonylurea (e.g. glibenclamide) hypoglycaemia can recur for 24–72 hrs. Admit, monitor RBS closely, and keep on dextrose infusion.',
+          'Glucagon may not work in alcohol-related or starvation hypoglycaemia (no glycogen stores).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'B. Diabetic Ketoacidosis (DKA), adults',
+        items: [
+          'Airway, breathing, circulation. Give oxygen if SpO₂ < 94%. Put up two IV lines. Nurse in the high-dependency area. Pass urethral catheter if drowsy or shocked.',
+          'Send RBS, blood or urine ketones, EUCr (K⁺, Na⁺), bicarbonate or blood gas, FBC, blood culture, malaria test and urinalysis. Do an ECG.',
+          'Look for the trigger: infection (including malaria, UTI, chest), missed insulin, MI, stroke, pancreatitis, pregnancy.',
+          'FLUIDS: I.V 0.9% Normal Saline 1 L over the first hour (15–20 ml/kg), then 1 L over 2 hrs, 1 L over 4 hrs, 1 L over 4 hrs, then adjust to hydration, urine output and BP. Use less and go slower in the elderly, in heart or renal failure.',
+          'POTASSIUM (check K⁺ BEFORE starting insulin): K⁺ < 3.3 mmol/L: hold insulin, give KCl 20–30 mmol/hr until K⁺ > 3.3. K⁺ 3.3–5.2 mmol/L: add 20–30 mmol KCl to each litre of fluid. K⁺ > 5.2 mmol/L: no potassium, recheck in 2 hrs.',
+          'INSULIN (once K⁺ ≥ 3.3 mmol/L): I.V soluble (regular) insulin infusion 0.1 unit/kg/hr (e.g. 50 units in 50 ml normal saline via syringe pump).',
+          'Aim for RBS to fall by 3–4 mmol/L per hour (50–75 mg/dL/hr). If it falls less than this, check the line and pump, and increase the rate.',
+          'When RBS < 14 mmol/L (250 mg/dL): add 5% or 10% Dextrose to the fluids and reduce insulin to 0.05 unit/kg/hr. Keep the infusion going until the ketosis has cleared.',
+          'Bicarbonate is not routine. Consider it only if pH < 6.9, with senior review.',
+          'Treat the trigger. Give antibiotics or antimalarials if indicated.',
+          'Give prophylactic subcut Clexane (enoxaparin) unless contraindicated.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'DKA monitoring',
+        items: [
+          'RBS hourly.',
+          'Vitals and GCS hourly; fluid input/output chart with hourly urine output.',
+          'K⁺, EUCr and bicarbonate or blood gas 2 hourly for the first 6 hrs, then 4–6 hourly.',
+          'Watch for: hypokalaemia, hypoglycaemia, fluid overload, and cerebral oedema (headache, falling GCS, bradycardia).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'DKA resolved and step down to subcut insulin',
+        items: [
+          'DKA is resolved when ketones < 0.6 mmol/L, venous pH > 7.3 and bicarbonate ≥ 18 mmol/L, and the patient is eating.',
+          'Start subcut insulin (basal-bolus or the patient\'s usual regimen) 1–2 hrs BEFORE stopping the IV insulin infusion. Never stop the infusion without overlap.',
+          'Counsel on insulin adherence, sick-day rules, and when to return. Arrange diabetic clinic follow-up.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'C. Hyperosmolar Hyperglycaemic State (HHS)',
+        items: [
+          'Same first steps as DKA: ABC, oxygen if needed, two IV lines, bloods, ECG, catheter, find the trigger.',
+          'FLUIDS are the main treatment: I.V 0.9% Normal Saline 1–1.5 L in the first hour, then 250–500 ml/hr, adjusting to hydration, sodium, urine output and heart function.',
+          'POTASSIUM: same rule as DKA. Give KCl 20–30 mmol per litre once K⁺ < 5.2 mmol/L and urine is passing.',
+          'INSULIN: start I.V soluble insulin 0.05 unit/kg/hr only when RBS stops falling with fluids alone, or K⁺ is ≥ 3.3 mmol/L and RBS is still rising.',
+          'Aim for RBS to fall by no more than 3–5 mmol/L per hour (a quick fall risks cerebral oedema). Add 5% Dextrose when RBS < 14 mmol/L (250 mg/dL).',
+          'Give prophylactic subcut Clexane (enoxaparin): clotting risk is high in HHS.',
+          'Monitor RBS hourly; K⁺, Na⁺ and EUCr 2–4 hourly; vitals and GCS hourly.',
+          'Treat the trigger, and give antibiotics if infection is suspected.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Children (under 18) with DKA need the paediatric DKA protocol: they get slower fluids, no bolus insulin, and a higher risk of cerebral oedema. Do not use the adult regimen above. Call the paediatrician early.',
+          'Pregnant patients with DKA: manage with the obstetrician and in a high-dependency setting.',
+          'Refer to ICU / senior doctor if pH < 7.0, K⁺ < 3.3 or > 6.0 mmol/L, GCS < 12, SBP < 90 mmHg, or no improvement after 4–6 hrs.',
         ],
       },
     ],

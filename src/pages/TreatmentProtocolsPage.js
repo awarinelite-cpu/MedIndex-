@@ -33,7 +33,7 @@ export default function TreatmentProtocolsPage() {
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Search: stroke, TBI, spinal, hypertensive…"
+          placeholder="Search: stroke, TBI, spinal, diabetic…"
           aria-label="Search treatment protocols"
           type="search"
         />
