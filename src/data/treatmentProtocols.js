@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal', 'Respiratory', 'Trauma', 'Haematology'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -709,6 +709,272 @@ export const TREATMENT_PROTOCOLS = [
           'Tetracycline: do not give in pregnancy, breastfeeding or children. These doses are for adults only.',
           'Advise: no NSAIDs, stop smoking, limit alcohol, take the full course. Warn that bismuth turns stool black, which must be told apart from melaena.',
           'Refer urgently: any danger sign, age over 50 with new symptoms, weight loss, anaemia, difficulty swallowing or a mass.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'acute-severe-asthma',
+    title: 'Acute Severe Asthma',
+    heading: 'Protocol for managing Acute Severe Asthma',
+    short: 'Oxygen, salbutamol + ipratropium, steroid, magnesium',
+    category: 'Respiratory',
+    color: '#0369a1',
+    by: [],
+    source: 'Based on international asthma guidance (GINA, Australian Asthma Handbook) for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise severity',
+        items: [
+          { label: 'Severe:', text: 'cannot complete a sentence in one breath, respiratory rate ≥ 25/min, pulse ≥ 110/min, using accessory muscles, peak flow 33–50% of best or predicted.' },
+          { label: 'Life-threatening:', text: 'silent chest, cyanosis, SpO₂ < 92%, exhaustion, confusion or drowsiness, low BP, slow or irregular pulse, peak flow < 33%. Call the doctor and anaesthetist at once.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Immediate treatment (first hour)',
+        items: [
+          'Sit the patient up. Do not leave them alone. Give oxygen if SpO₂ < 92%, aiming for 92–96% (88–92% if at risk of CO₂ retention).',
+          'Nebulise Salbutamol 5 mg every 20 minutes for the first hour (or 4–10 puffs by inhaler with spacer). Drive the nebuliser with oxygen where possible.',
+          'Add nebulised Ipratropium 0.5 mg to the salbutamol every 20 minutes for the first hour, then 4–6 hrly.',
+          'Give a steroid within 1 hour: Tab Prednisolone 40–50 mg, or I.V Hydrocortisone 100 mg 6 hrly if unable to swallow.',
+          'Poor response or life-threatening: I.V Magnesium Sulphate 2 g in 100 ml normal saline over 20 minutes, once only.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Monitor and escalate',
+        start: 6,
+        items: [
+          'Check respiratory rate, pulse, SpO₂, BP and speech every 15 minutes; peak flow before and after treatment.',
+          'Do arterial blood gas (if available) and chest X-ray if not improving, or if pneumothorax or pneumonia is suspected.',
+          'Call ICU for exhaustion, drowsiness, rising CO₂ or falling SpO₂ despite treatment. Prepare for intubation.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'NO sedatives. A quiet chest or a "normal" CO₂ in a tiring patient is a danger sign, not improvement.',
+          'Suspected anaphylaxis: give I.M Adrenaline first (see Emergency Guides: Anaphylaxis).',
+          'Before discharge: complete 5–7 days of prednisolone, start or step up inhaled steroid, check inhaler technique, give a review date.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'trauma-haemorrhagic-shock',
+    title: 'Major Trauma and Haemorrhagic Shock',
+    heading: 'Protocol for managing Major Trauma and Haemorrhagic Shock',
+    short: 'Stop bleeding, <C>ABCDE, TXA within 3 hrs, blood early',
+    category: 'Trauma',
+    color: '#991b1b',
+    by: [],
+    source: 'Based on ATLS principles and the European guideline on major bleeding after trauma, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Penetrating injury (gunshot, blast, stab), road traffic crash or fall, with fast pulse, cold clammy skin, confusion, weak pulse, low BP or low urine output.',
+          'Young fit patients can keep a normal BP until they have lost a lot of blood.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Primary survey (<C>ABCDE)',
+        items: [
+          { label: 'Catastrophic bleeding:', text: 'direct pressure, wound packing, tourniquet for limb bleeding (write the time on it), pelvic binder for suspected pelvic fracture.' },
+          { label: 'Airway:', text: 'clear and protect, with the cervical spine immobilised. Intubate if GCS ≤ 8.' },
+          { label: 'Breathing:', text: 'high-flow oxygen. Tension pneumothorax: immediate needle decompression then chest tube. Cover open chest wounds with a dressing sealed on 3 sides.' },
+          { label: 'Circulation:', text: 'two large I.V or intraosseous lines. Send group and crossmatch, FBC, clotting, EUCr, lactate. Do FAST scan if available.' },
+          { label: 'Disability:', text: 'GCS, pupils, RBS.' },
+          { label: 'Exposure:', text: 'undress, log-roll, find all wounds (back, axillae, groin), then cover and keep warm.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Resuscitate',
+        start: 7,
+        items: [
+          'I.V Tranexamic acid 1 g over 10 minutes as soon as possible and ONLY within 3 hours of injury, then 1 g over 8 hrs.',
+          'Give blood early. In massive bleeding, give red cells and plasma (about 1:1 to 2:1) with platelets, or fresh whole blood. Do not wait for PCV.',
+          'Limit crystalloid (250 ml boluses). Until bleeding is controlled, aim for SBP 80–90 mmHg. In head injury aim for MAP ≥ 80 mmHg.',
+          'With massive transfusion give I.V Calcium (10 ml of 10% Calcium chloride, or 30 ml of 10% Calcium gluconate) and recheck.',
+          'Prevent hypothermia: warm fluids and blankets. Give tetanus prophylaxis and antibiotics for open or penetrating wounds.',
+          'Get the surgeon early. Uncontrolled bleeding needs theatre or transfer, not more fluid.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Do not remove impaled objects. Do not pass a urethral catheter if there is blood at the urethral meatus.',
+          'Monitor vitals every 15 minutes and urine output hourly. Record times of injury, tourniquet and tranexamic acid.',
+          'For head and spine injuries and transfusion steps, see the related Treatment Protocols.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'burns',
+    title: 'Burns',
+    heading: 'Protocol for managing Burns',
+    short: 'Cool, estimate TBSA, 2 ml/kg/% fluids, urine output',
+    category: 'Trauma',
+    color: '#ea580c',
+    by: [],
+    source: 'Based on the American Burn Association resuscitation guideline and ATLS, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'numbered',
+        title: 'First aid and primary survey',
+        items: [
+          'Stop the burning. Remove clothing and jewellery. Cool the burn with running tap water for 20 minutes (useful up to 3 hrs after injury). No ice, paste or herbs. Keep the patient warm.',
+          'Airway, breathing, circulation. Suspect inhalation injury with burns in an enclosed space, singed nasal hair, soot, hoarse voice or stridor: give high-flow oxygen and call the anaesthetist early to intubate.',
+          'Look for other injuries. Record the TIME OF BURN and weigh or estimate weight.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Estimate burn size (partial and full thickness only)',
+        items: [
+          { label: 'Rule of 9s:', text: 'head and neck 9%, each arm 9%, each leg 18%, front of trunk 18%, back of trunk 18%, perineum 1%.' },
+          'The patient\'s own palm with fingers is about 1% of body surface. Do not count simple redness.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Fluids (adults with burns of 20% or more)',
+        start: 4,
+        items: [
+          'Total Ringer\'s lactate in first 24 hrs = 2 ml × weight (kg) × % burn. Give half in the first 8 hrs FROM THE TIME OF BURN, and half over the next 16 hrs.',
+          { label: 'Example:', text: '70 kg with 30% burns: 2 × 70 × 30 = 4,200 ml; 2,100 ml by 8 hrs after the burn, then 2,100 ml over 16 hrs.' },
+          'Pass a urinary catheter. Adjust the rate hourly to urine output of about 0.5 ml/kg/hr (about 30–50 ml/hr). The formula is only a starting point.',
+          'Electrical burns: start at 4 ml/kg/%, aim for urine 1–1.5 ml/kg/hr if urine is dark, and do an ECG.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Wound and supportive care',
+        start: 8,
+        items: [
+          'Analgesia: I.V Morphine in small titrated doses. Give Tetanus toxoid.',
+          'Clean the wound and apply Silver sulphadiazine or a non-adherent dressing. No routine prophylactic antibiotics.',
+          'Check pulses in circumferential burns. Call the surgeon urgently if pulses fade or breathing is restricted (escharotomy).',
+          'Start early feeding, and prevent stress ulcer and DVT.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Refer to a burns unit: ≥ 20% burns (≥ 10% in children or elderly), full thickness burns, face, hands, feet, genitals or major joints, inhalation, electrical or chemical burns.',
+          'Children need paediatric fluid calculation plus maintenance fluid with glucose. Do not use the adult formula alone.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sickle-cell-crisis',
+    title: 'Sickle Cell Crisis',
+    heading: 'Protocol for managing Sickle Cell Crisis',
+    short: 'Analgesia within 30 min, fluids, look for complications',
+    category: 'Haematology',
+    color: '#9d174d',
+    by: [],
+    source: 'Based on NICE CG143 and British sickle cell guidance, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'numbered',
+        title: 'First 30 minutes',
+        items: [
+          'Treat as an emergency. Record pain score, temperature, pulse, BP, respiratory rate and SpO₂.',
+          'Give analgesia within 30 minutes. Severe pain: I.V or subcut Morphine 0.1 mg/kg (usually 5–10 mg), repeated carefully. Check what was already taken.',
+          'Add Paracetamol 1 g 8 hrly, and an NSAID unless there is kidney disease, ulcer or pregnancy. Do NOT use Pethidine.',
+          'Reassess pain every 30 minutes until controlled, and sedation and respiratory rate hourly while on opioids.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Supportive care',
+        start: 5,
+        items: [
+          'Oral fluids if able; otherwise I.V fluids, about 3 L in 24 hrs. Chart intake and output and avoid overload.',
+          'Give oxygen if SpO₂ is 95% or below.',
+          'Send FBC/PCV (compare with steady state), reticulocytes, EUCr, malaria test, group and crossmatch; cultures if febrile; chest X-ray if any chest sign.',
+          'Treat malaria and infection promptly. Fever: I.V Ceftriaxone 2 g daily after cultures.',
+          'Folic acid 5 mg daily. Laxative with opioids. Subcut Clexane (DVT prophylaxis) unless contraindicated.',
+          'Keep warm. Use incentive spirometry.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Complications: call the doctor and haematologist at once',
+        items: [
+          { label: 'Acute chest syndrome:', text: 'chest pain, fever, cough, fast breathing or falling SpO₂. Oxygen, antibiotics (Ceftriaxone plus Azithromycin), careful fluids, likely transfusion, ICU.' },
+          { label: 'Stroke:', text: 'any new weakness, speech problem, seizure or altered consciousness. Urgent exchange transfusion.' },
+          { label: 'Severe anaemia:', text: 'sudden drop in PCV (aplastic or sequestration crisis, enlarging spleen). Transfuse.' },
+          { label: 'Priapism:', text: 'lasting over 2–4 hours is a urological emergency.' },
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Do not transfuse for uncomplicated pain, and avoid raising PCV above about 30%.',
+          'Believe the patient\'s report of pain.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'acute-heart-failure',
+    title: 'Acute Heart Failure and Pulmonary Oedema',
+    heading: 'Protocol for managing Acute Heart Failure and Pulmonary Oedema',
+    short: 'Sit up, oxygen, IV frusemide, nitrate if BP allows',
+    category: 'Cardiovascular',
+    color: '#1d4ed8',
+    by: [],
+    source: 'Based on ESC heart failure guidance and the MSF clinical guideline, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Severe breathlessness, unable to lie flat, frothy sputum, sweating, fast pulse, lung crackles, raised neck veins or leg swelling.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Immediate treatment',
+        items: [
+          'Sit the patient upright with legs down. Attach monitor. Put up an I.V line. No routine fluids.',
+          'Give oxygen if SpO₂ < 90%, aiming for 95% or more (88–92% in COPD). Use CPAP or non-invasive ventilation if available and breathing stays laboured.',
+          'I.V Frusemide 40–80 mg. If already on oral frusemide, give at least the usual daily dose I.V. Repeat or increase according to urine output.',
+          'If SBP is above 110 mmHg: Glyceryl trinitrate 0.5 mg sublingual every 5 minutes up to 3 doses, or I.V nitrate infusion. Stop if SBP < 90 mmHg.',
+          'Find the trigger: do ECG (MI, atrial fibrillation), BP, chest X-ray, EUCr, FBC, RBS, troponin and echo where available.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Monitor',
+        start: 6,
+        items: [
+          'Vitals and SpO₂ every 15 minutes until stable. Pass a urinary catheter and chart urine hourly.',
+          'Check EUCr and potassium daily. Weigh daily and restrict fluid (about 1.5 L/day).',
+          'Once stable, change to oral diuretic and start long-term heart failure drugs as prescribed.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'SBP < 90 mmHg or cold, clammy patient is cardiogenic shock: no nitrates, urgent senior and ICU review.',
+          'Do not give NSAIDs. Morphine is not used routinely. Do not start a beta-blocker during acute decompensation.',
+          'Severe hypertension: see Hypertensive Emergency. Chest pain or ST changes: see Acute Coronary Syndrome.',
+          'In pregnancy or after delivery, involve the obstetrician and cardiologist.',
         ],
       },
     ],
