@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -620,6 +620,95 @@ export const TREATMENT_PROTOCOLS = [
           'NSTEMI and unstable angina (no ST elevation): give aspirin, clopidogrel and Clexane as above, but NO fibrinolysis. Arrange an urgent cardiology review and angiography.',
           'Admit every patient with suspected ACS to a monitored bed. Refer to a cardiac centre early.',
           'Before discharge: aspirin, clopidogrel, statin, beta-blocker and ACE inhibitor. Advise on stopping smoking, diet, exercise and blood pressure and diabetes control.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pud-acute-exacerbation',
+    title: 'Acute Exacerbation of PUD',
+    heading: 'Protocol for managing Acute Exacerbation of Peptic Ulcer Disease',
+    short: 'Exclude danger signs, PPI, stop NSAIDs, treat H. pylori',
+    category: 'Gastrointestinal',
+    color: '#a16207',
+    by: [],
+    source: 'Based on international guidance for adults (ACG upper GI bleeding and H. pylori guidelines). It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Burning or gnawing epigastric pain in a known or suspected ulcer patient, with nausea, vomiting, bloating or night pain.',
+          'Ask about NSAIDs, aspirin, steroids, anticoagulants, herbal mixtures, alcohol, smoking, missed ulcer drugs and previous ulcer bleeding.',
+          { label: 'Danger signs, bleeding:', text: 'vomiting blood or coffee-ground material, black stool, fainting, pallor, fast pulse, low BP.' },
+          { label: 'Danger signs, perforation:', text: 'sudden severe pain all over the abdomen, rigid board-like abdomen, patient lies still.' },
+          { label: 'Danger signs, obstruction:', text: 'repeated vomiting of old food, upper abdominal distension, weight loss.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Assess',
+        items: [
+          'Check pulse, BP, respiratory rate, SpO₂, temperature and pain score. Examine the abdomen. Call the doctor at once if there is any danger sign.',
+          'Do an ECG in older patients and those with cardiac risk. An inferior MI can present as epigastric pain.',
+          'Send FBC/PCV, EUCr, RBS, LFT and serum amylase or lipase. Do a pregnancy test where relevant. Do an erect chest X-ray if perforation is possible.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Uncomplicated flare (no danger signs)',
+        start: 4,
+        items: [
+          'STOP all NSAIDs, including I.M Diclofenac and Piroxicam. Review aspirin, steroids and anticoagulants with the doctor; do not stop cardiac aspirin without a medical decision.',
+          'If vomiting or unable to take orally: nil by mouth, I.V fluids, and I.V Omeprazole 40 mg 12 hrly.',
+          'Once tolerating orally: Cap Omeprazole 20 mg 12 hrly, 30 minutes before meals.',
+          'Antacid suspension (e.g. Magnesium trisilicate) 10–20 ml 8 hrly and at bedtime for symptom relief. Space it from other oral drugs.',
+          'Nausea or vomiting: I.V Metoclopramide 10 mg 8 hrly, short term.',
+          'Pain: Paracetamol (1 g 8 hrly). Do not give NSAIDs.',
+          'Reassess pain and vitals 4 hourly. If pain is not settling, review the diagnosis.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'If bleeding (emergency)',
+        start: 11,
+        items: [
+          'Airway, breathing, circulation. Nil by mouth. Two large I.V lines. Group and crossmatch.',
+          'I.V crystalloid in 500 ml boluses and reassess after each.',
+          'Transfuse if PCV is below about 21% (Hb < 7 g/dL); use a higher threshold (Hb < 8 g/dL) in heart disease. Do not wait for the PCV if bleeding is massive or the patient is in shock.',
+          'I.V Omeprazole 80 mg bolus, then 8 mg/hr infusion for 72 hrs. If no infusion pump: 40–80 mg I.V 12 hrly as prescribed.',
+          'Urgent endoscopy within 24 hrs (as soon as resuscitated). Refer if not available. If bleeding recurs, repeat endoscopy; surgery or embolisation if it fails.',
+          'Monitor vitals every 15 minutes until stable, urine output hourly, and chart every vomit and melaena stool.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'If perforation or obstruction',
+        start: 17,
+        items: [
+          { label: 'Perforation:', text: 'nil by mouth, NG tube, I.V fluids, I.V Omeprazole 40 mg 12 hrly, I.V Ceftriaxone 2 g daily plus I.V Metronidazole 500 mg 8 hrly, urinary catheter, and URGENT surgical review.' },
+          { label: 'Obstruction:', text: 'nil by mouth, NG tube drainage, I.V Normal Saline with potassium replacement guided by EUCr, I.V Omeprazole, fluid chart, and surgical review.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'H. pylori and follow-up',
+        start: 19,
+        items: [
+          'Test for H. pylori (stool antigen, breath test or biopsy). PPIs and antibiotics can give a false negative, so repeat a negative result later.',
+          'If positive, preferred regimen for 14 days: PPI twice daily + Bismuth subcitrate 120 mg 6 hrly + Tetracycline 500 mg 6 hrly + Metronidazole 500 mg 8 hrly.',
+          'Avoid clarithromycin or levofloxacin regimens unless sensitivity is known. If bismuth or tetracycline is unavailable, the doctor chooses the alternative.',
+          'Confirm cure at least 4 weeks after antibiotics, with PPI stopped for 2 weeks.',
+          'Continue PPI for 4–8 weeks. Gastric ulcer: repeat endoscopy to confirm healing and exclude cancer.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Tetracycline: do not give in pregnancy, breastfeeding or children. These doses are for adults only.',
+          'Advise: no NSAIDs, stop smoking, limit alcohol, take the full course. Warn that bismuth turns stool black, which must be told apart from melaena.',
+          'Refer urgently: any danger sign, age over 50 with new symptoms, weight loss, anaemia, difficulty swallowing or a mass.',
         ],
       },
     ],
