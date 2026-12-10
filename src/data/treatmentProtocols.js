@@ -412,6 +412,218 @@ export const TREATMENT_PROTOCOLS = [
       },
     ],
   },
+  {
+    id: 'sepsis',
+    title: 'Sepsis and Septic Shock',
+    heading: 'Protocol for managing Sepsis and Septic Shock',
+    short: 'Cultures, antibiotics within 1 hr, fluids, noradrenaline',
+    category: 'Infectious',
+    color: '#c2410c',
+    by: [],
+    source: 'Based on Surviving Sepsis Campaign (2021) guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          { label: 'Suspect sepsis:', text: 'suspected or proven infection plus any two of: respiratory rate ≥ 22/min, altered mental state, systolic BP ≤ 100 mmHg (qSOFA ≥ 2). Fever may be absent in the elderly and in the immunocompromised.' },
+          { label: 'Septic shock:', text: 'sepsis with low BP that persists after fluids, needing a vasopressor to keep MAP ≥ 65 mmHg, with lactate > 2 mmol/L.' },
+          'Always test for malaria in a febrile patient in Nigeria. It can look the same, and can coexist with sepsis.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'The first hour',
+        items: [
+          'Airway, breathing, circulation. Give oxygen to keep SpO₂ ≥ 94%. Put up two large IV lines. Record the time.',
+          'Send blood cultures (2 sets if possible) BEFORE antibiotics, but do not delay antibiotics by more than 45 minutes. Also send lactate if available, FBC, EUCr, RBS, LFT, malaria test, urinalysis and culture, and any other culture from the likely source.',
+          'Give antibiotics within 1 hour (immediately if in shock). I.V Ceftriaxone 2 g stat then daily is a reasonable empirical start. Add I.V Metronidazole 500 mg 8 hrly if the source is abdominal or pelvic. Escalate (e.g. Meropenem) for hospital-acquired sepsis or if a resistant organism is likely, guided by your local antibiogram and the doctor.',
+          'FLUIDS: I.V crystalloid (0.9% Normal Saline or Ringer\'s lactate) 30 ml/kg in the first 3 hrs if hypotensive or lactate ≥ 4 mmol/L. Give in boluses of 250–500 ml and reassess after each (BP, heart rate, chest, urine output).',
+          'Pass a urethral catheter. Aim for urine output ≥ 0.5 ml/kg/hr.',
+          'If MAP stays < 65 mmHg during or after fluids: start I.V Noradrenaline (titrate to MAP ≥ 65 mmHg) and call the senior doctor. It can be given through a good peripheral line initially, then a central line. If noradrenaline is not available, use Adrenaline or Dopamine.',
+          'Find and control the source quickly: drain an abscess, remove an infected line or catheter, relieve an obstruction, or operate for peritonitis.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'After the first hour',
+        items: [
+          'Reassess often: vitals every 15 minutes at first, then hourly. Check lactate again within 2–4 hrs if it was raised.',
+          'Stop fluids if the lungs get wet (crackles, falling SpO₂) or if there is no longer any response.',
+          'If a vasopressor is still needed after several hours: I.V Hydrocortisone 50 mg 6 hrly.',
+          'Keep RBS 7.8–10 mmol/L (140–180 mg/dL). Treat if above 10, and avoid hypoglycaemia.',
+          'Prevent complications: subcut Clexane (enoxaparin) for DVT, I.V Omeprazole for stress ulcer, and early NG feeding if the gut is working.',
+          'Review the antibiotics at 48–72 hrs against cultures and the clinical response. Narrow the antibiotics or stop them when the cause is clear.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Children with sepsis need the paediatric protocol (weight-based fluid boluses and different antibiotics). Do not use the adult doses above.',
+          'Gentamicin and other nephrotoxic drugs: avoid or adjust in AKI.',
+          'Pregnant or postpartum women: involve the obstetrician at once. Retained products and puerperal sepsis need source control.',
+          'Refer to ICU early if on a vasopressor, lactate > 4 mmol/L, GCS falling, or if there is no response in 6 hrs.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'status-epilepticus',
+    title: 'Status Epilepticus',
+    heading: 'Protocol for managing Status Epilepticus',
+    short: 'Benzodiazepine first, then phenytoin or valproate',
+    category: 'Neurological',
+    color: '#4f46e5',
+    by: [],
+    source: 'Based on international (NCS / AES / ILAE) guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Definition',
+        items: [
+          'A seizure lasting more than 5 minutes, or two or more seizures without full recovery in between. Treat; do not wait for it to stop on its own.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'First 5 minutes: stabilise',
+        items: [
+          'Note the time the seizure started. Protect from injury, turn to the side, loosen clothing, and do not put anything in the mouth.',
+          'Airway, breathing, circulation. Give oxygen and suction if needed. Put up an IV line.',
+          'Check RBS at once. If < 3.9 mmol/L: I.V 50% Dextrose 25–50 ml. Give I.V Thiamine 100 mg first if the patient is alcoholic or malnourished.',
+          'Monitor SpO₂, pulse and BP.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'First line (5–10 minutes): benzodiazepine',
+        start: 5,
+        items: [
+          'I.V Diazepam 10 mg (0.15–0.2 mg/kg, max 10 mg) slowly over 2–5 minutes. Repeat once after 5–10 minutes if the seizure continues.',
+          'Or I.V Lorazepam 4 mg (0.1 mg/kg), repeat once after 10 minutes.',
+          'No IV access: I.M Midazolam 10 mg (patient over 40 kg) or 5 mg (13–40 kg), or rectal Diazepam 0.5 mg/kg (about 10–20 mg), or buccal Midazolam.',
+          'Watch for respiratory depression. Keep bag-valve-mask and oxygen ready.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Second line (if still fitting at 10–20 minutes)',
+        start: 9,
+        items: [
+          'I.V Phenytoin 20 mg/kg (max 1.5 g) in NORMAL SALINE ONLY (it precipitates in dextrose), at no more than 50 mg/min, with ECG and BP monitoring.',
+          'Or I.V Sodium Valproate 40 mg/kg (max 3 g) over 10 minutes (avoid in pregnancy, and in liver disease).',
+          'Or I.V Levetiracetam 60 mg/kg (max 4.5 g) over 10 minutes.',
+          'Or I.V Phenobarbital 15 mg/kg at 50–100 mg/min (watch breathing).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Third line (refractory, not controlled after 30–40 minutes)',
+        start: 13,
+        items: [
+          'Call the anaesthetist or ICU team. Intubate and ventilate, and start an anaesthetic infusion (Midazolam, Propofol or Thiopentone) with EEG monitoring if possible.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Find and treat the cause',
+        start: 14,
+        items: [
+          'Send RBS, EUCr, calcium, magnesium, FBC, malaria test (RDT or film), and a urine pregnancy test. Do CT head or LP if indicated (after checking for raised ICP).',
+          'Cerebral malaria, meningitis, hypoglycaemia, stroke or head injury, alcohol or drug withdrawal and poisoning, missed anticonvulsants, eclampsia.',
+          'Pregnant or postpartum patient with a fit: treat as eclampsia. Give I.V Magnesium Sulphate (see Emergency Guides: Eclampsia) and call the obstetrician.',
+          'Continue regular anticonvulsant after the seizure stops. Keep monitoring GCS, pupils, vitals and RBS.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Children: use the paediatric dose (Diazepam 0.2–0.3 mg/kg I.V or 0.5 mg/kg rectal, max 10 mg). Do not use the adult second-line doses above without a paediatric review.',
+          'Do not give more than two doses of a benzodiazepine, and do not combine different benzodiazepines.',
+          'Refer to ICU if still fitting after second-line drugs, or if there is respiratory failure or the patient is not waking up.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'acute-coronary-syndrome',
+    title: 'Acute Coronary Syndrome / MI',
+    heading: 'Protocol for managing Acute Coronary Syndrome and Myocardial Infarction',
+    short: 'ECG in 10 min, aspirin, clopidogrel, reperfusion',
+    category: 'Cardiovascular',
+    color: '#be123c',
+    by: [],
+    source: 'Based on AHA / ESC (STEMI and NSTE-ACS) guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          'Central chest pain or pressure for more than 20 minutes, spreading to the arm, jaw or back, with sweating, nausea, breathlessness or collapse.',
+          'Diabetic, elderly and female patients often have no chest pain. Think of ACS if they have sudden breathlessness, vomiting, or weakness.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'First 10 minutes',
+        items: [
+          'Rest the patient. Do not let them walk. Attach cardiac monitor, SpO₂ and BP. Put up an IV line. Have the defibrillator ready.',
+          'Do a 12-lead ECG within 10 minutes and have the doctor read it. STEMI = ST elevation ≥ 1 mm in two contiguous leads (≥ 2 mm in V1–V3), or a new left bundle branch block. Repeat the ECG every 15–30 minutes if the first is normal and the pain continues.',
+          'Aspirin 300 mg chewed stat (unless true allergy).',
+          'Glyceryl trinitrate 0.4–0.5 mg sublingual, repeated every 5 minutes up to 3 doses, for pain. Do NOT give if SBP < 90 mmHg, if inferior MI with right ventricular involvement is suspected, or after sildenafil/tadalafil in the last 24–48 hrs.',
+          'If pain persists: I.V Morphine 2–5 mg slowly, repeated carefully. Watch breathing and BP.',
+          'Oxygen only if SpO₂ < 90% or the patient is breathless.',
+          'Send troponin (if available), FBC, EUCr, RBS, lipids. Do not wait for the result before treating a STEMI.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Antithrombotic and other drugs',
+        start: 8,
+        items: [
+          'Clopidogrel 300 mg loading dose (600 mg if primary PCI is planned; 75 mg if over 75 years and getting a clot-buster).',
+          'Subcut Clexane (enoxaparin) 1 mg/kg 12 hrly. Reduce the dose in renal failure.',
+          'Atorvastatin 80 mg stat.',
+          'Oral beta-blocker within 24 hrs only if no heart failure, shock, bradycardia or heart block. Do not give IV beta-blockers early.',
+          'Start an ACE inhibitor within 24 hrs if BP allows and there is no AKI.',
+          'Avoid NSAIDs (other than aspirin) and IM injections.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'STEMI: open the artery (reperfusion)',
+        start: 14,
+        items: [
+          'Primary PCI (angioplasty) within 90–120 minutes of first medical contact is the best treatment. Transfer at once if a PCI centre can be reached in time.',
+          'If PCI cannot be done within 120 minutes and the pain started less than 12 hrs ago: give a clot-buster (fibrinolysis) within 30 minutes of arrival.',
+          'I.V Streptokinase 1.5 million units in 100 ml normal saline over 60 minutes (do not use it if it was given in the last 12 months or after a recent streptococcal infection). Or Tenecteplase single weight-based I.V bolus, per the pack insert.',
+          'Do NOT give fibrinolysis if: previous haemorrhagic stroke or any stroke in the last 3 months, brain tumour, active bleeding, suspected aortic dissection, major surgery or trauma in the last 3 weeks, or BP > 180/110 mmHg that is not controlled.',
+          'Watch for reperfusion arrhythmias and bleeding. Expect hypotension during streptokinase, and slow or stop the infusion if SBP falls.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Monitoring and complications',
+        items: [
+          'Continuous ECG. VF or pulseless VT: shock immediately and start CPR. Bradycardia or heart block (especially inferior MI): call the doctor, give Atropine 0.5–1 mg I.V.',
+          'Heart failure or pulmonary oedema: sit up, give oxygen, I.V Frusemide, and review the nitrate.',
+          'Cardiogenic shock (cold, low BP, low urine): urgent senior and ICU review.',
+          'Vitals every 15 minutes at first; pain score; urine output; RBS (keep < 10 mmol/L).',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'NSTEMI and unstable angina (no ST elevation): give aspirin, clopidogrel and Clexane as above, but NO fibrinolysis. Arrange an urgent cardiology review and angiography.',
+          'Admit every patient with suspected ACS to a monitored bed. Refer to a cardiac centre early.',
+          'Before discharge: aspirin, clopidogrel, statin, beta-blocker and ACE inhibitor. Advise on stopping smoking, diet, exercise and blood pressure and diabetes control.',
+        ],
+      },
+    ],
+  },
 ];
 
 export const getTreatmentProtocol = (id) => TREATMENT_PROTOCOLS.find(p => p.id === id);
