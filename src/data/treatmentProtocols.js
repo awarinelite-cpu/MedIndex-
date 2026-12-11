@@ -877,222 +877,127 @@ export const TREATMENT_PROTOCOLS = [
     ],
   },
   {
-    id: 'sickle-cell-crisis',
-    title: 'Sickle Cell Crisis',
-    heading: 'Protocol for managing Sickle Cell Crisis',
-    short: 'Analgesia within 30 min, fluids, look for complications',
-    category: 'Haematology',
-    color: '#9d174d',
-    by: [],
-    source: 'Based on NICE CG143 and British sickle cell guidance, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
-    sections: [
+    "id": "acute-pulmonary-oedema",
+    "title": "Acute Heart Failure and Pulmonary Oedema",
+    "heading": "Protocol for managing Acute Heart Failure and Pulmonary Oedema",
+    "short": "Sit up, oxygen, frusemide, nitrates, find the trigger",
+    "category": "Cardiovascular",
+    "color": "#0369a1",
+    "by": [],
+    "source": "Based on ESC / AHA acute heart failure guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
       {
-        style: 'numbered',
-        title: 'First 30 minutes',
-        items: [
-          'Treat as an emergency. Record pain score, temperature, pulse, BP, respiratory rate and SpO₂.',
-          'Give analgesia within 30 minutes. Severe pain: I.V or subcut Morphine 0.1 mg/kg (usually 5–10 mg), repeated carefully. Check what was already taken.',
-          'Add Paracetamol 1 g 8 hrly, and an NSAID unless there is kidney disease, ulcer or pregnancy. Do NOT use Pethidine.',
-          'Reassess pain every 30 minutes until controlled, and sedation and respiratory rate hourly while on opioids.',
-        ],
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Sudden severe breathlessness, unable to lie flat (orthopnoea), sweating, anxiety, frothy or pink sputum, fast breathing, crackles on both lungs, raised JVP, and low SpO₂.",
+          "Common triggers: MI, fast arrhythmia (e.g. AF), uncontrolled hypertension, missed drugs, infection, anaemia, renal failure, too much IV fluid, and peripartum cardiomyopathy."
+        ]
       },
       {
-        style: 'numbered',
-        title: 'Supportive care',
-        start: 5,
-        items: [
-          'Oral fluids if able; otherwise I.V fluids, about 3 L in 24 hrs. Chart intake and output and avoid overload.',
-          'Give oxygen if SpO₂ is 95% or below.',
-          'Send FBC/PCV (compare with steady state), reticulocytes, EUCr, malaria test, group and crossmatch; cultures if febrile; chest X-ray if any chest sign.',
-          'Treat malaria and infection promptly. Fever: I.V Ceftriaxone 2 g daily after cultures.',
-          'Folic acid 5 mg daily. Laxative with opioids. Subcut Clexane (DVT prophylaxis) unless contraindicated.',
-          'Keep warm. Use incentive spirometry.',
-        ],
+        "style": "numbered",
+        "title": "Immediate care",
+        "items": [
+          "Sit the patient upright with the legs hanging down. Reassure. Stay with the patient.",
+          "Give oxygen to keep SpO₂ 94–98% (88–92% in COPD). Use CPAP or non-invasive ventilation if available and the patient is still struggling.",
+          "Put up an IV line. Attach cardiac monitor, SpO₂ and BP. Do an ECG at once.",
+          "Send EUCr, K⁺, FBC, troponin, RBS, and a CXR when stable.",
+          "I.V Frusemide 40 mg slowly (if already on oral frusemide, at least the usual daily dose I.V, usually 80 mg or more). Repeat after 30–60 minutes if the urine output is poor.",
+          "Pass a urethral catheter and record hourly urine output.",
+          "If SBP > 110 mmHg: Glyceryl trinitrate 0.4–0.5 mg sublingual every 5 minutes up to 3 doses, or an I.V nitrate infusion titrated to BP and symptoms. SBP 90–110: only on a doctor's order. SBP < 90 mmHg: do NOT give.",
+          "Treat the cause: see ECG for MI (follow the ACS protocol) or a fast arrhythmia; control severe hypertension; stop IV fluids; treat infection."
+        ]
       },
       {
-        style: 'bullets',
-        title: 'Complications: call the doctor and haematologist at once',
-        items: [
-          { label: 'Acute chest syndrome:', text: 'chest pain, fever, cough, fast breathing or falling SpO₂. Oxygen, antibiotics (Ceftriaxone plus Azithromycin), careful fluids, likely transfusion, ICU.' },
-          { label: 'Stroke:', text: 'any new weakness, speech problem, seizure or altered consciousness. Urgent exchange transfusion.' },
-          { label: 'Severe anaemia:', text: 'sudden drop in PCV (aplastic or sequestration crisis, enlarging spleen). Transfuse.' },
-          { label: 'Priapism:', text: 'lasting over 2–4 hours is a urological emergency.' },
-        ],
+        "style": "bullets",
+        "title": "Monitoring",
+        "items": [
+          "SpO₂, respiratory rate, pulse and BP every 15 minutes at first, then hourly.",
+          "Urine output hourly, daily weight and fluid balance. Restrict fluids and salt.",
+          "K⁺, Na⁺ and creatinine after the diuretic (every 6–12 hrs at first). Replace potassium if low."
+        ]
       },
       {
-        style: 'notes',
-        title: 'NB',
-        items: [
-          'Do not transfuse for uncomplicated pain, and avoid raising PCV above about 30%.',
-          'Believe the patient\'s report of pain.',
-        ],
-      },
-    ],
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Do not give morphine routinely. It can depress breathing and has been linked to worse outcomes.",
+          "Do not give routine IV fluids or NSAIDs. Do not start a beta-blocker during acute decompensation.",
+          "Hypotension or shock with pulmonary oedema (cardiogenic shock): do not use nitrates or big diuretic doses. Call the senior doctor and ICU for an inotrope (e.g. Dobutamine).",
+          "Pregnant or postpartum women: involve the obstetrician and cardiologist (consider peripartum cardiomyopathy).",
+          "Intubate and ventilate if exhausted, SpO₂ < 90% despite oxygen or CPAP, or if the patient is drowsy. Refer to ICU early."
+        ]
+      }
+    ]
   },
   {
-    id: 'acute-heart-failure',
-    title: 'Acute Heart Failure and Pulmonary Oedema',
-    heading: 'Protocol for managing Acute Heart Failure and Pulmonary Oedema',
-    short: 'Sit up, oxygen, IV frusemide, nitrate if BP allows',
-    category: 'Cardiovascular',
-    color: '#1d4ed8',
-    by: [],
-    source: 'Based on ESC heart failure guidance and the MSF clinical guideline, for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
-    sections: [
+    "id": "sickle-cell-crisis",
+    "title": "Sickle Cell Crisis",
+    "heading": "Protocol for managing Sickle Cell Crisis",
+    "short": "Pain relief in 30 min, fluids, find the trigger, red flags",
+    "category": "Haematology",
+    "color": "#9f1239",
+    "by": [],
+    "source": "Based on NHLBI / British Society for Haematology sickle cell guidelines for adults (children need weight-based doses). It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
       {
-        style: 'bullets',
-        title: 'Recognise it',
-        items: [
-          'Severe breathlessness, unable to lie flat, frothy sputum, sweating, fast pulse, lung crackles, raised neck veins or leg swelling.',
-        ],
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          {
+            "label": "Vaso-occlusive (pain) crisis:",
+            "text": "sudden severe pain in the bones, chest, back or abdomen in a known SS or SC patient. Fever is often present."
+          },
+          {
+            "label": "Red flags (treat as emergencies):",
+            "text": "chest pain with cough and low SpO₂ (acute chest syndrome), weakness, fits or speech problems (stroke), priapism over 4 hrs, rapidly falling Hb with pallor (aplastic or sequestration crisis), fever ≥ 38.5 °C, and shock."
+          }
+        ]
       },
       {
-        style: 'numbered',
-        title: 'Immediate treatment',
-        items: [
-          'Sit the patient upright with legs down. Attach monitor. Put up an I.V line. No routine fluids.',
-          'Give oxygen if SpO₂ < 90%, aiming for 95% or more (88–92% in COPD). Use CPAP or non-invasive ventilation if available and breathing stays laboured.',
-          'I.V Frusemide 40–80 mg. If already on oral frusemide, give at least the usual daily dose I.V. Repeat or increase according to urine output.',
-          'If SBP is above 110 mmHg: Glyceryl trinitrate 0.5 mg sublingual every 5 minutes up to 3 doses, or I.V nitrate infusion. Stop if SBP < 90 mmHg.',
-          'Find the trigger: do ECG (MI, atrial fibrillation), BP, chest X-ray, EUCr, FBC, RBS, troponin and echo where available.',
-        ],
+        "style": "numbered",
+        "title": "Immediate care",
+        "items": [
+          "Assess pain with a pain score and give analgesia within 30 minutes of arrival. Do not wait for blood results or doubt the patient.",
+          "Give oxygen only if SpO₂ < 95%. Put up an IV line.",
+          "Send FBC, reticulocyte count, compare Hb with the patient's baseline (usually 6–9 g/dL), malaria test, blood culture if febrile, EUCr, urinalysis, and group and crossmatch. Do a CXR if there are chest signs.",
+          "Pain relief, step up quickly: Paracetamol 1 g 6 hrly and, if there is no kidney disease, ulcer or pregnancy, Diclofenac 50 mg 8 hrly. For moderate or severe pain add I.V or IM Morphine 0.1 mg/kg (about 5–10 mg), and repeat carefully (reassess about every 30 minutes) until pain is controlled, only if the patient is alert and breathing well. Avoid Pethidine.",
+          "Reassess the pain score, sedation and respiratory rate every 15–30 minutes while on opioids.",
+          "Hydrate: encourage oral fluids. If drinking is poor, give I.V fluids at 1–1.5 times maintenance. Do not over-hydrate.",
+          "Warm the patient, and treat the cause: infection, dehydration, cold, hypoxia, and malaria.",
+          "Test for malaria and treat if positive. Give I.V Ceftriaxone if febrile (fever ≥ 38.5 °C) or an infection is suspected. These patients cannot clear certain bacteria well.",
+          "Continue Folic acid 5 mg daily.",
+          "Give a laxative with opioids. Give DVT prophylaxis (subcut Clexane) unless contraindicated. Encourage incentive spirometry."
+        ]
       },
       {
-        style: 'numbered',
-        title: 'Monitor',
-        start: 6,
-        items: [
-          'Vitals and SpO₂ every 15 minutes until stable. Pass a urinary catheter and chart urine hourly.',
-          'Check EUCr and potassium daily. Weigh daily and restrict fluid (about 1.5 L/day).',
-          'Once stable, change to oral diuretic and start long-term heart failure drugs as prescribed.',
-        ],
+        "style": "numbered",
+        "title": "Complications",
+        "items": [
+          "ACUTE CHEST SYNDROME: give oxygen, I.V Ceftriaxone plus a macrolide (e.g. Azithromycin), give pain relief carefully (avoid over-sedation), encourage deep breathing, avoid over-hydration, and transfuse if Hb is falling or SpO₂ is low. Call a senior doctor early.",
+          "STROKE or neurological signs: urgent senior review and CT. Exchange or simple transfusion is needed.",
+          "PRIAPISM (> 4 hrs): give analgesia and fluids, and call the surgeon or urologist urgently.",
+          "APLASTIC CRISIS or SEQUESTRATION: transfuse. Splenic sequestration can cause shock, so give fluids and blood urgently."
+        ]
       },
       {
-        style: 'notes',
-        title: 'NB',
-        items: [
-          'SBP < 90 mmHg or cold, clammy patient is cardiogenic shock: no nitrates, urgent senior and ICU review.',
-          'Do not give NSAIDs. Morphine is not used routinely. Do not start a beta-blocker during acute decompensation.',
-          'Severe hypertension: see Hypertensive Emergency. Chest pain or ST changes: see Acute Coronary Syndrome.',
-          'In pregnancy or after delivery, involve the obstetrician and cardiologist.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'acute-pulmonary-oedema',
-    title: 'Acute Pulmonary Oedema',
-    heading: 'Protocol for managing Acute Pulmonary Oedema (Acute Heart Failure)',
-    short: 'Sit up, oxygen, frusemide, nitrates, find the trigger',
-    category: 'Cardiovascular',
-    color: '#0369a1',
-    by: [],
-    source: 'Based on ESC / AHA acute heart failure guidelines for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
-    sections: [
-      {
-        style: 'bullets',
-        title: 'Recognise it',
-        items: [
-          'Sudden severe breathlessness, unable to lie flat (orthopnoea), sweating, anxiety, frothy or pink sputum, fast breathing, crackles on both lungs, raised JVP, and low SpO₂.',
-          'Common triggers: MI, fast arrhythmia (e.g. AF), uncontrolled hypertension, missed drugs, infection, anaemia, renal failure, too much IV fluid, and peripartum cardiomyopathy.',
-        ],
+        "style": "notes",
+        "title": "NB (Transfusion)",
+        "items": [
+          "Simple transfusion if Hb < 5 g/dL or has dropped by 2 g/dL or more from baseline with symptoms. Do not raise Hb above 10 g/dL (thick blood can cause more sickling).",
+          "Use matched blood (Rhesus and Kell) when available. Watch for delayed transfusion reactions."
+        ]
       },
       {
-        style: 'numbered',
-        title: 'Immediate care',
-        items: [
-          'Sit the patient upright with the legs hanging down. Reassure. Stay with the patient.',
-          'Give oxygen to keep SpO₂ 94–98%. Use CPAP or non-invasive ventilation if available and the patient is still struggling.',
-          'Put up an IV line. Attach cardiac monitor, SpO₂ and BP. Do an ECG at once.',
-          'Send EUCr, K⁺, FBC, troponin, RBS, and a CXR when stable.',
-          'I.V Frusemide 40 mg slowly (80 mg if already on diuretics). Repeat after 30–60 minutes if the urine output is poor.',
-          'Pass a urethral catheter and record hourly urine output.',
-          'If SBP > 100 mmHg: Glyceryl trinitrate 0.4–0.5 mg sublingual, repeated every 5 minutes, or an I.V nitrate infusion titrated to BP and symptoms. Do NOT give if SBP < 90–100 mmHg.',
-          'Treat the cause: see ECG for MI (follow the ACS protocol) or a fast arrhythmia; control severe hypertension; stop IV fluids; treat infection.',
-        ],
-      },
-      {
-        style: 'bullets',
-        title: 'Monitoring',
-        items: [
-          'SpO₂, respiratory rate, pulse and BP every 15 minutes at first, then hourly.',
-          'Urine output hourly, daily weight and fluid balance. Restrict fluids and salt.',
-          'K⁺, Na⁺ and creatinine after the diuretic (every 6–12 hrs at first). Replace potassium if low.',
-        ],
-      },
-      {
-        style: 'notes',
-        title: 'NB',
-        items: [
-          'Do not give morphine routinely. It can depress breathing and has been linked to worse outcomes.',
-          'Hypotension or shock with pulmonary oedema (cardiogenic shock): do not use nitrates or big diuretic doses. Call the senior doctor and ICU for an inotrope (e.g. Dobutamine).',
-          'Pregnant or postpartum women: involve the obstetrician and cardiologist (consider peripartum cardiomyopathy).',
-          'Intubate and ventilate if exhausted, SpO₂ < 90% despite oxygen or CPAP, or if the patient is drowsy. Refer to ICU early.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'sickle-cell-crisis',
-    title: 'Sickle Cell Crisis',
-    heading: 'Protocol for managing Sickle Cell Crisis',
-    short: 'Pain relief in 30 min, fluids, find the trigger, red flags',
-    category: 'Haematology',
-    color: '#9f1239',
-    by: [],
-    source: 'Based on NHLBI / British Society for Haematology sickle cell guidelines for adults (children need weight-based doses). It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
-    sections: [
-      {
-        style: 'bullets',
-        title: 'Recognise it',
-        items: [
-          { label: 'Vaso-occlusive (pain) crisis:', text: 'sudden severe pain in the bones, chest, back or abdomen in a known SS or SC patient. Fever is often present.' },
-          { label: 'Red flags (treat as emergencies):', text: 'chest pain with cough and low SpO₂ (acute chest syndrome), weakness, fits or speech problems (stroke), priapism over 4 hrs, rapidly falling Hb with pallor (aplastic or sequestration crisis), fever ≥ 38.5 °C, and shock.' },
-        ],
-      },
-      {
-        style: 'numbered',
-        title: 'Immediate care',
-        items: [
-          'Assess pain with a pain score and give analgesia within 30 minutes of arrival. Do not wait for blood results or doubt the patient.',
-          'Give oxygen only if SpO₂ < 95%. Put up an IV line.',
-          'Send FBC, reticulocyte count, compare Hb with the patient\'s baseline (usually 6–9 g/dL), malaria test, blood culture if febrile, EUCr, urinalysis, and group and crossmatch. Do a CXR if there are chest signs.',
-          'Pain relief, step up quickly: Paracetamol 1 g 6 hrly and, if the kidneys are normal, Diclofenac 50 mg 8 hrly. For moderate or severe pain add I.V or IM Morphine 0.1 mg/kg (about 5–10 mg), and repeat every 15–30 minutes until pain is controlled. Avoid Pethidine.',
-          'Reassess the pain score, sedation and respiratory rate every 15–30 minutes while on opioids.',
-          'Hydrate: encourage oral fluids. If drinking is poor, give I.V fluids at 1–1.5 times maintenance. Do not over-hydrate.',
-          'Warm the patient, and treat the cause: infection, dehydration, cold, hypoxia, and malaria.',
-          'Test for malaria and treat if positive. Give I.V Ceftriaxone if febrile (fever ≥ 38.5 °C) or an infection is suspected. These patients cannot clear certain bacteria well.',
-          'Continue Folic acid 5 mg daily.',
-        ],
-      },
-      {
-        style: 'numbered',
-        title: 'Complications',
-        items: [
-          'ACUTE CHEST SYNDROME: give oxygen, I.V Ceftriaxone plus a macrolide (e.g. Azithromycin), give pain relief carefully (avoid over-sedation), encourage deep breathing, avoid over-hydration, and transfuse if Hb is falling or SpO₂ is low. Call a senior doctor early.',
-          'STROKE or neurological signs: urgent senior review and CT. Exchange or simple transfusion is needed.',
-          'PRIAPISM (> 4 hrs): give analgesia and fluids, and call the surgeon or urologist urgently.',
-          'APLASTIC CRISIS or SEQUESTRATION: transfuse. Splenic sequestration can cause shock, so give fluids and blood urgently.',
-        ],
-      },
-      {
-        style: 'notes',
-        title: 'NB (Transfusion)',
-        items: [
-          'Simple transfusion if Hb < 5 g/dL or has dropped by 2 g/dL or more from baseline with symptoms. Do not raise Hb above 10 g/dL (thick blood can cause more sickling).',
-          'Use matched blood (Rhesus and Kell) when available. Watch for delayed transfusion reactions.',
-        ],
-      },
-      {
-        style: 'notes',
-        title: 'NB',
-        items: [
-          'Children: use weight-based doses. Fever in a child with sickle cell disease is an emergency.',
-          'Pregnant patients: manage with the obstetrician.',
-          'Refer if pain is not controlled in 4–6 hrs, or if any red flag is present. Review the plan for hydroxyurea, vaccines and penicillin prophylaxis at follow-up.',
-        ],
-      },
-    ],
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Children: use weight-based doses. Fever in a child with sickle cell disease is an emergency.",
+          "Pregnant patients: manage with the obstetrician.",
+          "Refer if pain is not controlled in 4–6 hrs, or if any red flag is present. Review the plan for hydroxyurea, vaccines and penicillin prophylaxis at follow-up."
+        ]
+      }
+    ]
   },
   {
     id: 'upper-gi-bleed',
@@ -1187,7 +1092,7 @@ export const TREATMENT_PROTOCOLS = [
           "FIRST-LINE ACT (3 days): Artemether-Lumefantrine (AL) or Artesunate-Amodiaquine (AS-AQ). Dihydroartemisinin-Piperaquine (DHA-PQP) is an alternative.",
           "Artemether-Lumefantrine 20/120 mg tablets, twice daily for 3 days (6 doses): 5–14 kg: 1 tablet; 15–24 kg: 2 tablets; 25–34 kg: 3 tablets; 35 kg and above (adults): 4 tablets. Give the second dose 8 hours after the first, then 12 hourly. Take with milk or a fatty meal.",
           "Artesunate-Amodiaquine once daily for 3 days, by age or weight: 2–11 months (4.5–8 kg): 25/67.5 mg, 1 tablet; 1–5 years (9–17 kg): 50/135 mg, 1 tablet; 6–13 years (18–35 kg): 100/270 mg, 1 tablet; 14 years and above (36 kg and over): 100/270 mg, 2 tablets.",
-          "Give the first dose in the clinic and watch the patient. If the patient vomits within 30 minutes, repeat the dose.",
+          "Give the first dose in the clinic and watch the patient. If the patient vomits within 30 minutes, repeat the full dose; if between 30 and 60 minutes, repeat half.",
           "Fever: Paracetamol (PCM) 15 mg/kg (adults 1 g) 6 hrly. Give oral fluids. Tepid sponging for high fever.",
           "Do not give oral artemisinin alone (monotherapy)."
         ]
@@ -1196,7 +1101,7 @@ export const TREATMENT_PROTOCOLS = [
         "style": "numbered",
         "title": "Special groups",
         "items": [
-          "Pregnancy, first trimester: Oral Quinine 10 mg/kg 8 hrly for 7 days plus Clindamycin 10 mg/kg 12 hrly for 7 days. Use an ACT if these are not available.",
+          "Pregnancy, first trimester: Artemether-Lumefantrine (WHO recommendation since 2022). Check national policy and involve the obstetrician.",
           "Pregnancy, second and third trimesters: ACT (AL or AS-AQ) as above.",
           "Infants under 5 kg: seek senior review. Give weight-based dosing under a doctor.",
           "HIV patients on Efavirenz or Zidovudine: avoid AS-AQ. Use AL or DHA-PQP."
@@ -1253,9 +1158,9 @@ export const TREATMENT_PROTOCOLS = [
         "title": "Treat",
         "items": [
           "Uncomplicated (can take oral drugs): Azithromycin 1 g on day 1, then 500 mg daily for 6 more days. Or Cefixime 200 mg 12 hrly for 10–14 days. Or Ciprofloxacin 500 mg 12 hrly for 7–10 days (only if the isolate is sensitive, because resistance is common).",
-          "Severe or complicated (vomiting, confusion, shock, bleeding, suspected perforation): I.V Ceftriaxone 2 g daily for 10–14 days. Add I.V Metronidazole 500 mg 8 hrly if there is perforation.",
+          "Severe or complicated (vomiting, confusion, shock, bleeding, suspected perforation): I.V Ceftriaxone 2 g daily (12 hrly in very severe cases as prescribed) for 10–14 days. Oral Azithromycin may complete the course once fever is falling and the patient can eat. Add I.V Metronidazole 500 mg 8 hrly if there is perforation.",
           "Children: Azithromycin 10–20 mg/kg (max 1 g) daily for 7 days. Or Ceftriaxone 75 mg/kg (max 2 g) I.V daily for 10–14 days.",
-          "Severe typhoid with shock or encephalopathy: ask the senior doctor about I.V Dexamethasone 3 mg/kg then 1 mg/kg 6 hrly for 8 doses, started with the antibiotic.",
+          "Severe typhoid with shock or encephalopathy: ask the senior doctor about I.V Dexamethasone 1 mg/kg then 0.25 mg/kg 6 hrly for 48 hrs (8 doses), started with the antibiotic.",
           "Perforation or major bleeding: urgent surgical review, resuscitate, and transfuse as needed.",
           "Support: oral or I.V fluids, Paracetamol for fever, soft diet. Monitor temperature, pulse, BP and abdomen daily."
         ],
@@ -1358,7 +1263,7 @@ export const TREATMENT_PROTOCOLS = [
         "items": [
           "NO dehydration (Plan A): give ORS after each loose stool. Under 2 years: 50–100 ml; 2–9 years: 100–200 ml; 10 years and above: as much as wanted. Continue feeding.",
           "SOME dehydration (Plan B): ORS 75 ml/kg over 4 hours. Reassess every hour. Then change to Plan A.",
-          "SEVERE dehydration (Plan C): I.V Ringer lactate (or 0.9% Normal Saline). Adults and children over 1 year: 30 ml/kg as fast as possible (within 30 minutes), then 70 ml/kg over 2.5 hours. Infants: 30 ml/kg in 1 hour, then 70 ml/kg over 5 hours. Reassess the pulse and hydration hourly. Give ORS as soon as the patient can drink.",
+          "SEVERE dehydration (Plan C): I.V Ringer lactate (or 0.9% Normal Saline). Adults and children over 1 year: 30 ml/kg as fast as possible (within 30 minutes), repeat once if the pulse is still weak or the patient still lethargic; then 70 ml/kg over 2.5–3 hours. Infants: 30 ml/kg in 1 hour, then 70 ml/kg over 5 hours. Reassess the pulse and hydration hourly. Give ORS as soon as the patient can drink.",
           "Keep replacing the ongoing losses with ORS (or I.V fluid if vomiting). Weigh the patient and chart stool and urine volumes.",
           "Check RBS in children. Give 10% Dextrose if low."
         ]
@@ -1367,7 +1272,7 @@ export const TREATMENT_PROTOCOLS = [
         "style": "numbered",
         "title": "Antibiotics and zinc",
         "items": [
-          "Give an antibiotic only for severe cases: Doxycycline 300 mg single dose (adults, not in pregnancy), or Azithromycin 1 g single dose (adults and pregnant women), or Azithromycin 20 mg/kg single dose (children, max 1 g).",
+          "Give an antibiotic for severe dehydration, heavy ongoing purging, pregnancy or serious co-illness, guided by local sensitivity: Doxycycline 300 mg single dose (adults, not in pregnancy), or Azithromycin 1 g single dose (adults and pregnant women), or Azithromycin 20 mg/kg single dose (children, max 1 g).",
           "Children: Zinc 10 mg daily (under 6 months) or 20 mg daily (6 months and over) for 10–14 days."
         ],
         "start": 6
@@ -1408,10 +1313,10 @@ export const TREATMENT_PROTOCOLS = [
         "items": [
           "Airway, breathing, circulation. Put up an IV line and check RBS. Check for malaria with an RDT, because cerebral malaria can look the same.",
           "Take blood culture, then give antibiotics at once. Do not delay them for a lumbar puncture or CT.",
-          "Adults: I.V Ceftriaxone 2 g 12 hrly for 7–10 days (14 days for pneumococcus, and 7 days for meningococcus). Add I.V Ampicillin 2 g 4 hrly if over 50 years, or immunocompromised.",
+          "Adults: I.V Ceftriaxone 2 g 12 hrly (outside epidemics: stop at 7 days if no organism is found and the patient has been well for 48 hrs; pneumococcus usually 10–14 days). Add I.V Ampicillin 2 g 4 hrly if over 60 years, pregnant or immunocompromised.",
           "Children over 1 month: I.V Ceftriaxone 50 mg/kg 12 hrly (max 4 g per day) for 7–10 days. Under 1 month: refer to a paediatrician. They need Ampicillin plus Cefotaxime or Gentamicin.",
-          "EPIDEMIC: a single dose of I.M or I.V Ceftriaxone 100 mg/kg (max 4 g) can be used when beds and drugs are short. Or oily Chloramphenicol 100 mg/kg I.M single dose (max 3 g).",
-          "Dexamethasone 10 mg I.V 6 hrly for 4 days (children 0.15 mg/kg 6 hrly), given just before or with the first dose of antibiotic.",
+          "EPIDEMIC: Ceftriaxone for 5 days for meningococcus, 10 days for pneumococcus (children 100 mg/kg daily, max 4 g, per national outbreak guidance).",
+          "Dexamethasone 10 mg I.V 6 hrly for up to 4 days (children 0.15 mg/kg 6 hrly), just before or with the first antibiotic dose. Stop if the organism is not pneumococcus or H. influenzae. DO NOT give steroids in a meningococcal epidemic.",
           "Do a lumbar puncture if there are no signs of raised intracranial pressure (no coma, no fits, no focal deficit, no papilloedema). Send CSF for cell count, protein, glucose, Gram stain and culture.",
           "Support: Paracetamol for fever, careful fluids, and treat seizures (see Status Epilepticus). Monitor GCS, vitals and RBS hourly at first."
         ]
@@ -1600,10 +1505,10 @@ export const TREATMENT_PROTOCOLS = [
         "title": "Treat",
         "items": [
           "Admit to a quiet, dark room with minimal touching and noise. Airway, breathing, circulation. Give oxygen. Be ready to intubate or do a tracheostomy.",
-          "Human Tetanus Immunoglobulin (TIG) 500 IU I.M single dose (up to 3,000–6,000 IU in some centres). If TIG is not available, use equine antitoxin after a test dose, per the doctor. Give before cleaning the wound.",
+          "Human Tetanus Immunoglobulin (TIG) 500 IU I.M single dose, split between 2 sites (up to 3,000–6,000 IU in some centres). If TIG is not available, use equine antitoxin after a test dose, per the doctor. Give before cleaning the wound.",
           "Clean and debride the wound well (after TIG).",
           "I.V Metronidazole 500 mg 8 hrly for 7–10 days (preferred). Or Benzylpenicillin 2–4 million units I.V 6 hrly.",
-          "Control spasms: I.V Diazepam 5–10 mg titrated, then repeat as needed (higher doses in severe cases, with the airway protected). In ICU, Magnesium Sulphate 5 g I.V loading then 1–2 g/hr infusion helps.",
+          "Control spasms: I.V Diazepam 5–10 mg titrated, then repeat as needed while the respiratory rate is 12/min or more (higher doses in severe cases, with the airway protected). In ICU, Magnesium Sulphate 5 g I.V loading then 1–2 g/hr infusion helps.",
           "Give pain relief. Feed through an NG tube. Keep fluids up. Catheterise, and give DVT prophylaxis (Clexane).",
           "Give tetanus toxoid 0.5 ml I.M (and complete the course), because the disease itself does not give immunity."
         ]
@@ -1620,7 +1525,7 @@ export const TREATMENT_PROTOCOLS = [
         "title": "NB",
         "items": [
           "Neonatal tetanus: refer urgently. They need TIG, Metronidazole, Diazepam, NG feeding and respiratory support.",
-          "Wound prophylaxis: for a clean minor wound with 3 or more doses of toxoid, give nothing. For a dirty wound with unknown or fewer than 3 doses: give toxoid plus TIG 250 IU I.M at a different site.",
+          "Wound prophylaxis: clean the wound. Fully vaccinated: give toxoid only if the last dose was over 10 years ago (clean minor wound) or over 5 years ago (other wounds). Dirty wound with unknown or fewer than 3 doses: toxoid plus TIG 250 IU I.M (500 IU if the wound is over 24 hrs old) at a different site.",
           "Prevention: Td in pregnancy (as scheduled), clean delivery and cord care."
         ]
       }
@@ -1870,8 +1775,11 @@ export const TREATMENT_PROTOCOLS = [
         "title": "Post-exposure prophylaxis (PEP)",
         "items": [
           "Start the vaccine on the same day. It is never too late while the patient is alive and has no symptoms.",
-          "Intramuscular schedule: 1 ml in the deltoid (the thigh in infants) on days 0, 3, 7, 14 and 28. Do not use the buttock.",
-          "Category III: also give Rabies Immunoglobulin (RIG) on day 0, at the wound: human RIG 20 IU/kg, or equine RIG 40 IU/kg. Infiltrate as much as possible around the wounds, and give any remainder I.M at a site away from the vaccine.",
+          "Intramuscular: 1 dose (1 vial) in the deltoid (thigh in infants) on days 0, 3, 7 and once between days 14 and 28. Never the buttock.",
+          "Or intradermal (trained staff): 0.1 ml at 2 sites on days 0, 3 and 7.",
+          "Previously fully vaccinated: wound care and vaccine on days 0 and 3 only. NO immunoglobulin.",
+          "Immunocompromised: seek senior advice; they need a full course and immunoglobulin for category II and III.",
+          "Category III: also give Rabies Immunoglobulin (RIG) on day 0, at the wound: human RIG 20 IU/kg, or equine RIG 40 IU/kg. Infiltrate as much as possible around the wounds. Do not inject into a vessel. If delayed, it can be given up to day 7 after the first vaccine dose.",
           "Observe the biting dog for 10 days. If it is healthy at 10 days, rabies is unlikely and the vaccine can be stopped. If it dies, becomes sick, or cannot be found, complete the full course.",
           "Pre-exposure vaccine: vets, animal handlers, and travellers to endemic areas."
         ],
