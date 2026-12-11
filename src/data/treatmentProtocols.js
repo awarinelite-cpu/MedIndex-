@@ -1158,6 +1158,735 @@ export const TREATMENT_PROTOCOLS = [
       },
     ],
   },
+  {
+    "id": "uncomplicated-malaria",
+    "title": "Uncomplicated Malaria",
+    "heading": "Protocol for managing Uncomplicated Malaria",
+    "short": "Confirm with RDT, then 3-day ACT",
+    "category": "Infectious",
+    "color": "#15803d",
+    "by": [],
+    "source": "Based on the Nigeria National Malaria Elimination Programme (NMEP) and WHO guidelines. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Fever (or history of fever), headache, chills, body pains, weakness, vomiting or loss of appetite, WITHOUT any danger sign.",
+          {
+            "label": "Danger signs (this is severe malaria, use the Cerebral Malaria / severe malaria protocol):",
+            "text": "unable to drink or keep fluids or drugs down, repeated vomiting, convulsions, drowsiness or coma, severe pallor, jaundice, dark urine, fast or difficult breathing, shock, bleeding, or low urine output."
+          }
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose and treat",
+        "items": [
+          "Confirm the diagnosis with a malaria RDT or microscopy BEFORE treating. Do not treat fever alone as malaria if the test is negative. Look for another cause.",
+          "FIRST-LINE ACT (3 days): Artemether-Lumefantrine (AL) or Artesunate-Amodiaquine (AS-AQ). Dihydroartemisinin-Piperaquine (DHA-PQP) is an alternative.",
+          "Artemether-Lumefantrine 20/120 mg tablets, twice daily for 3 days (6 doses): 5–14 kg: 1 tablet; 15–24 kg: 2 tablets; 25–34 kg: 3 tablets; 35 kg and above (adults): 4 tablets. Give the second dose 8 hours after the first, then 12 hourly. Take with milk or a fatty meal.",
+          "Artesunate-Amodiaquine once daily for 3 days, by age or weight: 2–11 months (4.5–8 kg): 25/67.5 mg, 1 tablet; 1–5 years (9–17 kg): 50/135 mg, 1 tablet; 6–13 years (18–35 kg): 100/270 mg, 1 tablet; 14 years and above (36 kg and over): 100/270 mg, 2 tablets.",
+          "Give the first dose in the clinic and watch the patient. If the patient vomits within 30 minutes, repeat the dose.",
+          "Fever: Paracetamol (PCM) 15 mg/kg (adults 1 g) 6 hrly. Give oral fluids. Tepid sponging for high fever.",
+          "Do not give oral artemisinin alone (monotherapy)."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Special groups",
+        "items": [
+          "Pregnancy, first trimester: Oral Quinine 10 mg/kg 8 hrly for 7 days plus Clindamycin 10 mg/kg 12 hrly for 7 days. Use an ACT if these are not available.",
+          "Pregnancy, second and third trimesters: ACT (AL or AS-AQ) as above.",
+          "Infants under 5 kg: seek senior review. Give weight-based dosing under a doctor.",
+          "HIV patients on Efavirenz or Zidovudine: avoid AS-AQ. Use AL or DHA-PQP."
+        ],
+        "start": 8
+      },
+      {
+        "style": "bullets",
+        "title": "Follow-up",
+        "items": [
+          "Review if still unwell on day 3 or if the fever returns within 28 days. Repeat the test. If positive, treat with a different ACT.",
+          "Return at once if danger signs appear. Refer to a hospital for severe malaria.",
+          "Counsel on finishing the course, sleeping under a long-lasting insecticide net (LLIN), and removing stagnant water."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Pregnant women: give IPTp with Sulphadoxine-Pyrimethamine (SP) from the second trimester, at each ANC visit, at least a month apart.",
+          "Malaria and typhoid often coexist in Nigeria. If fever continues with a negative malaria test, think of typhoid and other causes."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "typhoid-fever",
+    "title": "Typhoid Fever",
+    "heading": "Protocol for managing Typhoid (Enteric) Fever",
+    "short": "Blood culture, then ceftriaxone, azithromycin or cefixime",
+    "category": "Infectious",
+    "color": "#a16207",
+    "by": [],
+    "source": "Based on WHO and international guidelines. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Fever rising step by step over several days, headache, abdominal pain, constipation or diarrhoea, loss of appetite, a slow pulse for the fever, coated tongue, and splenomegaly. Rose spots are uncommon.",
+          "Dangerous complications appear in week 2–3: intestinal bleeding and perforation, shock, confusion or coma, and myocarditis."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose",
+        "items": [
+          "Send blood culture BEFORE antibiotics if possible (the best test). Widal test is unreliable, and a single positive result should not be used alone to diagnose.",
+          "Send FBC, EUCr, LFT, malaria test, RBS and urinalysis. Do an abdominal X-ray (erect) or ultrasound if there is severe abdominal pain."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat",
+        "items": [
+          "Uncomplicated (can take oral drugs): Azithromycin 1 g on day 1, then 500 mg daily for 6 more days. Or Cefixime 200 mg 12 hrly for 10–14 days. Or Ciprofloxacin 500 mg 12 hrly for 7–10 days (only if the isolate is sensitive, because resistance is common).",
+          "Severe or complicated (vomiting, confusion, shock, bleeding, suspected perforation): I.V Ceftriaxone 2 g daily for 10–14 days. Add I.V Metronidazole 500 mg 8 hrly if there is perforation.",
+          "Children: Azithromycin 10–20 mg/kg (max 1 g) daily for 7 days. Or Ceftriaxone 75 mg/kg (max 2 g) I.V daily for 10–14 days.",
+          "Severe typhoid with shock or encephalopathy: ask the senior doctor about I.V Dexamethasone 3 mg/kg then 1 mg/kg 6 hrly for 8 doses, started with the antibiotic.",
+          "Perforation or major bleeding: urgent surgical review, resuscitate, and transfuse as needed.",
+          "Support: oral or I.V fluids, Paracetamol for fever, soft diet. Monitor temperature, pulse, BP and abdomen daily."
+        ],
+        "start": 3
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Fever usually takes 3–5 days to settle on treatment. Do not change the antibiotic too early.",
+          "Relapse can happen 1–3 weeks after stopping. Carriers should be traced, and food handlers should not work until cleared.",
+          "Prevention: safe water, handwashing, food hygiene, and typhoid conjugate vaccine."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lassa-fever",
+    "title": "Lassa Fever",
+    "heading": "Protocol for managing Lassa Fever",
+    "short": "Isolate, PPE, early IV ribavirin, notify NCDC",
+    "category": "Infectious",
+    "color": "#7f1d1d",
+    "by": [],
+    "source": "Based on Nigeria Centre for Disease Control (NCDC) and WHO Lassa fever guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Suspect it",
+        "items": [
+          "Fever with malaise, headache, sore throat, cough, retrosternal or abdominal pain, vomiting, diarrhoea, facial swelling, bleeding (late), or unexplained deafness, especially in the dry season.",
+          {
+            "label": "Risk:",
+            "text": "contact with rats or food contaminated by rat urine or droppings, contact with a Lassa patient, or a recent hospital stay. Also suspect it when fever does not respond to malaria and typhoid treatment, or in a pregnant woman with fever and bleeding."
+          }
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Protect staff first",
+        "items": [
+          "Isolate the patient in a single room. Use standard precautions for EVERY patient. For a suspected case wear gown, double gloves, face shield or goggles, and a mask (N95 if possible). Use a dedicated stethoscope and BP cuff.",
+          "Notify the state epidemiologist and NCDC immediately. Send samples for PCR through the designated laboratory. Handle blood and body fluids as dangerous. Never recap needles.",
+          "Avoid unnecessary IM injections and invasive procedures. Dispose of waste safely."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat",
+        "items": [
+          "Do not wait for the result if suspicion is high. Early ribavirin works best (within 6 days of fever).",
+          "I.V Ribavirin: loading dose 30 mg/kg (max 2 g), then 16 mg/kg (max 1 g) 6 hrly for 4 days, then 8 mg/kg (max 500 mg) 8 hrly for 6 days. Oral ribavirin can be used where IV is not available, per the NCDC national guideline.",
+          "Ribavirin is used in pregnancy because the risk of untreated Lassa fever is higher than the risk of the drug. Counsel the patient and use it with the doctor.",
+          "Give oral rehydration or I.V fluids carefully. Correct electrolytes. Monitor urine output. Fluid overload is a risk.",
+          "Treat malaria and give broad-spectrum antibiotics for possible co-infection and sepsis while awaiting the result.",
+          "Give blood or platelets for bleeding. Watch for shock, pulmonary oedema, seizures and kidney failure. Pregnant women need obstetric care in isolation.",
+          "Check hearing after recovery (deafness is common)."
+        ],
+        "start": 4
+      },
+      {
+        "style": "bullets",
+        "title": "Contacts",
+        "items": [
+          "List all contacts (family, health workers). Monitor temperature twice a day for 21 days and refer at once if fever starts.",
+          "Health workers with an exposure should be reported and assessed for prophylaxis."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Safe burial: handle the body with PPE and follow NCDC guidance.",
+          "Prevention: store food in rat-proof containers, keep the home clean, avoid eating rats, and use rat traps."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cholera",
+    "title": "Cholera and Severe Dehydration",
+    "heading": "Protocol for managing Cholera and Acute Watery Diarrhoea",
+    "short": "Assess dehydration, ORS or IV Ringer lactate, notify",
+    "category": "Infectious",
+    "color": "#0e7490",
+    "by": [],
+    "source": "Based on WHO and Global Task Force on Cholera Control guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Sudden profuse watery diarrhoea (rice-water stools) with vomiting. Severe dehydration can develop in a few hours: sunken eyes, very dry mouth, skin pinch goes back very slowly, weak pulse, low BP, drowsiness.",
+          "Cholera is a notifiable disease. Notify the state epidemiologist and NCDC at once for any suspected case."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Rehydrate (the key treatment)",
+        "items": [
+          "NO dehydration (Plan A): give ORS after each loose stool. Under 2 years: 50–100 ml; 2–9 years: 100–200 ml; 10 years and above: as much as wanted. Continue feeding.",
+          "SOME dehydration (Plan B): ORS 75 ml/kg over 4 hours. Reassess every hour. Then change to Plan A.",
+          "SEVERE dehydration (Plan C): I.V Ringer lactate (or 0.9% Normal Saline). Adults and children over 1 year: 30 ml/kg as fast as possible (within 30 minutes), then 70 ml/kg over 2.5 hours. Infants: 30 ml/kg in 1 hour, then 70 ml/kg over 5 hours. Reassess the pulse and hydration hourly. Give ORS as soon as the patient can drink.",
+          "Keep replacing the ongoing losses with ORS (or I.V fluid if vomiting). Weigh the patient and chart stool and urine volumes.",
+          "Check RBS in children. Give 10% Dextrose if low."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Antibiotics and zinc",
+        "items": [
+          "Give an antibiotic only for severe cases: Doxycycline 300 mg single dose (adults, not in pregnancy), or Azithromycin 1 g single dose (adults and pregnant women), or Azithromycin 20 mg/kg single dose (children, max 1 g).",
+          "Children: Zinc 10 mg daily (under 6 months) or 20 mg daily (6 months and over) for 10–14 days."
+        ],
+        "start": 6
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Isolate in a cholera treatment centre. Disinfect stools, vomit and soiled linen with chlorine solution. Use gloves and handwashing with soap.",
+          "Refer the patient if shock does not improve after fluids, or if there is kidney failure or an altered level of consciousness.",
+          "Prevention: safe water, handwashing, proper sanitation, and the oral cholera vaccine in outbreaks."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bacterial-meningitis",
+    "title": "Bacterial Meningitis (CSM)",
+    "heading": "Protocol for managing Bacterial Meningitis (Cerebrospinal Meningitis)",
+    "short": "Ceftriaxone at once, dexamethasone, notify, contacts",
+    "category": "Infectious",
+    "color": "#5b21b6",
+    "by": [],
+    "source": "Based on WHO meningitis belt and international guidelines. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Sudden fever, severe headache, neck stiffness, vomiting, photophobia, confusion, fits or coma. A purple non-blanching rash points to meningococcus.",
+          "Infants: fever, poor feeding, irritability, high-pitched cry, bulging fontanelle. Neck stiffness may be absent.",
+          "Meningitis belt (northern Nigeria), dry season: think of CSM in any febrile patient with these signs. Notify the state epidemiologist at once."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat without delay",
+        "items": [
+          "Airway, breathing, circulation. Put up an IV line and check RBS. Check for malaria with an RDT, because cerebral malaria can look the same.",
+          "Take blood culture, then give antibiotics at once. Do not delay them for a lumbar puncture or CT.",
+          "Adults: I.V Ceftriaxone 2 g 12 hrly for 7–10 days (14 days for pneumococcus, and 7 days for meningococcus). Add I.V Ampicillin 2 g 4 hrly if over 50 years, or immunocompromised.",
+          "Children over 1 month: I.V Ceftriaxone 50 mg/kg 12 hrly (max 4 g per day) for 7–10 days. Under 1 month: refer to a paediatrician. They need Ampicillin plus Cefotaxime or Gentamicin.",
+          "EPIDEMIC: a single dose of I.M or I.V Ceftriaxone 100 mg/kg (max 4 g) can be used when beds and drugs are short. Or oily Chloramphenicol 100 mg/kg I.M single dose (max 3 g).",
+          "Dexamethasone 10 mg I.V 6 hrly for 4 days (children 0.15 mg/kg 6 hrly), given just before or with the first dose of antibiotic.",
+          "Do a lumbar puncture if there are no signs of raised intracranial pressure (no coma, no fits, no focal deficit, no papilloedema). Send CSF for cell count, protein, glucose, Gram stain and culture.",
+          "Support: Paracetamol for fever, careful fluids, and treat seizures (see Status Epilepticus). Monitor GCS, vitals and RBS hourly at first."
+        ]
+      },
+      {
+        "style": "bullets",
+        "title": "Contacts and prevention",
+        "items": [
+          "Droplet isolation for the first 24 hours of antibiotics.",
+          "Close contacts of meningococcal disease: Ciprofloxacin 500 mg single dose (adults); Ceftriaxone 250 mg I.M single dose (125 mg if under 12 years). Give as soon as possible.",
+          "Vaccinate contacts and high-risk groups during an outbreak."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Check hearing before discharge. Deafness and neurological sequelae are common.",
+          "Refer to a higher centre if GCS is falling, there are repeated fits, or shock."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "measles",
+    "title": "Measles",
+    "heading": "Protocol for managing Measles",
+    "short": "Vitamin A, treat complications, isolate, notify",
+    "category": "Infectious",
+    "color": "#be185d",
+    "by": [],
+    "source": "Based on WHO and Nigeria national measles guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Fever, cough, runny nose and red eyes, then a red blotchy rash starting on the face and spreading down the body, 3–5 days after the fever. Koplik spots (white spots inside the cheeks) may be seen early.",
+          "Measles is a notifiable disease. Notify the state epidemiologist and give the details of any suspected case."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat",
+        "items": [
+          "Isolate until 4 days after the rash starts. Keep children away from school and from other unvaccinated children.",
+          "VITAMIN A, give on day 1 and day 2: age under 6 months: 50,000 IU; 6–11 months: 100,000 IU; 12 months and over: 200,000 IU. Give a third dose 2–4 weeks later if there are eye signs.",
+          "Paracetamol for fever (15 mg/kg 6 hrly). Encourage fluids and breastfeeding. Continue feeding.",
+          "Treat complications: pneumonia (Amoxicillin 40–50 mg/kg/day, divided 12 hrly for 5 days); ear infection; diarrhoea (ORS and Zinc); mouth sores (gentian violet or chlorhexidine mouthwash); eye infection or corneal ulcer (Tetracycline eye ointment 1% and refer); croup or encephalitis (admit).",
+          "Check nutrition. Treat malnutrition and give a catch-up diet."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Admit if there is severe pneumonia, dehydration, convulsions, or severe malnutrition.",
+          "Contacts: vaccinate susceptible contacts (over 6 months) within 72 hours of exposure.",
+          "Prevention: two doses of measles vaccine at 9 and 15 months."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "yellow-fever",
+    "title": "Yellow Fever",
+    "heading": "Protocol for managing Yellow Fever",
+    "short": "Supportive care, avoid aspirin, notify, vaccinate",
+    "category": "Infectious",
+    "color": "#ca8a04",
+    "by": [],
+    "source": "Based on WHO and NCDC yellow fever guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Sudden fever, headache, muscle and back pain, nausea and vomiting. After a brief improvement, some patients develop jaundice, bleeding (gums, vomit, stools), abdominal pain, oliguria and shock.",
+          "Think of it in an unvaccinated person with fever and jaundice. Notify the state epidemiologist and NCDC immediately for any suspected case. Take blood for PCR and IgM."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat (supportive, there is no specific antiviral)",
+        "items": [
+          "Admit and nurse under a mosquito net during the first 5 days of illness so the patient does not infect mosquitoes. Use standard precautions.",
+          "Give oral or I.V fluids to correct dehydration, and monitor urine output hourly. Watch for fluid overload.",
+          "Fever and pain: Paracetamol only. Avoid Aspirin and NSAIDs because of bleeding risk.",
+          "Check RBS regularly and treat hypoglycaemia (I.V 50% Dextrose).",
+          "Treat malaria with an RDT-guided ACT, and give antibiotics if there is suspected bacterial infection. Malaria is a common co-infection.",
+          "Severe bleeding: give fresh blood, fresh frozen plasma and I.V Vitamin K 10 mg. Treat shock with careful fluids. Kidney failure may need dialysis.",
+          "Monitor vitals, GCS, bleeding, urine output and liver and kidney tests daily."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Vaccinate everyone aged 9 months and over: one dose gives life-long protection. Ring vaccination of the community is done in outbreaks.",
+          "Refer severe cases (jaundice with bleeding, shock, or kidney failure) to a higher centre early."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tuberculosis",
+    "title": "Tuberculosis (Drug-susceptible)",
+    "heading": "Protocol for managing Tuberculosis",
+    "short": "GeneXpert test, HRZE 2 months then HR 4 months, HIV test",
+    "category": "Infectious",
+    "color": "#334155",
+    "by": [],
+    "source": "Based on the Nigeria National TB and Leprosy Control Programme (NTBLCP) and WHO. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Suspect it",
+        "items": [
+          "Cough for 2 weeks or more, fever, night sweats, weight loss, loss of appetite, or coughing blood. Also suspect TB in anyone with HIV, diabetes, malnutrition, or a TB contact.",
+          "Extra-pulmonary TB: swollen neck glands, spine pain or deformity, effusions, meningitis, and abdominal TB."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose",
+        "items": [
+          "Send sputum for GeneXpert MTB/RIF first. It tests for TB and for Rifampicin resistance. Send a second sample for smear and culture if the lab can. Do a chest X-ray.",
+          "Test every TB patient for HIV. Also check RBS, LFT and EUCr. Record the weight.",
+          "Register the patient with the state TB programme and give a treatment card."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat (new patient, adults): 6 months",
+        "items": [
+          "INTENSIVE PHASE, 2 months: Isoniazid (H), Rifampicin (R), Pyrazinamide (Z) and Ethambutol (E) daily, as a fixed-dose combination (HRZE 75/150/400/275 mg). By weight: 30–37 kg: 2 tablets; 38–54 kg: 3 tablets; 55–70 kg: 4 tablets; over 70 kg: 5 tablets daily.",
+          "CONTINUATION PHASE, 4 months: Isoniazid and Rifampicin (HR 75/150 mg) daily. Same tablet numbers by weight.",
+          "Give Pyridoxine (Vitamin B6) 10–25 mg daily with Isoniazid to prevent nerve damage.",
+          "Take the drugs on an empty stomach, once daily. Use directly observed treatment (DOT) by a treatment supporter or a health worker.",
+          "Children: use the paediatric weight-band dispersible fixed-dose tablets per the NTBLCP guideline.",
+          "HIV-positive patients: start ART within 2 weeks if CD4 is below 50, and within 2–8 weeks in others. Give Cotrimoxazole prophylaxis. Rifampicin interacts with several ART drugs, so the doctor should adjust the regimen."
+        ],
+        "start": 4
+      },
+      {
+        "style": "bullets",
+        "title": "Monitoring",
+        "items": [
+          "Sputum smear at the end of month 2, month 5 and month 6. If still positive at month 2, send GeneXpert and refer.",
+          "Weigh monthly and adjust doses. Check adherence at every visit.",
+          "Stop the drugs and check LFT if there is jaundice, persistent vomiting or severe abdominal pain. Restart under a specialist. Rifampicin turns urine orange. This is normal.",
+          "Other side effects: rash (stop and review), numb feet (increase B6), vision changes (stop Ethambutol and refer), joint pain (Pyrazinamide)."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Rifampicin-resistant TB (shown on GeneXpert): refer to a DR-TB treatment centre at once.",
+          "Screen household contacts. Give TB preventive therapy to children under 5 years and to people with HIV who have no active TB.",
+          "Rifampicin reduces the effect of oral contraceptives. Advise another method. Infection control: cough etiquette, ventilation, masks."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tetanus",
+    "title": "Tetanus",
+    "heading": "Protocol for managing Tetanus",
+    "short": "Quiet room, TIG, metronidazole, diazepam, airway",
+    "category": "Infectious",
+    "color": "#475569",
+    "by": [],
+    "source": "Based on WHO and international guidelines. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Jaw stiffness (trismus, lockjaw), stiff neck, difficulty swallowing, muscle rigidity, and painful spasms triggered by noise, light or touch. A wound, burn, otitis, or an unclean umbilical stump or abortion is the usual source.",
+          "Severe cases: spasms that block breathing, sweating, fast and unstable pulse and BP, and fever."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat",
+        "items": [
+          "Admit to a quiet, dark room with minimal touching and noise. Airway, breathing, circulation. Give oxygen. Be ready to intubate or do a tracheostomy.",
+          "Human Tetanus Immunoglobulin (TIG) 500 IU I.M single dose (up to 3,000–6,000 IU in some centres). If TIG is not available, use equine antitoxin after a test dose, per the doctor. Give before cleaning the wound.",
+          "Clean and debride the wound well (after TIG).",
+          "I.V Metronidazole 500 mg 8 hrly for 7–10 days (preferred). Or Benzylpenicillin 2–4 million units I.V 6 hrly.",
+          "Control spasms: I.V Diazepam 5–10 mg titrated, then repeat as needed (higher doses in severe cases, with the airway protected). In ICU, Magnesium Sulphate 5 g I.V loading then 1–2 g/hr infusion helps.",
+          "Give pain relief. Feed through an NG tube. Keep fluids up. Catheterise, and give DVT prophylaxis (Clexane).",
+          "Give tetanus toxoid 0.5 ml I.M (and complete the course), because the disease itself does not give immunity."
+        ]
+      },
+      {
+        "style": "bullets",
+        "title": "Monitoring",
+        "items": [
+          "Continuous SpO₂, pulse and BP. Watch for laryngospasm, aspiration, autonomic storms, pneumonia, and pressure sores."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Neonatal tetanus: refer urgently. They need TIG, Metronidazole, Diazepam, NG feeding and respiratory support.",
+          "Wound prophylaxis: for a clean minor wound with 3 or more doses of toxoid, give nothing. For a dirty wound with unknown or fewer than 3 doses: give toxoid plus TIG 250 IU I.M at a different site.",
+          "Prevention: Td in pregnancy (as scheduled), clean delivery and cord care."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "schistosomiasis",
+    "title": "Schistosomiasis (Bilharzia)",
+    "heading": "Protocol for managing Schistosomiasis",
+    "short": "Praziquantel 40 mg/kg single dose",
+    "category": "Infectious",
+    "color": "#0369a1",
+    "by": [],
+    "source": "Based on WHO schistosomiasis guidelines. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Blood in the urine at the end of passing urine (S. haematobium), painful urination, and lower abdominal pain, after contact with fresh water (pond, stream, river or dam).",
+          "S. mansoni: abdominal pain, blood in the stool, and an enlarged liver and spleen. Itchy rash after swimming may occur early (swimmer itch)."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose and treat",
+        "items": [
+          "Do a urine dipstick for blood and send a urine microscopy for eggs (best collected between 10 am and 2 pm). For S. mansoni, send stool microscopy.",
+          "Praziquantel 40 mg/kg single oral dose after food, for all species. Repeat after 4–6 weeks if eggs are still present. It can be given in children aged 2 years and over, and in pregnancy and breastfeeding (after the first trimester).",
+          "Check Hb, and treat anaemia. Check kidney function.",
+          "Refer patients with painful or obstructed urine flow, hydronephrosis, bladder masses, or signs of portal hypertension (variceal bleeding)."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Prevention: avoid fresh-water contact, safe water supply, latrines, and school-based mass treatment with Praziquantel.",
+          "Long-term untreated disease can lead to kidney damage, bladder cancer and liver fibrosis."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "onchocerciasis",
+    "title": "Onchocerciasis (River Blindness)",
+    "heading": "Protocol for managing Onchocerciasis",
+    "short": "Ivermectin by height, check for Loa loa, eye care",
+    "category": "Infectious",
+    "color": "#7c2d12",
+    "by": [],
+    "source": "Based on WHO onchocerciasis guidance and the Nigeria NTD programme. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Severe itching, skin changes (\"leopard skin\", thickened or wrinkled skin), nodules under the skin, and eye signs: blurred vision, night blindness, and loss of vision.",
+          "Seen in people living near fast-flowing rivers (blackfly breeding sites)."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose and treat",
+        "items": [
+          "Diagnose with a skin-snip for microfilariae, nodule examination, or a rapid antibody test. Examine the eyes (slit lamp if available).",
+          "Ivermectin 150 microgram/kg single oral dose, once or twice a year for 10–15 years or more. By height: 90–119 cm: 1 tablet (3 mg); 120–140 cm: 2 tablets (6 mg); 141–158 cm: 3 tablets (9 mg); over 158 cm: 4 tablets (12 mg).",
+          "Do NOT give Ivermectin to: children under 5 years or under 15 kg, pregnant women, breastfeeding mothers in the first week after delivery, or severely ill patients.",
+          "Loa loa co-infection (southern Nigeria and some forest areas): high Loa loa microfilariae can cause serious brain reactions after Ivermectin. Ask about eyeworm and swellings (Calabar), and refer for testing before treating in these areas.",
+          "Doxycycline 200 mg daily for 4–6 weeks can kill adult worms. Do not give it in pregnancy or to children under 8 years.",
+          "Itching: antihistamine and emollient. Refer all eye cases to an ophthalmologist."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Expect itching, rash, fever and swollen glands in the first days after treatment (Mazzotti reaction). Treat with Paracetamol and antihistamine.",
+          "Prevention: community-directed treatment with Ivermectin (CDTI) and vector control."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lymphatic-filariasis",
+    "title": "Lymphatic Filariasis",
+    "heading": "Protocol for managing Lymphatic Filariasis (Elephantiasis)",
+    "short": "Albendazole + ivermectin, limb and hygiene care",
+    "category": "Infectious",
+    "color": "#6d28d9",
+    "by": [],
+    "source": "Based on WHO lymphatic filariasis guidance and the Nigeria NTD programme. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Swollen limb (lymphoedema, elephantiasis), swelling of the scrotum (hydrocele) or breast, and repeated attacks of fever with red, painful skin and swollen glands.",
+          "Spread by mosquito bites, mostly at night."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Diagnose and treat",
+        "items": [
+          "Do a night-time blood film for microfilariae (10 pm to 2 am), or a rapid antigen test (can be done at any time of day).",
+          "Treatment in areas that also have onchocerciasis or Loa loa: Albendazole 400 mg plus Ivermectin 150–200 microgram/kg single dose, given yearly for at least 5 years.",
+          "Where DEC is allowed (no onchocerciasis or Loa loa): Diethylcarbamazine (DEC) 6 mg/kg single dose with Albendazole 400 mg.",
+          "Acute attacks (red, hot, painful limb with fever): rest, elevate, Paracetamol, and oral antibiotics (e.g. Amoxicillin or Flucloxacillin) for 7 days.",
+          "Lymphoedema care: wash the limb daily with soap and water, dry well, treat skin cracks and fungal infections, elevate and exercise the limb, and wear well-fitting shoes.",
+          "Hydrocele: refer to a surgeon for repair."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Prevention: yearly mass drug administration, sleeping under a long-lasting insecticidal net, and vector control."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mpox",
+    "title": "Mpox",
+    "heading": "Protocol for managing Mpox",
+    "short": "Isolate, PPE, notify NCDC, supportive care",
+    "category": "Infectious",
+    "color": "#9a3412",
+    "by": [],
+    "source": "Based on WHO and NCDC mpox guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Fever, headache, muscle pain, swollen glands (lymphadenopathy, a key sign), and a rash 1–3 days later. The rash goes through macules, papules, vesicles, pustules and then scabs, with all lesions at the same stage in an area. It starts on the face or genitals and can spread to the palms and soles.",
+          "Spread by close contact with an infected person or animal (rodents, monkeys), sex, and shared bedding. Mouth, genital or anal lesions are common."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Manage",
+        "items": [
+          "Isolate in a single room. Wear gown, gloves, eye protection and a mask (N95 if possible). Notify the state epidemiologist and NCDC. Take a swab from the lesion (unroof a vesicle) for PCR.",
+          "Supportive care is the main treatment: fluids, nutrition, Paracetamol, and pain control. Give gentle skin care and keep lesions clean and dry.",
+          "Treat secondary bacterial infection of the skin with antibiotics. Watch for eye involvement (refer to an ophthalmologist), pneumonia, encephalitis, and sepsis.",
+          "Tecovirimat is not routinely available and is reserved for severe cases or those at high risk, under a protocol approved by NCDC.",
+          "Screen for HIV. People with advanced HIV and pregnant women are at higher risk and need hospital care.",
+          "Isolate until all scabs have fallen off and the skin is healed."
+        ]
+      },
+      {
+        "style": "bullets",
+        "title": "Contacts",
+        "items": [
+          "List contacts and monitor for 21 days. Offer vaccination (MVA-BN) to high-risk contacts as advised by NCDC."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Refer: severe disease, eye lesions, immunosuppression, young children, and pregnancy."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "diphtheria",
+    "title": "Diphtheria",
+    "heading": "Protocol for managing Diphtheria",
+    "short": "Isolate, antitoxin, azithromycin, airway, notify",
+    "category": "Infectious",
+    "color": "#1e3a8a",
+    "by": [],
+    "source": "Based on WHO and NCDC diphtheria guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Recognise it",
+        "items": [
+          "Sore throat, low fever, and a grey-white membrane on the tonsils or throat that sticks and bleeds if scraped. Bull neck (swollen neck glands), hoarse voice, noisy breathing (stridor) and a foul smell can follow.",
+          "The toxin can damage the heart (myocarditis), nerves and kidneys. Unvaccinated children are at highest risk."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Treat at once",
+        "items": [
+          "Isolate (droplet and contact). Staff wear mask and gloves. Notify the state epidemiologist and NCDC immediately. Take a throat swab and send for culture and PCR, but do NOT wait for the result to start treatment.",
+          "DIPHTHERIA ANTITOXIN (DAT): after a skin or eye sensitivity test, give I.V in 100 ml Normal Saline over 60 minutes. Pharyngeal or laryngeal disease for up to 48 hrs: 20,000–40,000 IU. Nasopharyngeal disease: 40,000–60,000 IU. Extensive disease, bull neck or more than 3 days of illness: 80,000–100,000 IU. Have adrenaline ready.",
+          "Antibiotic: Azithromycin 10–12 mg/kg (max 500 mg) once daily for 14 days. Alternative: I.V Benzylpenicillin or Erythromycin for 14 days.",
+          "Keep the airway safe. Call the anaesthetist or ENT early for stridor. Be ready for intubation or tracheostomy. Give oxygen.",
+          "Strict bed rest for 2–3 weeks. Monitor the ECG, pulse and BP daily for myocarditis. Check for nerve palsy, especially of the palate and breathing.",
+          "Diphtheria does not give lasting immunity, so give a full vaccine course after recovery."
+        ]
+      },
+      {
+        "style": "bullets",
+        "title": "Contacts",
+        "items": [
+          "Swab and examine all close contacts. Give them Azithromycin prophylaxis, observe for 7 days, and update their vaccination (Td or pentavalent)."
+        ]
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Refer early: airway obstruction, myocarditis, severe bull neck, or kidney failure.",
+          "Prevention: three doses of pentavalent vaccine in infancy, with boosters."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rabies-exposure",
+    "title": "Rabies: Animal Bite Exposure",
+    "heading": "Protocol for managing Animal Bites and Rabies Exposure",
+    "short": "Wash 15 min, vaccine, immunoglobulin, tetanus",
+    "category": "Infectious",
+    "color": "#0f766e",
+    "by": [],
+    "source": "Based on WHO rabies guidance. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and rates before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.",
+    "sections": [
+      {
+        "style": "bullets",
+        "title": "Assess",
+        "items": [
+          "Dog bites are the main source in Nigeria. Ask: which animal, was it provoked, behaving oddly, vaccinated, and can it be observed for 10 days?",
+          "Category I: touching or feeding the animal, or licks on intact skin: no treatment needed.",
+          "Category II: nibbling of uncovered skin, minor scratches without bleeding: wound care and vaccine.",
+          "Category III: bites or scratches that break the skin, licks on broken skin or mucous membranes, or any bat exposure: wound care, vaccine AND rabies immunoglobulin."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Immediate care",
+        "items": [
+          "Wash the wound at once and thoroughly with soap and running water for at least 15 minutes. Then apply povidone iodine or alcohol.",
+          "Do not suture the wound. Do not put herbs, pepper or chemicals on it. Delay suturing if possible. If needed, suture loosely after rabies immunoglobulin infiltration.",
+          "Give oral Amoxicillin-Clavulanate for 5–7 days for a bite wound. Give tetanus toxoid (and TIG for a deep, dirty wound with unknown immunity)."
+        ]
+      },
+      {
+        "style": "numbered",
+        "title": "Post-exposure prophylaxis (PEP)",
+        "items": [
+          "Start the vaccine on the same day. It is never too late while the patient is alive and has no symptoms.",
+          "Intramuscular schedule: 1 ml in the deltoid (the thigh in infants) on days 0, 3, 7, 14 and 28. Do not use the buttock.",
+          "Category III: also give Rabies Immunoglobulin (RIG) on day 0, at the wound: human RIG 20 IU/kg, or equine RIG 40 IU/kg. Infiltrate as much as possible around the wounds, and give any remainder I.M at a site away from the vaccine.",
+          "Observe the biting dog for 10 days. If it is healthy at 10 days, rabies is unlikely and the vaccine can be stopped. If it dies, becomes sick, or cannot be found, complete the full course.",
+          "Pre-exposure vaccine: vets, animal handlers, and travellers to endemic areas."
+        ],
+        "start": 4
+      },
+      {
+        "style": "notes",
+        "title": "NB",
+        "items": [
+          "Once symptoms start (fear of water, hydrophobia, spasms, agitation, paralysis) rabies is almost always fatal. Give comfort care, sedation and isolation.",
+          "Report all animal bites to the veterinary and public health authorities. Vaccinate dogs and all pets yearly."
+        ]
+      }
+    ]
+  },
 ];
 
 export const getTreatmentProtocol = (id) => TREATMENT_PROTOCOLS.find(p => p.id === id);
