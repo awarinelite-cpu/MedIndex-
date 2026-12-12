@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ClipboardPaste, ExternalLink, Loader2, Pill, Save, Upload } from 'lucide-react';
 import { db, auth } from '../firebase';
-import { googleDrugInfoUrl, parseManualDrugCsv, TAB_FIELDS } from './ManualDrugInfoEntry';
+import { googleDrugInfoUrl, parseManualDrugCsv, TAB_FIELDS, ALL_DRUG_SECTION_HEADERS } from './ManualDrugInfoEntry';
 
 const linkCls = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold text-sm';
 const wordCount = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
@@ -76,7 +76,7 @@ export default function NewDrugGoogleSearch({ label }) {
 
   return (
     <div className="space-y-3 pt-1">
-      <a href={googleDrugInfoUrl(drugName, 'overview')} target="_blank" rel="noopener noreferrer"
+      <a href={googleDrugInfoUrl(drugName, 'overview', '', '', '', ALL_DRUG_SECTION_HEADERS)} target="_blank" rel="noopener noreferrer"
         className={`${linkCls} w-full px-4 py-3 bg-emerald-600 text-white`}>
         <Pill className="w-4 h-4" /> Get {drugName} drug info on Google <ExternalLink className="w-4 h-4" />
       </a>

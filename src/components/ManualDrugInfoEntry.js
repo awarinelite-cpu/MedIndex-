@@ -32,8 +32,21 @@ export const TAB_FIELDS = {
 // Google search for one tab. Same wording as the app's full AI drug prompt
 // (api/drug-ai-details.js), limited to this tab's sections so the answer can
 // be pasted straight back into the matching "Add ... information from Google".
+const OVERVIEW_TAB_HEADERS = ['Overview', 'Pronunciation', 'Drug Class & Subclass', 'Brand Names', 'Strength', 'Indications', 'Off-Label Therapeutic Use', 'Therapeutic Note'];
+
+// Every section, for the "new drug" search that has no saved record yet.
+export const ALL_DRUG_SECTION_HEADERS = [
+  ...OVERVIEW_TAB_HEADERS,
+  ...TAB_SECTIONS.pharmacology.headers, ...TAB_SECTIONS.dosage.headers, ...TAB_SECTIONS.safety.headers,
+  ...TAB_SECTIONS.interactions.headers, ...TAB_SECTIONS.nursing.headers,
+].filter((h, i, a) => a.indexOf(h) === i);
+
 const GOOGLE_SECTION_HINTS = {
   'Overview': 'use the Overview format given below',
+  'Pronunciation': 'simple phonetic spelling, syllables separated by hyphens with the stressed syllable in CAPITALS - e.g. "am-ox-i-SIL-in" - no IPA symbols',
+  'Drug Class & Subclass': 'write "Class: ..." and "Subclass: ..." each on its own line',
+  'Brand Names': 'the common brand/trade names this drug is marketed under, in Nigeria and internationally, separated by commas',
+  'Strength': 'the formulation strength(s) each dosage form usually comes in - e.g. "Tab: 500mg", "IV: 500mg/100mL", "Susp: 125mg/5mL" - one route/form per line; this is product strength, not the dosing regimen',
   'Indications': 'primary approved uses',
   'Off-Label Therapeutic Use': 'clinically recognized off-label uses, each as a bullet with a brief rationale; if none, write "No well-established off-label uses"',
   'Therapeutic Note': 'clinically useful context: place in therapy, comparison to alternatives, key caveats',
@@ -101,29 +114,20 @@ function nursingActionGoogleUrl(drugName, drugClass, brandNames, knownData) {
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }
 
-// Overview tab: the full AI Insight prompt (api/drug-ai-details.js, default drug mode), word for word,
-// with the saved fields filled in. Only additions: a Brand Names section and a "Class:/Subclass:" line format so the pasted answer can be saved.
-function overviewGoogleUrl(drugName, drugClass, brandNames, knownData) {
-  const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational use.\n\n`
-    + `Before writing your answer, use Google Search to verify this drug's current indications, dosing, contraindications, and interactions against up-to-date sources - do this even if you already feel confident about the drug, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n\n`
-    + `Drug: ${drugName}\n${brandNames ? `Known brand names: ${brandNames}\n` : ''}${drugClass ? `Drug class: ${drugClass}\n` : ''}\n`
-    + (knownData ? `Existing reference data already shown to the nurse (do not simply repeat this - add depth, nuance, and anything missing):\n${knownData}\n\n` : '')
-    + `Structure your response with these sections, using clear markdown headers (##):\n- Overview (concise summary of what the drug is and its place in therapy)\n- Pronunciation (simple phonetic spelling, syllables separated by hyphens with the stressed syllable in CAPITALS - e.g. "am-ox-i-SIL-in" - no IPA symbols)\n- Drug Class & Subclass (write "Class: ..." and "Subclass: ..." each on its own line)\n- Brand Names (the common brand/trade names this drug is marketed under, in Nigeria and internationally, separated by commas)\n- Strength (the formulation strength(s) each dosage form usually comes in - e.g. "Tab: 500mg", "IV: 500mg/100mL", "Susp: 125mg/5mL" - list each route/form on its own line if there's more than one; this is about product strength, not the dosing regimen)\n- Indications (primary approved uses)\n- Therapeutic Note (clinically useful context: place in therapy, comparison to alternatives, key caveats)\n- Mechanism of Action & Pharmacology\n- Pharmacokinetics (absorption, distribution, metabolism, elimination, half-life)\n- Adult Dose (typical dosing, frequency, route(s) - PO/IV/IM/SC/SL/PR/INH/TOP/NAS/TD as applicable)\n- Child Dose (pediatric dosing where established; note if not recommended in children)\n- Renal Dose (adjustment for renal impairment)\n- Administration (practical administration instructions - timing with food, reconstitution, infusion rate, etc.)\n- NSTG Recommendations (Nigeria Standard Treatment Guidelines context if known; otherwise general standard-of-care guidance)\n- Contraindications\n- Precautions\n- Pregnancy & Lactation\n- Interaction (important drug interactions, mechanism-level detail)\n- Adverse Effect\n- Advice to Patients (patient counseling points)\n- Nursing Action (nursing-specific monitoring and administration responsibilities)\n- Pharmacovigilance (notable safety signals, black box warnings, reporting considerations)\n- Product Description (formulation/appearance if commonly known)\n- Storage Recommendations\n- Pack Size & Price (general Nigerian market context if known; otherwise note this varies and should be verified locally)\n- Prescription Status & NAFDAC Note (OTC / Prescription / Controlled; state that the NAFDAC registration number must be verified against the product label - never invent one)\n\nWrite every section listed above in full - if a section is not well established for this drug, write "Not well established / consult current prescribing information" rather than omitting it, so the response fully mirrors this reference schema. Aim for genuine depth in each section (roughly 3-6 sentences, or 4-8 bullet points where a list format fits better) rather than a one-line summary - a nurse should be able to rely on this section alone without needing to look elsewhere.\n\nWithin each section, bold any sub-labels using **double asterisks** (e.g. "**Absorption:** ...", "**Renal impairment:** ...") so a nurse can scan the section quickly. Use bullet points (starting each line with "- ") for lists of items like contraindications, adverse effects, or interactions, and don't stop at 2-3 items when more genuinely apply - list them thoroughly.\n\nBe precise, clinically accurate, and thorough within each section. Do not pad with filler or repeat yourself, but do not compress well-established clinical detail into a single sentence when it deserves more. Do not fabricate specific numeric dosing if you are not confident - note where prescribing information should be consulted instead. This is reference material only, not a substitute for the current product monograph.`;
-  return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-}
-
-export function googleDrugInfoUrl(drugName, tabId = 'overview', drugClass = '', brandNames = '', knownData = '') {
-  if (tabId === 'nursing') return nursingActionGoogleUrl(drugName, drugClass, brandNames, knownData);
-  if (tabId === 'overview') return overviewGoogleUrl(drugName, drugClass, brandNames, knownData);
+// `sections` (optional) narrows the request to just those ## headers (used by the pop-ups).
+// Without it the request covers only the sections shown on that tab, never the whole drug.
+export function googleDrugInfoUrl(drugName, tabId = 'overview', drugClass = '', brandNames = '', knownData = '', sections = null) {
+  if (tabId === 'nursing' && !sections) return nursingActionGoogleUrl(drugName, drugClass, brandNames, knownData);
   const cfg = TAB_SECTIONS[tabId] || TAB_SECTIONS.overview;
-  const headerList = cfg.headers
+  const headers = sections && sections.length ? sections : (tabId === 'overview' ? OVERVIEW_TAB_HEADERS : cfg.headers);
+  const headerList = headers
     .map(h => `- ${h}${GOOGLE_SECTION_HINTS[h] ? ` (${GOOGLE_SECTION_HINTS[h]})` : ''}`)
     .join('\n');
-  const overviewRule = cfg.headers.some(h => /^overview$/i.test(h))
+  const overviewRule = headers.some(h => /^overview$/i.test(h))
     ? `Under Overview write ONE paragraph in exactly this pattern: "${drugName} is a prescription medication primarily used to treat <main indication> in <patient population>. It belongs to the class of <drug class (ABBREVIATION)>, which work by <plain-language mechanism>. ${drugName} is the generic name for medications previously marketed as <brand names>." (say "over-the-counter medication" if it is OTC). Example: "Vardenafil is a prescription medication primarily used to treat erectile dysfunction (ED) in adult men. It belongs to the class of phosphodiesterase type 5 (PDE5) inhibitors, which work by increasing blood flow to the penis, facilitating the achievement and maintenance of an erection during sexual stimulation. Vardenafil is the generic name for medications previously marketed as Levitra and Staxyn." Never start the Overview with pharmacologic action, mechanism or class, and do not use "Generic Name:/Drug Class:/Mechanism of Action:" labels.\n\n`
     : '';
   const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational use.\n\n`
-    + `Before writing your answer, use Google Search to verify this drug's current indications, dosing, contraindications, and interactions against up-to-date sources - do this even if you already feel confident about the drug, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n\n`
+    + `Before writing your answer, use Google Search to verify this drug's ${headers.join(', ').toLowerCase()} against up-to-date sources - do this even if you already feel confident about the drug, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n\n`
     + `Drug: ${drugName}\n${brandNames ? `Known brand names: ${brandNames}\n` : ''}${drugClass ? `Drug class: ${drugClass}\n` : ''}\n`
     + `Write ONLY the following sections, using clear markdown headers (##) with exactly these names, in this order:\n${headerList}\n\n`
     + overviewRule
@@ -251,8 +255,9 @@ export function parseManualDrugCsv(text, allowed = FIELDS, tabLabel = '') {
   return { updates, ignored, csvName };
 }
 
-export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview', embedded = false }) {
-  const tab = TAB_FIELDS[tabId] || TAB_FIELDS.overview;
+export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview', embedded = false, sections = null, label = '' }) {
+  const baseTab = TAB_FIELDS[tabId] || TAB_FIELDS.overview;
+  const tab = label ? { ...baseTab, label } : baseTab;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [parsed, setParsed] = useState(null);
@@ -393,7 +398,7 @@ export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview',
       )}
     </div>
     <div className={embedded ? '' : 'mt-3 mb-4'}>
-      <a href={googleDrugInfoUrl(drug.generic_name || '', tabId, drug.drug_class || '', drug.brand_names || '', buildKnownDrugData(drug, 250, 2500, tabId === 'overview' ? ['overview'] : []))} target="_blank" rel="noopener noreferrer"
+      <a href={googleDrugInfoUrl(drug.generic_name || '', tabId, drug.drug_class || '', drug.brand_names || '', (tabId === 'nursing' ? buildKnownDrugData(drug, 250, 2500, []) : ''), sections)} target="_blank" rel="noopener noreferrer"
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary-600 text-white font-semibold text-sm">
         <Search className="w-4 h-4" /> Get {drug.generic_name || 'drug'} {tab.label.toLowerCase()} on Google <ExternalLink className="w-4 h-4" />
       </a>
