@@ -2555,12 +2555,13 @@ export default function DrugDetailPage() {
         </Sheet>
       )}
       {sheet === 'overview' && (
-        <Sheet title="Overview" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'overview uses mechanism')}>
+        <Sheet title="Overview" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'overview uses mechanism')}>
           <p className="text-drug-text leading-relaxed">{cleanText(drug.overview) || <em className="text-drug-muted">No overview available.</em>}</p>
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {sheet === 'strength' && (
-        <Sheet title="Strength" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'available strengths dosage forms')}>
+        <Sheet title="Strength" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'available strengths dosage forms')}>
           {drug.strength ? (
             <div className="space-y-3">
               {summariseStrength(drug.strength).map((g, i) => (
@@ -2581,12 +2582,13 @@ export default function DrugDetailPage() {
             </SubSection>
           )}
           <div className={POPUP_TAB}>{dosageContent}</div>
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {sheet === 'uses' && (() => {
         const conds = findDrugConditions(drug);
         return (
-          <Sheet title="What it's used for" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'indications uses off-label')}>
+          <Sheet title="What it's used for" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'indications uses off-label')}>
             {(drug.indications || drug.primary_indications)
               ? renderIndicationsList(drug.indications || drug.primary_indications, {
                   linkTo: (indication) => `/browse?q=${encodeURIComponent(coreConditionTerm(indication))}`,
@@ -2611,39 +2613,45 @@ export default function DrugDetailPage() {
                 </ul>
               </SubSection>
             )}
-          </Sheet>
+          {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
+        </Sheet>
         );
       })()}
       {sheet === 'note' && (
-        <Sheet title="Administration" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'administration nursing considerations')}>
+        <Sheet title="Administration" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'administration nursing considerations')}>
           {drug.administration
             ? renderBullets(drug.administration)
             : <em className="text-drug-muted">No administration information available.</em>}
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {sheet === 'pharm' && (
-        <Sheet title="Pharmacology" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'pharmacology mechanism of action pharmacokinetics')}>
+        <Sheet title="Pharmacology" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'pharmacology mechanism of action pharmacokinetics')}>
           {!drug.pharmacology && drug.mechanism && <p className="text-drug-text leading-relaxed">{drug.mechanism}</p>}
           <div className={POPUP_TAB}>{pharmacologyContent}</div>
           {drug.nafdac_no && <SubSection title="NAFDAC No."><p className="text-drug-text">{drug.nafdac_no}</p></SubSection>}
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="pharmacology" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {(sheet === 'pregnancy' || sheet === 'lactation') && (
-        <Sheet title={sheet === 'pregnancy' ? 'Pregnancy' : 'Lactation'} onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, sheet === 'pregnancy' ? 'use in pregnancy safety' : 'use in breastfeeding lactation safety')}>
+        <Sheet title={sheet === 'pregnancy' ? 'Pregnancy' : 'Lactation'} onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, sheet === 'pregnancy' ? 'use in pregnancy safety' : 'use in breastfeeding lactation safety')}>
           <div className={POPUP_TAB}>{safetyContent}</div>
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="safety" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {sheet === 'pediatric' && (
-        <Sheet title="Pediatric" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'paediatric dose children')}>
+        <Sheet title="Pediatric" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'paediatric dose children')}>
           {drug.child_dose && <SubSection title="Paediatric Dose"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.child_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
       {sheet === 'geriatric' && (
-        <Sheet title="Geriatric" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'elderly dose renal dosing')}>
+        <Sheet title="Geriatric" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'elderly dose renal dosing')}>
           {(drug.geriatric_use || drug.elderly_dose) && <SubSection title="Geriatric Use"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.geriatric_use || drug.elderly_dose}</p></SubSection>}
           {drug.renal_dose && <SubSection title="Renal Dosing"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.renal_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
+        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
         </Sheet>
       )}
     </div>
