@@ -1876,6 +1876,26 @@ function PopulationTile({ emoji, label, onClick, flag }) {
   );
 }
 
+// Collapsed-by-default drop-down used inside pop-ups to hold the Google search + paste entry.
+function PopupGoogleDropdown({ children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-[10px] border border-primary-200 bg-primary-50/80 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
+      >
+        <Search className="w-4 h-4 text-primary-600" />
+        <span className="flex-1 text-sm font-bold" style={{ color: 'var(--navy-text)' }}>Google search &amp; add information</span>
+        <ChevronDown className={`w-4 h-4 text-primary-700 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="px-3 pb-3">{children}</div>}
+    </div>
+  );
+}
+
 // Plain Google search for a pop-up topic, e.g. "Mannitol pharmacology mechanism of action".
 function gSearchUrl(drug, topic, images = false) {
   const q = `${drug?.generic_name || ''} ${topic}`.trim();
@@ -2557,7 +2577,7 @@ export default function DrugDetailPage() {
       {sheet === 'overview' && (
         <Sheet title="Overview" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'overview uses mechanism')}>
           <p className="text-drug-text leading-relaxed">{cleanText(drug.overview) || <em className="text-drug-muted">No overview available.</em>}</p>
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {sheet === 'strength' && (
@@ -2582,7 +2602,7 @@ export default function DrugDetailPage() {
             </SubSection>
           )}
           <div className={POPUP_TAB}>{dosageContent}</div>
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {sheet === 'uses' && (() => {
@@ -2613,7 +2633,7 @@ export default function DrugDetailPage() {
                 </ul>
               </SubSection>
             )}
-          {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} />}
+          {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="overview" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
         );
       })()}
@@ -2622,7 +2642,7 @@ export default function DrugDetailPage() {
           {drug.administration
             ? renderBullets(drug.administration)
             : <em className="text-drug-muted">No administration information available.</em>}
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {sheet === 'pharm' && (
@@ -2630,20 +2650,20 @@ export default function DrugDetailPage() {
           {!drug.pharmacology && drug.mechanism && <p className="text-drug-text leading-relaxed">{drug.mechanism}</p>}
           <div className={POPUP_TAB}>{pharmacologyContent}</div>
           {drug.nafdac_no && <SubSection title="NAFDAC No."><p className="text-drug-text">{drug.nafdac_no}</p></SubSection>}
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="pharmacology" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="pharmacology" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {(sheet === 'pregnancy' || sheet === 'lactation') && (
         <Sheet title={sheet === 'pregnancy' ? 'Pregnancy' : 'Lactation'} onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, sheet === 'pregnancy' ? 'use in pregnancy safety' : 'use in breastfeeding lactation safety')}>
           <div className={POPUP_TAB}>{safetyContent}</div>
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="safety" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="safety" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {sheet === 'pediatric' && (
         <Sheet title="Pediatric" onClose={() => setSheet(null)} googleUrl={isAdmin ? undefined : gSearchUrl(drug, 'paediatric dose children')}>
           {drug.child_dose && <SubSection title="Paediatric Dose"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.child_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
       {sheet === 'geriatric' && (
@@ -2651,7 +2671,7 @@ export default function DrugDetailPage() {
           {(drug.geriatric_use || drug.elderly_dose) && <SubSection title="Geriatric Use"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.geriatric_use || drug.elderly_dose}</p></SubSection>}
           {drug.renal_dose && <SubSection title="Renal Dosing"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.renal_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
-        {isAdmin && <ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} />}
+        {isAdmin && <PopupGoogleDropdown><ManualDrugInfoEntry embedded drug={drug} tabId="dosage" onSaved={handleSectionFilled} /></PopupGoogleDropdown>}
         </Sheet>
       )}
     </div>
