@@ -5,7 +5,7 @@ import {
   FlaskConical, ChevronLeft, Stethoscope, ClipboardList, Check, X, Plus,
   Sparkles, RefreshCw, Save, ImageIcon, Volume2, Share2, Loader2,
   Upload, ClipboardPaste, Tag, ChevronRight, Trash2, ImagePlus,
-  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2, Pencil,
+  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2, Pencil, Search,
 } from 'lucide-react';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
 import { useDrugs } from '../hooks/useDrugs';
@@ -1876,8 +1876,14 @@ function PopulationTile({ emoji, label, onClick, flag }) {
   );
 }
 
+// Plain Google search for a pop-up topic, e.g. "Mannitol pharmacology mechanism of action".
+function gSearchUrl(drug, topic, images = false) {
+  const q = `${drug?.generic_name || ''} ${topic}`.trim();
+  return `https://www.google.com/search?${images ? 'tbm=isch&' : ''}q=${encodeURIComponent(q)}`;
+}
+
 // Centered pop-up that holds the full content behind any tapped row or tile.
-function Sheet({ title, onClose, children }) {
+function Sheet({ title, onClose, children, googleUrl }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -1914,7 +1920,17 @@ function Sheet({ title, onClose, children }) {
           </button>
         </div>
         <div className="p-4 space-y-4 overflow-y-auto min-h-0 overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>{children}</div>
-        <div className="px-4 py-3 border-t border-drug-border bg-primary-50/50 flex-shrink-0">
+        <div className="px-4 py-3 border-t border-drug-border bg-primary-50/50 flex-shrink-0 space-y-2">
+          {googleUrl && (
+            <a
+              href={googleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-white border border-primary-200 text-primary-700 font-bold text-sm hover:bg-primary-50 transition-colors"
+            >
+              <Search className="w-4 h-4" /> Search on Google
+            </a>
+          )}
           <button
             onClick={onClose}
             className="w-full py-2.5 rounded-full text-white font-bold text-sm"
@@ -2534,17 +2550,17 @@ export default function DrugDetailPage() {
 
       {/* Sheets: full content behind each row / tile */}
       {sheet === 'images' && (
-        <Sheet title="Pictures" onClose={() => setSheet(null)}>
+        <Sheet title="Pictures" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'tablet capsule pack', true)}>
           <DrugImageCard drug={drug} />
         </Sheet>
       )}
       {sheet === 'overview' && (
-        <Sheet title="Overview" onClose={() => setSheet(null)}>
+        <Sheet title="Overview" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'overview uses mechanism')}>
           <p className="text-drug-text leading-relaxed">{cleanText(drug.overview) || <em className="text-drug-muted">No overview available.</em>}</p>
         </Sheet>
       )}
       {sheet === 'strength' && (
-        <Sheet title="Strength" onClose={() => setSheet(null)}>
+        <Sheet title="Strength" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'available strengths dosage forms')}>
           {drug.strength ? (
             <div className="space-y-3">
               {summariseStrength(drug.strength).map((g, i) => (
@@ -2570,7 +2586,7 @@ export default function DrugDetailPage() {
       {sheet === 'uses' && (() => {
         const conds = findDrugConditions(drug);
         return (
-          <Sheet title="What it's used for" onClose={() => setSheet(null)}>
+          <Sheet title="What it's used for" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'indications uses off-label')}>
             {(drug.indications || drug.primary_indications)
               ? renderIndicationsList(drug.indications || drug.primary_indications, {
                   linkTo: (indication) => `/browse?q=${encodeURIComponent(coreConditionTerm(indication))}`,
@@ -2599,32 +2615,32 @@ export default function DrugDetailPage() {
         );
       })()}
       {sheet === 'note' && (
-        <Sheet title="Administration" onClose={() => setSheet(null)}>
+        <Sheet title="Administration" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'administration nursing considerations')}>
           {drug.administration
             ? renderBullets(drug.administration)
             : <em className="text-drug-muted">No administration information available.</em>}
         </Sheet>
       )}
       {sheet === 'pharm' && (
-        <Sheet title="Pharmacology" onClose={() => setSheet(null)}>
+        <Sheet title="Pharmacology" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'pharmacology mechanism of action pharmacokinetics')}>
           {!drug.pharmacology && drug.mechanism && <p className="text-drug-text leading-relaxed">{drug.mechanism}</p>}
           <div className={POPUP_TAB}>{pharmacologyContent}</div>
           {drug.nafdac_no && <SubSection title="NAFDAC No."><p className="text-drug-text">{drug.nafdac_no}</p></SubSection>}
         </Sheet>
       )}
       {(sheet === 'pregnancy' || sheet === 'lactation') && (
-        <Sheet title={sheet === 'pregnancy' ? 'Pregnancy' : 'Lactation'} onClose={() => setSheet(null)}>
+        <Sheet title={sheet === 'pregnancy' ? 'Pregnancy' : 'Lactation'} onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, sheet === 'pregnancy' ? 'use in pregnancy safety' : 'use in breastfeeding lactation safety')}>
           <div className={POPUP_TAB}>{safetyContent}</div>
         </Sheet>
       )}
       {sheet === 'pediatric' && (
-        <Sheet title="Pediatric" onClose={() => setSheet(null)}>
+        <Sheet title="Pediatric" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'paediatric dose children')}>
           {drug.child_dose && <SubSection title="Paediatric Dose"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.child_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
         </Sheet>
       )}
       {sheet === 'geriatric' && (
-        <Sheet title="Geriatric" onClose={() => setSheet(null)}>
+        <Sheet title="Geriatric" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'elderly dose renal dosing')}>
           {(drug.geriatric_use || drug.elderly_dose) && <SubSection title="Geriatric Use"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.geriatric_use || drug.elderly_dose}</p></SubSection>}
           {drug.renal_dose && <SubSection title="Renal Dosing"><p className="text-drug-text leading-relaxed whitespace-pre-line">{drug.renal_dose}</p></SubSection>}
           <div className={POPUP_TAB}>{dosageContent}</div>
