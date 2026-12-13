@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal', 'Respiratory', 'Trauma', 'Haematology'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal', 'Respiratory', 'Trauma', 'Haematology', 'ENT'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -1794,6 +1794,84 @@ export const TREATMENT_PROTOCOLS = [
         ]
       }
     ]
+  },
+  {
+    id: 'epistaxis',
+    title: 'Epistaxis (Nosebleed)',
+    heading: 'Protocol for managing Epistaxis (Nosebleed)',
+    short: 'Lean forward, pinch 15 min, vasoconstrictor, cautery or pack',
+    category: 'ENT',
+    color: '#dc2626',
+    by: [],
+    source: 'Based on international ENT guidance (UK ENT / ENT UK epistaxis guideline, AAO-HNS) for adults. It was NOT transcribed from a 68 NARH protocol sheet. Have the consultant sign off on doses and techniques before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          { label: 'Anterior (most common):', text: 'bleeding from one nostril, usually from the front of the septum (Little\'s area); blood runs out of the nose.' },
+          { label: 'Posterior:', text: 'heavy bleeding, often both sides, blood running down the throat; more likely in older patients, hypertension, or those on blood thinners.' },
+          'Ask about: side, duration and amount, trauma or nose picking, hypertension, anticoagulants (warfarin, rivaroxaban), aspirin or NSAIDs, bleeding disorders, liver disease, alcohol, cocaine, and repeated bleeds.',
+          { label: 'Danger signs:', text: 'fast pulse, low BP, pallor, dizziness, fainting, vomiting blood, bleeding for over 30 minutes, or any difficulty breathing. Call the doctor at once.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'First aid (start immediately)',
+        items: [
+          'Sit the patient UPRIGHT, leaning FORWARD. Do not tilt the head back. Tell them to spit out blood, not swallow it. Give a kidney dish and tissue.',
+          'Pinch the SOFT part of the nose (below the bony bridge) firmly with thumb and finger for 15 minutes by the clock, breathing through the mouth. Do not release to check.',
+          'An ice pack on the nose or neck may be added for comfort. Reassure the patient; anxiety raises BP.',
+          'Check pulse, BP, respiratory rate, SpO₂. Put up an I.V line if bleeding is heavy or the patient is unwell.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'If bleeding continues after 15 minutes',
+        start: 5,
+        items: [
+          'Repeat firm pinching for another 15 minutes. Ask the patient to gently blow out clots first, or suck them out.',
+          'Doctor or trained nurse: put a cotton pledget soaked in a vasoconstrictor (Oxymetazoline 0.05% or Xylometazoline spray, or Adrenaline 1:1000) with local anaesthetic into the nostril for 5–10 minutes. A pledget soaked in Tranexamic acid 500 mg (5 ml I.V solution) can be used instead.',
+          'Look for the bleeding point. If seen, cauterise with a Silver nitrate stick for a few seconds. Never cauterise BOTH sides of the septum at the same visit.',
+          'If no bleeding point can be seen or cautery fails: anterior nasal packing (e.g. Merocel or inflatable pack, or ribbon gauze with petroleum jelly or antibiotic ointment). Record the type and number of packs.',
+          'Bleeding still running down the throat despite an anterior pack, or heavy bleeding: it is probably POSTERIOR. Give oxygen, call ENT at once, and prepare for a posterior pack (e.g. a Foley catheter balloon).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Resuscitation and tests (heavy or recurrent bleeding)',
+        start: 10,
+        items: [
+          'I.V line, I.V fluids (500 ml boluses), and reassess after each. Send FBC/PCV, group and crossmatch, PT/INR, aPTT, EUCr and RBS.',
+          'Transfuse if Hb is below 7 g/dL (about PCV 21%), or earlier if shocked or still bleeding.',
+          'On Warfarin: check INR urgently. If INR is high and bleeding is severe, the doctor decides on Vitamin K or other reversal. Do not stop anticoagulants without a medical decision.',
+          'High BP: control pain, anxiety and bleeding first, then recheck. Do not lower BP aggressively unless there is another emergency.',
+          'Admit all patients with a posterior pack, uncontrolled bleeding, a bleeding disorder, anticoagulation with significant bleeding, or an unstable patient.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'After a pack is placed',
+        start: 15,
+        items: [
+          'Keep the patient sitting up. Monitor pulse, BP, SpO₂ and bleeding every 15 minutes at first, then hourly. Posterior packs need continuous monitoring and oxygen.',
+          'Keep the nose pack visible, and tape or secure any catheter or string so it cannot slip into the throat.',
+          'Analgesia: Paracetamol 1 g 8 hrly. Avoid NSAIDs and aspirin. Doctors may add an antibiotic (e.g. Amoxicillin-clavulanate) while a pack is in place.',
+          'Remove anterior packs after 24–48 hours (or as the ENT surgeon orders). Check for bleeding for 30 minutes after removal.',
+          'Persistent bleeding despite packing: ENT or senior doctor for sphenopalatine artery ligation or embolisation.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Fever, rash, diarrhoea or collapse with a nasal pack may be toxic shock syndrome. Remove the pack and call the doctor at once.',
+          'Unilateral bleeding with a blocked nose, a mass, weight loss or neck lumps in an older adult, or in a teenage boy, needs ENT review for a tumour.',
+          'Children: bleeding is usually from nose picking; pinch and lean forward as above. A foul-smelling one-sided discharge suggests a foreign body. Use paediatric doses.',
+          'Advice before discharge: do not pick or blow the nose for 1–2 weeks, avoid hot drinks, strain and heavy lifting for 24–48 hours, use saline spray or petroleum jelly, sleep with the head raised, avoid NSAIDs and aspirin. Return if bleeding restarts and does not stop after 15 minutes of pinching.',
+        ],
+      },
+    ],
   },
 ];
 
