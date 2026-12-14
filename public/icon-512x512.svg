@@ -1,21 +1,79 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'>
-  <defs>
-    <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
-      <stop offset='0%'  stop-color='#1e40af'/>
-      <stop offset='100%' stop-color='#1e3a8a'/>
-    </linearGradient>
-    <clipPath id='circ'>
-      <circle cx='256' cy='256' r='235.52'/>
-    </clipPath>
-  </defs>
-  <!-- Background circle -->
-  <circle cx='256' cy='256' r='235.52' fill='url(#bg)'/>
-  <!-- White pill shape, rotated 45deg -->
-  <g transform='rotate(45 256 256)' clip-path='url(#circ)'>
-    <rect x='122.88' y='204.8' width='266.24' height='102.4' rx='51.2' fill='white'/>
-    <!-- Split line -->
-    <line x1='256' y1='204.8' x2='256' y2='307.2' stroke='#1e3a8a' stroke-width='7.68'/>
-    <!-- Left half tint -->
-    <rect x='122.88' y='204.8' width='133.12' height='102.4' rx='51.2' fill='#93c5fd' opacity='0.5'/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024">
+<defs>
+  <radialGradient id="disc" cx="0.30" cy="0.24" r="0.95">
+    <stop offset="0" stop-color="#4f86f7"/>
+    <stop offset="0.38" stop-color="#2447b8"/>
+    <stop offset="0.75" stop-color="#1b3382"/>
+    <stop offset="1" stop-color="#101f55"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+    <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.04"/>
+    <stop offset="1" stop-color="#7aa2ff" stop-opacity="0.28"/>
+  </linearGradient>
+  <radialGradient id="gloss" gradientUnits="userSpaceOnUse" cx="400" cy="150" r="560">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+    <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.07"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+  <!-- cylinder shading across the capsule's thickness (local y 402..622) -->
+  <linearGradient id="whiteBody" gradientUnits="userSpaceOnUse" x1="0" y1="402" x2="0" y2="622">
+    <stop offset="0" stop-color="#aab6c9"/>
+    <stop offset="0.14" stop-color="#f4f7fb"/>
+    <stop offset="0.38" stop-color="#ffffff"/>
+    <stop offset="0.70" stop-color="#e3e9f2"/>
+    <stop offset="0.92" stop-color="#b3bfd2"/>
+    <stop offset="1" stop-color="#8e9bb4"/>
+  </linearGradient>
+  <linearGradient id="blueBody" gradientUnits="userSpaceOnUse" x1="0" y1="402" x2="0" y2="622">
+    <stop offset="0" stop-color="#2f6fe0"/>
+    <stop offset="0.14" stop-color="#a9d2ff"/>
+    <stop offset="0.38" stop-color="#d6ebff"/>
+    <stop offset="0.70" stop-color="#78b4ff"/>
+    <stop offset="0.92" stop-color="#3c80ee"/>
+    <stop offset="1" stop-color="#2358c8"/>
+  </linearGradient>
+  <!-- darkening toward the rounded ends, like a sphere cap -->
+  <linearGradient id="capL" gradientUnits="userSpaceOnUse" x1="232" y1="0" x2="512" y2="0">
+    <stop offset="0" stop-color="#0b2a73" stop-opacity="0.38"/>
+    <stop offset="0.28" stop-color="#0b2a73" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0b2a73" stop-opacity="0.10"/>
+  </linearGradient>
+  <linearGradient id="capR" gradientUnits="userSpaceOnUse" x1="512" y1="0" x2="792" y2="0">
+    <stop offset="0" stop-color="#4b5a78" stop-opacity="0.10"/>
+    <stop offset="0.72" stop-color="#4b5a78" stop-opacity="0"/>
+    <stop offset="1" stop-color="#4b5a78" stop-opacity="0.38"/>
+  </linearGradient>
+  <linearGradient id="spec" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="0.15" stop-color="#fff" stop-opacity="0.95"/>
+    <stop offset="0.85" stop-color="#fff" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="b2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="b6" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="shadowBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+  <filter id="glowBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="40"/></filter>
+  <clipPath id="capsuleClip"><rect x="232" y="402" width="560" height="220" rx="110"/></clipPath>
+  <clipPath id="discClip"><circle cx="512" cy="512" r="470"/></clipPath>
+</defs>
+<circle cx="512" cy="512" r="470" fill="url(#disc)"/><g clip-path="url(#discClip)"><rect width="1024" height="1024" fill="url(#gloss)"/></g><circle cx="512" cy="512" r="467" fill="none" stroke="url(#rim)" stroke-width="6"/><g transform="translate(512 512) scale(1.2) translate(-512 -512)"><g transform="rotate(45 512 512)"><rect x="232" y="402" width="560" height="220" rx="110" fill="#7fb4ff" opacity="0.38" filter="url(#glowBlur)"/></g><g transform="translate(22 30)"><g transform="rotate(45 512 512)"><rect x="236" y="410" width="552" height="214" rx="107" fill="#050d30" opacity="0.62" filter="url(#shadowBlur)"/></g></g><g transform="rotate(45 512 512)">
+<g clip-path="url(#capsuleClip)">
+  <rect x="232" y="402" width="282" height="220" fill="url(#blueBody)"/>
+  <rect x="510" y="402" width="282" height="220" fill="url(#whiteBody)"/>
+  <rect x="232" y="402" width="282" height="220" fill="url(#capL)"/>
+  <rect x="510" y="402" width="282" height="220" fill="url(#capR)"/>
+  <!-- seam: dark gap with soft bevel -->
+  <rect x="505" y="402" width="20" height="220" fill="#0c1d57" opacity="0.88"/>
+  <rect x="499" y="402" width="8" height="220" fill="#0c1d57" opacity="0.22" filter="url(#b2)"/>
+  <rect x="523" y="402" width="8" height="220" fill="#ffffff" opacity="0.45" filter="url(#b2)"/>
+  <!-- bottom bounce light -->
+  <rect x="262" y="590" width="500" height="18" rx="9" fill="#ffffff" opacity="0.22" filter="url(#b6)"/>
+</g>
+<!-- specular streaks along the top edge -->
+<rect x="286" y="421" width="196" height="19" rx="9.5" fill="url(#spec)" filter="url(#b2)"/>
+<rect x="548" y="421" width="188" height="19" rx="9.5" fill="url(#spec)" opacity="0.9" filter="url(#b2)"/>
+<ellipse cx="306" cy="470" rx="13" ry="30" fill="#fff" opacity="0.55" filter="url(#b2)" transform="rotate(14 306 470)"/>
+<!-- crisp rim light -->
+<rect x="232" y="402" width="560" height="220" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+</g></g></svg>
