@@ -1758,6 +1758,7 @@ function DrugPriceTag({ drug, onSaved }) {
   const { isAdmin } = useAuth();
   const prices = cleanPrices(drug.prices);
   const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(false); // tools and notes stay hidden until tapped
   const [rows, setRows] = useState([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -1786,7 +1787,7 @@ function DrugPriceTag({ drug, onSaved }) {
     const next = parsePrices(e.clipboardData.getData('text'));
     if (!next.length) { setErr('No ₦ price found in that text.'); return; }
     setBusy(true); setErr('');
-    try { await store(next); } catch (x) { setErr(`Could not save: ${x.message || x}`); }
+    try { await store(next); setOpen(false); } catch (x) { setErr(`Could not save: ${x.message || x}`); }
     setBusy(false);
   };
 
@@ -1815,25 +1816,31 @@ function DrugPriceTag({ drug, onSaved }) {
         {/* comment-bubble tail pointing up at the drug photo */}
         <span aria-hidden="true" className="absolute left-6 w-3.5 h-3.5 rotate-45"
           style={{ top: -8, background: bubble, borderTop: `1.5px solid ${green}`, borderLeft: `1.5px solid ${green}` }} />
-        <div className="flex items-center gap-1.5">
-          <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(180,83,9,.14)', color: green }}>
-            <Tag className="w-3.5 h-3.5" strokeWidth={2.6} />
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+          className="w-full flex items-center gap-1.5 text-left">
+          <Tag className="w-4 h-4 flex-shrink-0" strokeWidth={2.6} style={{ color: green }} />
+          <span className="flex-1 min-w-0 font-extrabold text-[17px] leading-tight" style={{ color: green }}>
+            {open || prices.length === 0 ? 'Price' : prices.map((r, i) => (
+              <span key={i} className="block">{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
+            ))}
           </span>
-          <span className="flex-1 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: green }}>Price</span>
-          {isAdmin && (
+          <ChevronDown className={`w-4 h-4 flex-shrink-0 ${open ? 'rotate-180' : ''}`} style={{ color: green }} />
+        </button>
+
+        {open && (<>
+        {isAdmin && (
+          <div className="flex justify-end gap-1.5 mt-2">
             <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
               aria-label={`Search Google for the price of ${drug.generic_name}`} title="Search price on Google"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
               <Search className="w-3 h-3" strokeWidth={2.6} />
             </a>
-          )}
-          {isAdmin && (
             <button type="button" onClick={openEditor} aria-label={`Edit price of ${drug.generic_name}`} title="Edit price"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
               <Pencil className="w-3 h-3" strokeWidth={2.4} />
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {prices.length > 0 ? (
           <div className="mt-1.5 space-y-1">
@@ -1861,6 +1868,7 @@ function DrugPriceTag({ drug, onSaved }) {
             {err && !editing && <p className="text-[11px] text-red-600" role="alert">{err}</p>}
           </>
         )}
+        </>)}
       </div>
 
       {editing && (
