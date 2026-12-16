@@ -1814,21 +1814,18 @@ function DrugPriceTag({ drug, onSaved }) {
     <>
       <div
         aria-label={`Price of ${drug.generic_name}`}
-        className="relative w-full mt-1.5 rounded-[18px] px-3 py-2"
-        style={{ fontFamily: PRICE_FONT, background: bubble, border: `1.5px solid ${green}`, boxShadow: '0 4px 12px -8px rgba(180,83,9,.5)' }}
+        className={`relative mt-1 rounded-xl px-2.5 py-1.5 ${open ? 'w-full' : 'w-fit max-w-full'}`}
+        style={{ fontFamily: PRICE_FONT, background: bubble, border: `1px solid ${green}`, boxShadow: '0 2px 6px -4px rgba(180,83,9,.5)' }}
       >
-        {/* comment-bubble tail pointing up at the drug photo */}
-        <span aria-hidden="true" className="absolute left-6 w-3.5 h-3.5 rotate-45"
-          style={{ top: -8, background: bubble, borderTop: `1.5px solid ${green}`, borderLeft: `1.5px solid ${green}` }} />
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-          className="w-full flex items-center gap-1.5 text-left">
-          <Tag className="w-4 h-4 flex-shrink-0" strokeWidth={2.6} style={{ color: green }} />
-          <span className="flex-1 min-w-0 font-bold text-[12px] leading-snug" style={{ color: green }}>
+          className="w-full flex items-start gap-1.5 text-left">
+          <Tag className="w-3.5 h-3.5 flex-shrink-0 mt-[2px]" strokeWidth={2.6} style={{ color: green }} />
+          <span className="flex-1 min-w-0 font-bold text-[12px] leading-[1.35]" style={{ color: green }}>
             {open || prices.length === 0 ? 'Price' : prices.map((r, i) => (
               <span key={i} className="block">{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
             ))}
           </span>
-          <ChevronDown className={`w-4 h-4 flex-shrink-0 ${open ? 'rotate-180' : ''}`} style={{ color: green }} />
+          <ChevronDown className={`w-3.5 h-3.5 flex-shrink-0 mt-[2px] ${open ? 'rotate-180' : ''}`} style={{ color: green }} />
         </button>
 
         {open && (<>
