@@ -2530,7 +2530,41 @@ export default function DrugDetailPage() {
       <div ref={heroRef} className="flex gap-3 mb-3">
         <div className="w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start flex flex-col gap-2">
           <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} />
-          <div className="min-w-0 break-words">
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
+            <EditDrugNameButton drug={drug} onSaved={handleSectionFilled} />
+            <span className={`inline-flex items-center gap-1 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
+              drug.prescription_status === 'Controlled' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
+            }`}>
+              <CheckCircle2 className="w-4 h-4" />
+              {drug.prescription_status === 'OTC' ? 'OTC' : drug.prescription_status === 'Controlled' ? 'Controlled' : 'Prescription'}
+            </span>
+          </div>
+
+          <div className="mt-1.5 flex flex-wrap items-start gap-1.5">
+            <BrandsButton drug={drug} onFilled={handleSectionFilled} drugs={drugs} />
+            <DrugPriceTag drug={drug} onSaved={handleSectionFilled} />
+          </div>
+
+          <div className="flex items-start gap-2 mt-2">
+            <FlaskConical className="w-6 h-6 flex-shrink-0" style={{ color: 'var(--navy-text)' }} />
+            <div className="min-w-0">
+              <Link to={`/browse?class=${encodeURIComponent(drug.drug_class || '')}`} className="block text-base sm:text-xl font-extrabold leading-tight hover:underline" style={{ color: 'var(--navy-text)' }}>
+                {getDisplayDrugClass(drug)}
+              </Link>
+              {drug.drug_subclass && drug.drug_subclass !== drug.drug_class && (
+                <div className="text-sm sm:text-base text-drug-muted leading-tight">{drug.drug_subclass}</div>
+              )}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Full-width hero details: pronunciation, route/strength, flags, source */}
+      <div className="-mt-1 mb-3 min-w-0 break-words">
           <NamePronunciation drug={drug} onFilled={handleSectionFilled} />
 
           {(detectedRoutes.length > 0 || drug.strength) && (
@@ -2571,38 +2605,6 @@ export default function DrugDetailPage() {
             <p className="text-[0.625rem] text-drug-muted mt-1 uppercase tracking-wide">Source: {drug.source}</p>
           )}
           </div>
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
-            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
-            <EditDrugNameButton drug={drug} onSaved={handleSectionFilled} />
-            <span className={`inline-flex items-center gap-1 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
-              drug.prescription_status === 'Controlled' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
-            }`}>
-              <CheckCircle2 className="w-4 h-4" />
-              {drug.prescription_status === 'OTC' ? 'OTC' : drug.prescription_status === 'Controlled' ? 'Controlled' : 'Prescription'}
-            </span>
-          </div>
-
-          <div className="mt-1.5"><BrandsButton drug={drug} onFilled={handleSectionFilled} drugs={drugs} /></div>
-
-          <div className="flex items-start gap-2 mt-2">
-            <FlaskConical className="w-6 h-6 flex-shrink-0" style={{ color: 'var(--navy-text)' }} />
-            <div className="min-w-0">
-              <Link to={`/browse?class=${encodeURIComponent(drug.drug_class || '')}`} className="block text-base sm:text-xl font-extrabold leading-tight hover:underline" style={{ color: 'var(--navy-text)' }}>
-                {getDisplayDrugClass(drug)}
-              </Link>
-              {drug.drug_subclass && drug.drug_subclass !== drug.drug_class && (
-                <div className="text-sm sm:text-base text-drug-muted leading-tight">{drug.drug_subclass}</div>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-3">
-            <DrugPriceTag drug={drug} onSaved={handleSectionFilled} />
-          </div>
-        </div>
-      </div>
 
       {/* Tabs */}
       <div className="sticky top-0 md:top-16 z-30 -mx-2 sm:mx-0 px-2 sm:px-0 py-1.5 mb-1.5" style={{ background: 'var(--drug-bg)' }}>
