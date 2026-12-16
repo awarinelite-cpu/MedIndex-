@@ -1755,6 +1755,9 @@ const cleanPrices = (list) => (Array.isArray(list) ? list : [])
   .map(r => ({ label: String(r?.label || '').trim(), amount: Number(r?.amount), ...(Number(r?.max) > Number(r?.amount) ? { max: Number(r.max) } : {}) }))
   .filter(r => Number.isFinite(r.amount) && r.amount > 0);
 
+// Calibri, body-small size (Carlito is the metric-compatible fallback on Android/Linux).
+const PRICE_FONT = "Calibri, Carlito, 'Segoe UI', Roboto, sans-serif";
+
 function DrugPriceTag({ drug, onSaved }) {
   const { isAdmin } = useAuth();
   const prices = cleanPrices(drug.prices);
@@ -1811,8 +1814,8 @@ function DrugPriceTag({ drug, onSaved }) {
     <>
       <div
         aria-label={`Price of ${drug.generic_name}`}
-        className="relative w-full mt-1.5 rounded-[18px] px-3 py-2.5"
-        style={{ background: bubble, border: `1.5px solid ${green}`, boxShadow: '0 4px 12px -8px rgba(180,83,9,.5)' }}
+        className="relative w-full mt-1.5 rounded-[18px] px-3 py-2"
+        style={{ fontFamily: PRICE_FONT, background: bubble, border: `1.5px solid ${green}`, boxShadow: '0 4px 12px -8px rgba(180,83,9,.5)' }}
       >
         {/* comment-bubble tail pointing up at the drug photo */}
         <span aria-hidden="true" className="absolute left-6 w-3.5 h-3.5 rotate-45"
@@ -1820,7 +1823,7 @@ function DrugPriceTag({ drug, onSaved }) {
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
           className="w-full flex items-center gap-1.5 text-left">
           <Tag className="w-4 h-4 flex-shrink-0" strokeWidth={2.6} style={{ color: green }} />
-          <span className="flex-1 min-w-0 font-extrabold text-[17px] leading-tight" style={{ color: green }}>
+          <span className="flex-1 min-w-0 font-bold text-[12px] leading-snug" style={{ color: green }}>
             {open || prices.length === 0 ? 'Price' : prices.map((r, i) => (
               <span key={i} className="block">{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
             ))}
@@ -1847,11 +1850,11 @@ function DrugPriceTag({ drug, onSaved }) {
           <div className="mt-1.5 space-y-1">
             {prices.map((r, i) => (
               <div key={`${r.label}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-2">
-                <span className="min-w-0 text-[12px] leading-tight text-drug-muted break-words">{r.label || 'Price'}</span>
-                <span className={`flex-shrink-0 font-extrabold ${prices.length === 1 ? 'text-xl' : 'text-[15px]'}`} style={{ color: green }}>{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
+                <span className="min-w-0 text-[11px] leading-tight text-drug-muted break-words">{r.label || 'Price'}</span>
+                <span className="flex-shrink-0 font-bold text-[12px]" style={{ color: green }}>{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
               </div>
             ))}
-            <p className="text-[10.5px] leading-snug text-drug-muted pt-0.5">
+            <p className="text-[10px] leading-snug text-drug-muted pt-0.5">
               Indicative price{drug.price_updated_ms ? ` · ${monthYear(drug.price_updated_ms)}` : ''}. Varies by brand and pharmacy.
             </p>
           </div>
