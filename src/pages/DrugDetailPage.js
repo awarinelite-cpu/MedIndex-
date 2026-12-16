@@ -1996,7 +1996,7 @@ function InfoRow({ icon: Icon, color, title, preview, onClick }) {
       style={{ borderLeft: `5px solid ${color}` }}
     >
       <span className="w-10 h-10 mt-0.5 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: `${color}1A` }}>
-        <Icon className="w-6 h-6" style={{ color }} />
+        <Icon className="w-6 h-6 accent-text" style={{ '--accent-c': color }} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base sm:text-lg font-extrabold leading-tight" style={{ color: 'var(--navy-text)' }}>{title}</span>
@@ -2004,7 +2004,7 @@ function InfoRow({ icon: Icon, color, title, preview, onClick }) {
           {preview || <span className="text-drug-muted">Tap to view</span>}
         </span>
         {preview && preview.length > 90 && (
-          <span className="block text-[0.75rem] font-semibold mt-0.5" style={{ color }}>Read more ›</span>
+          <span className="block text-[0.75rem] font-semibold mt-0.5 accent-text" style={{ '--accent-c': color }}>Read more ›</span>
         )}
       </span>
     </div>
@@ -2627,13 +2627,14 @@ export default function DrugDetailPage() {
           <button
             key={tab.id}
             onClick={() => goToTab(tab.id)}
-            className={`flex-1 flex-shrink-0 min-h-[44px] px-3 py-2 rounded-full text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors ${
-              activeTab === tab.id ? 'text-white shadow' : 'hover:brightness-95'
+            className={`accent-tab flex-1 flex-shrink-0 min-h-[44px] px-3 py-2 rounded-full text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+              activeTab === tab.id ? 'is-active text-white shadow' : 'hover:brightness-95'
             }`}
-            // Each tab has its own colour: solid when selected, soft tint + coloured text otherwise.
+            // Each tab has its own colour: solid when selected; otherwise a soft tint with
+            // text that is automatically lightened in dark mode (see .accent-tab in index.css).
             style={activeTab === tab.id
-              ? { background: tab.color }
-              : { color: tab.color, background: `${tab.color}14` }}
+              ? { background: tab.color, '--accent-c': tab.color }
+              : { '--accent-c': tab.color }}
           >
             {tab.label}
           </button>

@@ -17,7 +17,7 @@
   --drug-card: #1e293b;
   --drug-border: #334155;
   --drug-text: #f1f5f9;
-  --drug-muted: #94a3b8;
+  --drug-muted: #b6c4d8;
   --tap-highlight: rgba(148, 163, 184, 0.25);
   color-scheme: dark;
 }
@@ -74,8 +74,8 @@
 .dark .bg-gray-950        { background-color: #060a12; }
 
 .dark .text-gray-300      { color: #cbd5e1; }
-.dark .text-gray-400      { color: #94a3b8; }
-.dark .text-gray-500      { color: #94a3b8; }
+.dark .text-gray-400      { color: #b6c4d8; }
+.dark .text-gray-500      { color: #c0cde0; }
 .dark .text-gray-600      { color: #cbd5e1; }
 .dark .text-gray-700      { color: #e2e8f0; }
 .dark .text-gray-800      { color: #f1f5f9; }
@@ -141,7 +141,7 @@
 .dark .bg-fuchsia-100     { background-color: rgba(217, 70, 239, 0.2); }
 .dark .text-fuchsia-500   { color: #e879f9; }
 .dark .bg-slate-100       { background-color: rgba(100, 116, 139, 0.2); }
-.dark .text-slate-500     { color: #94a3b8; }
+.dark .text-slate-500     { color: #c0cde0; }
 .dark .bg-emerald-100     { background-color: rgba(16, 185, 129, 0.2); }
 .dark .text-emerald-500   { color: #34d399; }
 .dark .bg-yellow-100      { background-color: rgba(217, 119, 6, 0.2); }
@@ -184,6 +184,49 @@
 .dark .hover\:bg-pink-100:hover,   .dark .hover\:bg-pink-100:active   { background-color: rgba(236, 72, 153, 0.2) !important; }
 .dark .hover\:bg-violet-100:hover, .dark .hover\:bg-violet-100:active { background-color: rgba(139, 92, 246, 0.2) !important; }
 .dark .hover\:bg-blue-100:hover,   .dark .hover\:bg-blue-100:active   { background-color: rgba(59, 130, 246, 0.18) !important; }
+
+/* ── Dark mode text visibility pass ─────────────────────────────────────
+   Tailwind's 600-900 text shades are made for light backgrounds and were
+   nearly invisible on the dark theme. Lift every one of them to a light
+   shade of the same hue so ALL text stays readable. */
+.dark .text-primary-500, .dark .text-primary-600 { color: #7db4ff; }
+.dark .text-primary-700, .dark .text-primary-800,
+.dark .text-primary-900 { color: #a5cbff; }
+.dark .text-blue-600, .dark .text-blue-700 { color: #7db4ff; }
+.dark .text-blue-800, .dark .text-blue-900 { color: #a5cbff; }
+.dark .text-sky-600, .dark .text-sky-700, .dark .text-sky-800 { color: #7dd3fc; }
+.dark .text-indigo-600, .dark .text-indigo-700 { color: #a5b4fc; }
+.dark .text-violet-600, .dark .text-violet-700,
+.dark .text-violet-800, .dark .text-violet-900 { color: #c4b5fd; }
+.dark .text-purple-600, .dark .text-purple-700 { color: #d8b4fe; }
+.dark .text-red-500, .dark .text-red-600, .dark .text-red-700,
+.dark .text-red-800 { color: #ff9a9a; }
+.dark .text-rose-600, .dark .text-rose-700 { color: #fda4af; }
+.dark .text-orange-600, .dark .text-orange-700 { color: #fdba74; }
+.dark .text-amber-600, .dark .text-amber-700, .dark .text-amber-800,
+.dark .text-amber-900, .dark .text-yellow-700, .dark .text-yellow-800 { color: #fcd34d; }
+.dark .text-green-600, .dark .text-green-700, .dark .text-green-800,
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800,
+.dark .text-emerald-900 { color: #6ee7b7; }
+.dark .text-teal-600, .dark .text-teal-700 { color: #5eead4; }
+.dark .text-slate-600, .dark .text-slate-700 { color: #dbe4f0; }
+.dark .text-gray-600 { color: #dbe4f0; }
+.dark .text-gray-700 { color: #e8eef7; }
+
+/* Placeholders and disabled text */
+.dark ::placeholder { color: #9fb0c7; opacity: 1; }
+.dark input, .dark textarea, .dark select { color: var(--drug-text); }
+.dark :disabled { opacity: 0.7; }
+
+/* Drug page tab pills and accent text: colour comes from --accent-c in
+   light mode and a lightened mix in dark mode. */
+.accent-text { color: var(--accent-c); }
+.dark .accent-text { color: color-mix(in srgb, var(--accent-c) 40%, #ffffff); }
+.accent-tab:not(.is-active) { color: var(--accent-c); background: color-mix(in srgb, var(--accent-c) 8%, transparent); }
+.dark .accent-tab:not(.is-active) {
+  color: color-mix(in srgb, var(--accent-c) 35%, #ffffff);
+  background: color-mix(in srgb, var(--accent-c) 22%, transparent);
+}
 
 @layer components {
   .section-card {

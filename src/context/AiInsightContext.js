@@ -912,12 +912,12 @@ function GlobalAiInsightWidget() {
 
           {/* Current drug */}
           {currentName && (
-            <div style={{ fontSize: 11, color: '#64748B', marginBottom: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: 11, color: '#B6C4D8', marginBottom: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               ⚡ {currentName}
             </div>
           )}
 
-          <div style={{ fontSize: 11, color: '#475569', marginBottom: 10 }}>
+          <div style={{ fontSize: 11, color: '#B6C4D8', marginBottom: 10 }}>
             Running in background — you can navigate freely
           </div>
 
