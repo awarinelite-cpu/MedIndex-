@@ -29,6 +29,7 @@ import AiClassFallback from './AiClassInsight';
 import ConditionImagesPanel from './ConditionImagesPanel';
 import ConditionMedicationsView from './condition/ConditionMedicationsView';
 import CrossCheckPanel from './condition/CrossCheckPanel';
+import GoogleIcon from './icons/GoogleIcon';
 
 export function RxBadge({ status }) {
   const cls =
@@ -1488,7 +1489,7 @@ export default function ConditionSection({ condition, drugs, viewMode, classFilt
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Search size={18} strokeWidth={2.4} />
+                  <GoogleIcon badge size={22} />
                   <span>Search medications on Google</span>
                   <ExternalLink size={16} strokeWidth={2.4} />
                 </a>

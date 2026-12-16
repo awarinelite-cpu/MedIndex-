@@ -8,12 +8,13 @@
 //  3. Review – each drug can be kept, removed from this class, moved to another
 //     class where it is indicated, or deleted. Nothing changes until "Apply".
 import React, { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, ExternalLink, HelpCircle, Loader2, Search, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ExternalLink, HelpCircle, Loader2, X } from 'lucide-react';
 import { doc, updateDoc, serverTimestamp, arrayRemove, arrayUnion } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 import { apiUrl } from '../../config/apiBase';
 import { deleteReviewedDrug } from '../../utils/aiDrugSave';
 import { getDisplayDrugClass } from '../../utils/drugCategory';
+import GoogleIcon from '../icons/GoogleIcon';
 
 const BATCH = 10;
 
@@ -229,7 +230,7 @@ export default function CrossCheckPanel({ title, conditionId, conditionLabel, dr
 
         <div className="cc-row-actions">
           <button type="button" className={`cc-google ${visited.has(r.id) ? 'is-visited' : ''}`} onClick={() => openGoogle(d)}>
-            {visited.has(r.id) ? <Check size={15} strokeWidth={3} /> : <Search size={15} strokeWidth={2.6} />} Google
+            {visited.has(r.id) ? <Check size={15} strokeWidth={3} /> : <GoogleIcon badge size={18} />} Google
           </button>
           <select className="cc-select" value={c.action} onChange={(e) => setChoice(r.id, { action: e.target.value, target: e.target.value === 'move' ? (r.suggestions?.[0]?.id || c.target || '') : '' })}>
             <option value="keep">Keep</option>
@@ -271,7 +272,7 @@ export default function CrossCheckPanel({ title, conditionId, conditionLabel, dr
                 placeholder="e.g. insomnia, panic disorder" />
               <p className="cc-hint">Add other names for this condition so label wording like “insomnia” counts as a match.</p>
               <a className="cc-google-wide" href={googleUrl(`${topic} drugs list`)} target="_blank" rel="noopener noreferrer">
-                <Search size={17} strokeWidth={2.6} /> Search this class on Google <ExternalLink size={15} strokeWidth={2.6} />
+                <GoogleIcon badge size={20} /> Search this class on Google <ExternalLink size={15} strokeWidth={2.6} />
               </a>
               {skipped > 0 && <p className="cc-hint">{skipped} built-in sample drug{skipped === 1 ? '' : 's'} skipped (cannot be edited).</p>}
               {error && <p className="cc-error" role="alert">{error}</p>}

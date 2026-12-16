@@ -10,6 +10,7 @@ import { ANATOMICAL_SYSTEMS } from '../data/anatomicalSystems';
 import { addCustomConditions, slugifyConditionLabel } from '../hooks/useCustomConditions';
 import { saveConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import { CLINICAL_SECTIONS, googleClinicalInfoUrl, parseGoogleClinicalInfo } from '../utils/googleClinicalInfo';
+import GoogleIcon from './icons/GoogleIcon';
 
 const wordCount = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const linkCls = 'inline-flex items-center justify-center gap-2 rounded-full font-semibold text-sm';
@@ -69,7 +70,7 @@ export function ConditionGooglePanel({ query }) {
     <div className="space-y-3">
       <a href={googleClinicalInfoUrl(label, sysName, 0)} target="_blank" rel="noopener noreferrer"
         className={`${linkCls} w-full px-4 py-3 bg-violet-600 text-white`}>
-        <Search className="w-4 h-4" /> Get {label} clinical info on Google <ExternalLink className="w-4 h-4" />
+        <GoogleIcon badge className="w-5 h-5" /> Get {label} clinical info on Google <ExternalLink className="w-4 h-4" />
       </a>
       <div className="flex flex-wrap gap-2 items-center">
         <span className="text-xs text-drug-muted">Google cut the answer short? Search in two parts:</span>

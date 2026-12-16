@@ -9,12 +9,13 @@
 // of conditions already in the system so Google is told not to repeat them.
 import useAutoSaveOnPaste from '../utils/useAutoSaveOnPaste';
 import React, { useMemo, useState } from 'react';
-import { Search, ExternalLink, ClipboardPaste, Save, Loader2, ChevronDown } from 'lucide-react';
+import { ExternalLink, ClipboardPaste, Save, Loader2, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useAiProvider } from '../context/AiProviderContext';
 import { useAiInsight } from '../context/AiInsightContext';
 import { addCustomConditions, slugifyConditionLabel, normalizeConditionLabel } from '../hooks/useCustomConditions';
 import { stripCitations } from '../utils/parseAiDrugDetail';
+import GoogleIcon from './icons/GoogleIcon';
 
 const EM = '\u2014';
 
@@ -146,7 +147,7 @@ export default function SystemGoogleConditions({ systemId, systemName, existingL
         rel="noopener noreferrer"
         className="flex items-center justify-center gap-2 px-4 py-3 bg-violet-600 text-white font-semibold text-sm"
       >
-        <Search className="w-4 h-4" /> Search Google for more {systemName} conditions <ExternalLink className="w-4 h-4" />
+        <GoogleIcon badge className="w-5 h-5" /> Search Google for more {systemName} conditions <ExternalLink className="w-4 h-4" />
       </a>
       <p className="px-4 pt-2 text-xs text-drug-muted">
         The search already lists the {existingLabels.length} condition{existingLabels.length === 1 ? '' : 's'} in this system so Google skips them.

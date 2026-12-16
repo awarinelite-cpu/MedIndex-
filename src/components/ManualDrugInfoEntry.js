@@ -9,6 +9,7 @@ import { ClipboardPaste, Upload, Download, ChevronDown, Save, Loader2, Search, E
 import { db, auth } from '../firebase';
 import { TAB_SECTIONS } from '../utils/aiSectionFill';
 import { parseAiDrugDetail, stripCitations, normalizePlainHeadings, stripFollowUpOffer } from '../utils/parseAiDrugDetail';
+import GoogleIcon from './icons/GoogleIcon';
 
 const FIELDS = [
   'drug_class', 'drug_subclass', 'prescription_status', 'nafdac_no', 'pronunciation', 'brand_names',
@@ -400,7 +401,7 @@ export default function ManualDrugInfoEntry({ drug, onSaved, tabId = 'overview',
     <div className={embedded ? '' : 'mt-3 mb-4'}>
       <a href={googleDrugInfoUrl(drug.generic_name || '', tabId, drug.drug_class || '', drug.brand_names || '', (tabId === 'nursing' ? buildKnownDrugData(drug, 250, 2500, []) : ''), sections)} target="_blank" rel="noopener noreferrer"
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-primary-600 text-white font-semibold text-sm">
-        <Search className="w-4 h-4" /> Get {drug.generic_name || 'drug'} {tab.label.toLowerCase()} on Google <ExternalLink className="w-4 h-4" />
+        <GoogleIcon badge className="w-5 h-5" /> Get {drug.generic_name || 'drug'} {tab.label.toLowerCase()} on Google <ExternalLink className="w-4 h-4" />
       </a>
     </div>
     </>

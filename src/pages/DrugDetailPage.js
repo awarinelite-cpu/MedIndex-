@@ -38,6 +38,7 @@ import {
 import { loadUserLists, invalidateUserLists } from '../utils/userListsCache';
 import { db } from '../firebase';
 import { getDisplayDrugClass } from '../utils/drugCategory';
+import GoogleIcon from '../components/icons/GoogleIcon';
 
 // ── Route badges ─────────────────────────────────────────────────────────────
 const ROUTE_META = {
@@ -1833,7 +1834,7 @@ function DrugPriceTag({ drug, onSaved }) {
             <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
               aria-label={`Search Google for the price of ${drug.generic_name}`} title="Search price on Google"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
-              <span aria-hidden="true" className="text-[13px] font-extrabold leading-none">G</span>
+              <GoogleIcon className="w-3.5 h-3.5" />
             </a>
             <button type="button" onClick={openEditor} aria-label={`Edit price of ${drug.generic_name}`} title="Edit price"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
@@ -2061,7 +2062,7 @@ function PopupGoogleDropdown({ children }) {
         aria-expanded={open}
         className="w-full flex items-center gap-2 px-3 py-2.5 text-left"
       >
-        <Search className="w-4 h-4 text-primary-600" />
+        <GoogleIcon className="w-4 h-4" />
         <span className="flex-1 text-sm font-bold" style={{ color: 'var(--navy-text)' }}>Google search &amp; add information</span>
         <ChevronDown className={`w-4 h-4 text-primary-700 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -2122,7 +2123,7 @@ function Sheet({ title, onClose, children, googleUrl }) {
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-white border border-primary-200 text-primary-700 font-bold text-sm hover:bg-primary-50 transition-colors"
             >
-              <Search className="w-4 h-4" /> Search on Google
+              <GoogleIcon className="w-4 h-4" /> Search on Google
             </a>
           )}
           <button

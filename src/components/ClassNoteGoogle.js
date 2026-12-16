@@ -6,6 +6,7 @@ import useAutoSaveOnPaste from '../utils/useAutoSaveOnPaste';
 import { useAuth } from '../context/AuthContext';
 import { saveClassNote, deleteClassNote } from '../hooks/useClassNotes';
 import { CLASS_NOTE_SECTIONS, CLASS_SECTION_LABEL, googleClassNoteUrl, parseGoogleClassNote } from '../utils/googleClassNote';
+import GoogleIcon from './icons/GoogleIcon';
 
 const wordCount = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 
@@ -56,7 +57,7 @@ export default function ClassNoteGoogle({ classId, noteKey, label, parentLabel =
     <div className="mt-3">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-center gap-2.5 rounded-xl bg-[#E4EEFF] border border-[#C9DAF6] px-3 py-2.5 text-[15px] font-semibold text-[#0A1F5C]">
-        <span className="text-primary-600 flex-shrink-0"><Search className="w-5 h-5" /></span>
+        <GoogleIcon className="w-5 h-5" />
         <span className="flex-1 min-w-0 text-left truncate">Search Google for in-depth {label} info</span>
         {open ? <ChevronUp className="w-5 h-5 flex-shrink-0" /> : <ChevronDown className="w-5 h-5 flex-shrink-0" />}
       </button>

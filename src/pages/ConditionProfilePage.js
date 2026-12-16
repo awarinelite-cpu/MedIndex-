@@ -30,6 +30,7 @@ import { hasNoDistinctTypes, hasNoSurgicalManagement } from '../utils/parseCondi
 import { renderAiText } from '../utils/renderAiText';
 import { shareConditionNotePdf } from '../utils/exportConditionNotePdf';
 import { shareConditionNoteDocx } from '../utils/exportConditionNoteDocx';
+import GoogleIcon from '../components/icons/GoogleIcon';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const OTHER = 'Other relevant treatments';
@@ -205,7 +206,7 @@ function GoogleMedsButton({ name }) {
   const url = `https://www.google.com/search?q=${encodeURIComponent(`${name} treatment medications list`)}`;
   return (
     <a className="cp-google-btn" href={url} target="_blank" rel="noopener noreferrer">
-      <Search size={18} strokeWidth={2.4} />
+      <GoogleIcon badge size={22} />
       <span>Search medications on Google</span>
       <ExternalLink size={16} strokeWidth={2.4} />
     </a>

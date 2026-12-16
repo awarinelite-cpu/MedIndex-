@@ -10,6 +10,7 @@ import { saveConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import {
   CLINICAL_SECTIONS, SECTION_LABEL, googleClinicalInfoUrl, parseGoogleClinicalInfo,
 } from '../utils/googleClinicalInfo';
+import GoogleIcon from './icons/GoogleIcon';
 
 const wordCount = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 
@@ -78,7 +79,7 @@ export default function ConditionGoogleInfo({ condition, systemName = '', existi
         aria-expanded={open}
         className="w-full flex items-center gap-2.5 rounded-xl bg-[#E4EEFF] border border-[#C9DAF6] px-3 py-2.5 text-[15px] font-semibold text-[#0A1F5C]"
       >
-        <span className="text-primary-600 flex-shrink-0"><Search className="w-5 h-5" /></span>
+        <GoogleIcon className="w-5 h-5" />
         <span className="flex-1 min-w-0 text-left">Search Google for clinical info</span>
         {open ? <ChevronUp className="w-5 h-5 flex-shrink-0" /> : <ChevronDown className="w-5 h-5 flex-shrink-0" />}
       </button>
@@ -90,7 +91,7 @@ export default function ConditionGoogleInfo({ condition, systemName = '', existi
             target="_blank" rel="noopener noreferrer"
             className={`${linkCls} w-full px-4 py-3 bg-violet-600 text-white`}
           >
-            <Search className="w-4 h-4" /> Get {label} clinical info on Google <ExternalLink className="w-4 h-4" />
+            <GoogleIcon badge className="w-5 h-5" /> Get {label} clinical info on Google <ExternalLink className="w-4 h-4" />
           </a>
           <p className="text-xs text-drug-muted">
             Opens Google asking for the complete note on <strong>{label}</strong>: Introduction, Types, Organ System, Etiology,

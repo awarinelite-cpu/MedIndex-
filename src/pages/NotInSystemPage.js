@@ -3,13 +3,14 @@
 // drug, and the AI Insight & AI lookup tools.
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Pill, Stethoscope } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDrugs } from '../hooks/useDrugs';
 import { ConditionGooglePanel } from '../components/NewConditionGoogleSearch';
 import NewDrugGoogleSearch from '../components/NewDrugGoogleSearch';
 import ConditionInsightCard from '../components/ConditionInsightCard';
 import AiSearchFallback from '../components/AiSearchFallback';
+import GoogleIcon from '../components/icons/GoogleIcon';
 
 function Drop({ icon: Icon, title, open, onToggle, children }) {
   return (
@@ -50,11 +51,11 @@ export default function NotInSystemPage() {
 
       {isAdmin && (
         <>
-          <Drop icon={Stethoscope} title={`Search Google: “${label}” as a condition`}
+          <Drop icon={GoogleIcon} title={`Search Google: “${label}” as a condition`}
             open={open === 'condition'} onToggle={() => toggle('condition')}>
             <ConditionGooglePanel query={label} />
           </Drop>
-          <Drop icon={Pill} title={`Search Google: “${label}” as a drug`}
+          <Drop icon={GoogleIcon} title={`Search Google: “${label}” as a drug`}
             open={open === 'drug'} onToggle={() => toggle('drug')}>
             <NewDrugGoogleSearch label={label} />
           </Drop>

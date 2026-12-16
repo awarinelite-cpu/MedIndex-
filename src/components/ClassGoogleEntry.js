@@ -11,13 +11,14 @@ import React, { useMemo, useRef, useState } from 'react';
 import Papa from 'papaparse';
 import { doc, setDoc, updateDoc, arrayUnion, serverTimestamp } from 'firebase/firestore';
 import { isClassRecord } from '../utils/classRecords';
-import { ClipboardPaste, Upload, Download, ChevronDown, Save, Loader2, Search, ExternalLink } from 'lucide-react';
+import { ClipboardPaste, Upload, Download, ChevronDown, Save, Loader2, ExternalLink } from 'lucide-react';
 import { db, auth } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { slugifyDrugName, normalizeDrugNameForMatch } from '../utils/aiDrugSave';
 import { resolveSubclassId } from './AiClassInsight';
 import { parseAiDrugList } from '../utils/parseAiDrugList';
 import { stripCitations } from '../utils/parseAiDrugDetail';
+import GoogleIcon from './icons/GoogleIcon';
 
 const COLUMNS = ['generic_name', 'drug_subclass', 'prescription_status', 'strength', 'indications'];
 
@@ -296,7 +297,7 @@ export default function ClassGoogleEntry({
 
       <a href={googleClassDrugsUrl(className, parentClassName)} target="_blank" rel="noopener noreferrer"
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-violet-600 text-white font-semibold text-sm">
-        <Search className="w-4 h-4" /> Get drugs in this class on Google <ExternalLink className="w-4 h-4" />
+        <GoogleIcon badge className="w-5 h-5" /> Get drugs in this class on Google <ExternalLink className="w-4 h-4" />
       </a>
       {isAdmin && (
         <p className="text-xs text-drug-muted">
