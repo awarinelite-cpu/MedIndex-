@@ -1742,6 +1742,132 @@ function findDrugConditions(drug) {
   return out;
 }
 
+/* Price tag shown under the drug photo. Prices are typed in by an admin
+   (naira, per pack / per unit) and are indicative only. Stored on the drug as
+   prices: [{ label, amount }] and price_updated_ms. */
+const formatNaira = (n) => `₦${Number(n).toLocaleString('en-NG')}`;
+const monthYear = (ms) => {
+  try { return new Date(ms).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); } catch { return ''; }
+};
+const cleanPrices = (list) => (Array.isArray(list) ? list : [])
+  .map(r => ({ label: String(r?.label || '').trim(), amount: Number(r?.amount) }))
+  .filter(r => Number.isFinite(r.amount) && r.amount > 0);
+
+function DrugPriceTag({ drug, onSaved }) {
+  const { isAdmin } = useAuth();
+  const prices = cleanPrices(drug.prices);
+  const [editing, setEditing] = useState(false);
+  const [rows, setRows] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  if (prices.length === 0 && !isAdmin) return null;
+
+  const openEditor = () => {
+    if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data, so its price can't be edited here.`); return; }
+    setRows(prices.length ? prices.map(r => ({ label: r.label, amount: String(r.amount) })) : [{ label: '', amount: '' }]);
+    setErr('');
+    setEditing(true);
+  };
+
+  const save = async () => {
+    const next = cleanPrices(rows.map(r => ({ label: r.label, amount: String(r.amount).replace(/[^\d.]/g, '') })));
+    if (rows.some(r => String(r.amount).trim() && !next.find(n => n.label === r.label.trim()))) {
+      setErr('Enter each price as a number, e.g. 1500.'); return;
+    }
+    setBusy(true); setErr('');
+    try {
+      const stamp = Date.now();
+      await updateDoc(doc(db, 'drugs', drug.firestoreId || drug.id), { prices: next, price_updated_ms: stamp, last_updated: serverTimestamp() });
+      onSaved({ prices: next, price_updated_ms: stamp });
+      setEditing(false);
+    } catch (e) { setErr(`Could not save: ${e.message || e}`); }
+    setBusy(false);
+  };
+
+  const green = '#15803D';
+  return (
+    <>
+      <div
+        aria-label={`Price of ${drug.generic_name}`}
+        className="w-full rounded-[12px] px-3 py-2.5"
+        style={{ background: 'var(--mi-surface, #fff)', border: `1.5px dashed ${green}`, boxShadow: '0 4px 12px -8px rgba(21,128,61,.5)' }}
+      >
+        <div className="flex items-center gap-1.5">
+          <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(21,128,61,.12)', color: green }}>
+            <Tag className="w-3.5 h-3.5" strokeWidth={2.6} />
+          </span>
+          <span className="flex-1 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: green }}>Price</span>
+          {isAdmin && (
+            <button type="button" onClick={openEditor} aria-label={`Edit price of ${drug.generic_name}`} title="Edit price"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
+              <Pencil className="w-3 h-3" strokeWidth={2.4} />
+            </button>
+          )}
+        </div>
+
+        {prices.length > 0 ? (
+          <div className="mt-1.5 space-y-1">
+            {prices.map((r, i) => (
+              <div key={`${r.label}-${i}`} className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 text-[12px] leading-tight text-drug-muted break-words">{r.label || 'Price'}</span>
+                <span className={`flex-shrink-0 font-extrabold ${prices.length === 1 ? 'text-xl' : 'text-[15px]'}`} style={{ color: green }}>{formatNaira(r.amount)}</span>
+              </div>
+            ))}
+            <p className="text-[10.5px] leading-snug text-drug-muted pt-0.5">
+              Indicative price{drug.price_updated_ms ? ` · ${monthYear(drug.price_updated_ms)}` : ''}. Varies by brand and pharmacy.
+            </p>
+          </div>
+        ) : (
+          <button type="button" onClick={openEditor} className="mt-1.5 text-[13px] font-semibold text-primary-700">+ Add price</button>
+        )}
+      </div>
+
+      {editing && (
+        <Sheet title={`Price of ${drug.generic_name}`} onClose={() => !busy && setEditing(false)}>
+          <p className="text-xs text-drug-muted mb-3">Enter the market price in naira (₦). Add a line for each pack or strength, e.g. "10 mg × 30 tablets".</p>
+          <div className="space-y-2">
+            {rows.map((r, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input
+                  value={r.label} onChange={e => setRows(rs => rs.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
+                  placeholder="Pack / strength" aria-label="Pack or strength"
+                  className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-primary-100 text-sm bg-white"
+                />
+                <div className="flex items-center h-10 rounded-lg border border-primary-100 bg-white pl-2.5">
+                  <span className="text-sm font-bold" style={{ color: green }}>₦</span>
+                  <input
+                    value={r.amount} inputMode="decimal" onChange={e => setRows(rs => rs.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))}
+                    placeholder="0" aria-label="Price in naira"
+                    className="w-24 h-full px-2 text-sm bg-transparent outline-none"
+                  />
+                </div>
+                <button type="button" aria-label="Remove price line" onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-red-600 bg-red-50 flex-shrink-0">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={() => setRows(rs => [...rs, { label: '', amount: '' }])}
+            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-700">
+            <Plus className="w-4 h-4" /> Add another pack
+          </button>
+          {err && <p className="mt-3 text-sm text-red-600" role="alert">{err}</p>}
+          <div className="mt-4 flex gap-2">
+            <button type="button" onClick={save} disabled={busy}
+              className="flex-1 h-11 rounded-full text-white font-bold disabled:opacity-60" style={{ background: NAVY }}>
+              {busy ? 'Saving…' : 'Save price'}
+            </button>
+            <button type="button" onClick={() => setEditing(false)} disabled={busy}
+              className="px-5 h-11 rounded-full font-semibold border border-primary-100 bg-white">Cancel</button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
 function DrugHeroImage({ drug, onOpen }) {
   const images = useMemo(() => getDrugImages(drug), [drug]);
   const trackRef = useRef(null);
@@ -1763,7 +1889,7 @@ function DrugHeroImage({ drug, onOpen }) {
   return (
     <div
       aria-label={`Pictures of ${drug.generic_name}`}
-      className="relative w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start rounded-[10px] overflow-hidden border border-primary-100"
+      className="relative w-full rounded-[10px] overflow-hidden border border-primary-100"
       style={{ aspectRatio: images.length > 0 ? frameRatio : 1, background: '#fff' }}
     >
       {images.length > 0 ? (
@@ -2353,7 +2479,10 @@ export default function DrugDetailPage() {
 
       {/* Hero */}
       <div ref={heroRef} className="flex gap-3 mb-3">
-        <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} />
+        <div className="w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start flex flex-col gap-2">
+          <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} />
+          <DrugPriceTag drug={drug} onSaved={handleSectionFilled} />
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
             <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
