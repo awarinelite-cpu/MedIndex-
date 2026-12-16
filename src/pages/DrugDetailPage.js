@@ -1803,16 +1803,20 @@ function DrugPriceTag({ drug, onSaved }) {
     setBusy(false);
   };
 
-  const green = '#15803D';
+  const green = '#B45309'; // amber accent
+  const bubble = 'linear-gradient(rgba(245,158,11,.14), rgba(245,158,11,.14)), var(--mi-surface, #fff)';
   return (
     <>
       <div
         aria-label={`Price of ${drug.generic_name}`}
-        className="w-full rounded-[12px] px-3 py-2.5"
-        style={{ background: 'var(--mi-surface, #fff)', border: `1.5px dashed ${green}`, boxShadow: '0 4px 12px -8px rgba(21,128,61,.5)' }}
+        className="relative w-full mt-1.5 rounded-[18px] px-3 py-2.5"
+        style={{ background: bubble, border: `1.5px solid ${green}`, boxShadow: '0 4px 12px -8px rgba(180,83,9,.5)' }}
       >
+        {/* comment-bubble tail pointing up at the drug photo */}
+        <span aria-hidden="true" className="absolute left-6 w-3.5 h-3.5 rotate-45"
+          style={{ top: -8, background: bubble, borderTop: `1.5px solid ${green}`, borderLeft: `1.5px solid ${green}` }} />
         <div className="flex items-center gap-1.5">
-          <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(21,128,61,.12)', color: green }}>
+          <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(180,83,9,.14)', color: green }}>
             <Tag className="w-3.5 h-3.5" strokeWidth={2.6} />
           </span>
           <span className="flex-1 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: green }}>Price</span>
@@ -1852,7 +1856,7 @@ function DrugPriceTag({ drug, onSaved }) {
             <textarea
               rows={2} value="" onChange={() => {}} onPaste={onPastePrices} disabled={busy}
               aria-label="Paste price from Google" placeholder={busy ? 'Saving…' : 'Paste price here'}
-              className="mt-2 w-full rounded-lg border border-dashed border-primary-100 bg-transparent px-2 py-1.5 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-green-300"
+              className="mt-2 w-full rounded-lg border border-amber-300 bg-white px-2 py-1.5 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-amber-300"
             />
             {err && !editing && <p className="text-[11px] text-red-600" role="alert">{err}</p>}
           </>
