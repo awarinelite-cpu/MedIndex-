@@ -21,6 +21,7 @@ import { needsStrengthOnly, fetchPronunciationText, savePronunciation, fetchBran
 import { TAB_SECTIONS, missingTabFields, fillTabWithAi } from '../utils/aiSectionFill';
 import { shareDrugPdf } from '../utils/exportDrugPdf';
 import PasteZone from '../components/PasteZone';
+import { parsePrices, googlePriceUrl } from '../utils/parsePrices';
 import ManualDrugInfoEntry from '../components/ManualDrugInfoEntry';
 import { splitIntoBullets, justifyStyle } from '../utils/bulletText';
 import { imagesFromPasteEvent, imagesFromClipboardApi, ONE_PICTURE_NOTE } from '../utils/clipboardImages';
@@ -1750,7 +1751,7 @@ const monthYear = (ms) => {
   try { return new Date(ms).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); } catch { return ''; }
 };
 const cleanPrices = (list) => (Array.isArray(list) ? list : [])
-  .map(r => ({ label: String(r?.label || '').trim(), amount: Number(r?.amount) }))
+  .map(r => ({ label: String(r?.label || '').trim(), amount: Number(r?.amount), ...(Number(r?.max) > Number(r?.amount) ? { max: Number(r.max) } : {}) }))
   .filter(r => Number.isFinite(r.amount) && r.amount > 0);
 
 function DrugPriceTag({ drug, onSaved }) {
@@ -1765,21 +1766,38 @@ function DrugPriceTag({ drug, onSaved }) {
 
   const openEditor = () => {
     if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data, so its price can't be edited here.`); return; }
-    setRows(prices.length ? prices.map(r => ({ label: r.label, amount: String(r.amount) })) : [{ label: '', amount: '' }]);
+    setRows(prices.length ? prices.map(r => ({ label: r.label, amount: String(r.amount), max: r.max })) : [{ label: '', amount: '' }]);
     setErr('');
     setEditing(true);
   };
 
+  const store = async (next) => {
+    const stamp = Date.now();
+    await updateDoc(doc(db, 'drugs', drug.firestoreId || drug.id), { prices: next, price_updated_ms: stamp, last_updated: serverTimestamp() });
+    onSaved({ prices: next, price_updated_ms: stamp });
+  };
+
+  // Pasting replaces the current prices and saves straight away.
+  const onPastePrices = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (busy) return;
+    if (drug._seed) { setErr("Sample drug, price can't be edited."); return; }
+    const next = parsePrices(e.clipboardData.getData('text'));
+    if (!next.length) { setErr('No ₦ price found in that text.'); return; }
+    setBusy(true); setErr('');
+    try { await store(next); } catch (x) { setErr(`Could not save: ${x.message || x}`); }
+    setBusy(false);
+  };
+
   const save = async () => {
-    const next = cleanPrices(rows.map(r => ({ label: r.label, amount: String(r.amount).replace(/[^\d.]/g, '') })));
+    const next = cleanPrices(rows.map(r => ({ label: r.label, max: r.max, amount: String(r.amount).replace(/[^\d.]/g, '') })));
     if (rows.some(r => String(r.amount).trim() && !next.find(n => n.label === r.label.trim()))) {
       setErr('Enter each price as a number, e.g. 1500.'); return;
     }
     setBusy(true); setErr('');
     try {
-      const stamp = Date.now();
-      await updateDoc(doc(db, 'drugs', drug.firestoreId || drug.id), { prices: next, price_updated_ms: stamp, last_updated: serverTimestamp() });
-      onSaved({ prices: next, price_updated_ms: stamp });
+      await store(next);
       setEditing(false);
     } catch (e) { setErr(`Could not save: ${e.message || e}`); }
     setBusy(false);
@@ -1799,6 +1817,13 @@ function DrugPriceTag({ drug, onSaved }) {
           </span>
           <span className="flex-1 text-[11px] font-extrabold uppercase tracking-widest" style={{ color: green }}>Price</span>
           {isAdmin && (
+            <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
+              aria-label={`Search Google for the price of ${drug.generic_name}`} title="Search price on Google"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
+              <Search className="w-3 h-3" strokeWidth={2.6} />
+            </a>
+          )}
+          {isAdmin && (
             <button type="button" onClick={openEditor} aria-label={`Edit price of ${drug.generic_name}`} title="Edit price"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
               <Pencil className="w-3 h-3" strokeWidth={2.4} />
@@ -1809,9 +1834,9 @@ function DrugPriceTag({ drug, onSaved }) {
         {prices.length > 0 ? (
           <div className="mt-1.5 space-y-1">
             {prices.map((r, i) => (
-              <div key={`${r.label}-${i}`} className="flex items-baseline justify-between gap-2">
+              <div key={`${r.label}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-2">
                 <span className="min-w-0 text-[12px] leading-tight text-drug-muted break-words">{r.label || 'Price'}</span>
-                <span className={`flex-shrink-0 font-extrabold ${prices.length === 1 ? 'text-xl' : 'text-[15px]'}`} style={{ color: green }}>{formatNaira(r.amount)}</span>
+                <span className={`flex-shrink-0 font-extrabold ${prices.length === 1 ? 'text-xl' : 'text-[15px]'}`} style={{ color: green }}>{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
               </div>
             ))}
             <p className="text-[10.5px] leading-snug text-drug-muted pt-0.5">
@@ -1820,6 +1845,17 @@ function DrugPriceTag({ drug, onSaved }) {
           </div>
         ) : (
           <button type="button" onClick={openEditor} className="mt-1.5 text-[13px] font-semibold text-primary-700">+ Add price</button>
+        )}
+
+        {isAdmin && (
+          <>
+            <textarea
+              rows={2} value="" onChange={() => {}} onPaste={onPastePrices} disabled={busy}
+              aria-label="Paste price from Google" placeholder={busy ? 'Saving…' : 'Paste price here'}
+              className="mt-2 w-full rounded-lg border border-dashed border-primary-100 bg-transparent px-2 py-1.5 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-green-300"
+            />
+            {err && !editing && <p className="text-[11px] text-red-600" role="alert">{err}</p>}
+          </>
         )}
       </div>
 
