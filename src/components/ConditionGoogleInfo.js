@@ -4,7 +4,7 @@
 // Works the same way as the Google search on a drug's information tabs.
 import React, { useMemo, useRef, useState } from 'react';
 import useAutoSaveOnPaste from '../utils/useAutoSaveOnPaste';
-import { BookOpen, ChevronDown, ChevronUp, ClipboardPaste, ExternalLink, Loader2, Save, Search, Upload } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, ClipboardPaste, ExternalLink, Loader2, Save, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveConditionClinicalInfo } from '../hooks/useConditionClinicalInfo';
 import {

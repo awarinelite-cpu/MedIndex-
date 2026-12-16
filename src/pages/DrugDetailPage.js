@@ -5,7 +5,7 @@ import {
   FlaskConical, ChevronLeft, Stethoscope, ClipboardList, Check, X, Plus,
   Sparkles, RefreshCw, Save, ImageIcon, Volume2, Share2, Loader2,
   Upload, ClipboardPaste, Tag, ChevronRight, Trash2, ImagePlus,
-  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2, Pencil, Search,
+  Activity, ChevronDown, ShieldCheck, Info, Users, PlusSquare, FileText, Atom, CheckCircle2, Pencil,
 } from 'lucide-react';
 import { SYSTEM_CONDITIONS } from '../data/systemConditions';
 import { useDrugs } from '../hooks/useDrugs';

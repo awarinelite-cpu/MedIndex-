@@ -1,7 +1,7 @@
 // Admin-only Google search for a drug class / subclass note — same flow as
 // ConditionGoogleInfo: search Google, paste the answer, preview, save.
 import React, { useMemo, useRef, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, ClipboardPaste, ExternalLink, Loader2, Save, Search, Upload, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, ClipboardPaste, ExternalLink, Loader2, Save, Upload, Trash2 } from 'lucide-react';
 import useAutoSaveOnPaste from '../utils/useAutoSaveOnPaste';
 import { useAuth } from '../context/AuthContext';
 import { saveClassNote, deleteClassNote } from '../hooks/useClassNotes';
@@ -65,7 +65,7 @@ export default function ClassNoteGoogle({ classId, noteKey, label, parentLabel =
         <div className="mt-2 space-y-3">
           <a href={googleClassNoteUrl(label, parentLabel, 0)} target="_blank" rel="noopener noreferrer"
             className={`${linkCls} w-full px-4 py-3 bg-violet-600 text-white`}>
-            <Search className="w-4 h-4" /> Get {label} full note on Google <ExternalLink className="w-4 h-4" />
+            <GoogleIcon badge className="w-5 h-5" /> Get {label} full note on Google <ExternalLink className="w-4 h-4" />
           </a>
           <p className="text-xs text-drug-muted">
             Opens Google asking for an extensive note on <strong>{label}</strong>: Overview, Mechanism of Action, Subclasses and Drugs,

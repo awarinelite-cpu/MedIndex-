@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import Papa from 'papaparse';
 import useAutoSaveOnPaste from '../utils/useAutoSaveOnPaste';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { ClipboardPaste, Upload, Download, ChevronDown, Save, Loader2, Search, ExternalLink } from 'lucide-react';
+import { ClipboardPaste, Upload, Download, ChevronDown, Save, Loader2, ExternalLink } from 'lucide-react';
 import { db, auth } from '../firebase';
 import { TAB_SECTIONS } from '../utils/aiSectionFill';
 import { parseAiDrugDetail, stripCitations, normalizePlainHeadings, stripFollowUpOffer } from '../utils/parseAiDrugDetail';
