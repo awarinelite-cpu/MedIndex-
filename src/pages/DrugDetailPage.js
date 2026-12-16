@@ -1833,7 +1833,7 @@ function DrugPriceTag({ drug, onSaved }) {
             <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
               aria-label={`Search Google for the price of ${drug.generic_name}`} title="Search price on Google"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
-              <Search className="w-3 h-3" strokeWidth={2.6} />
+              <span aria-hidden="true" className="text-[13px] font-extrabold leading-none">G</span>
             </a>
             <button type="button" onClick={openEditor} aria-label={`Edit price of ${drug.generic_name}`} title="Edit price"
               className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
