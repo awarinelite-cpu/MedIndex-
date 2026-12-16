@@ -1773,6 +1773,7 @@ function DrugPriceTag({ drug, onSaved }) {
     if (drug._seed) { window.alert(`"${drug.generic_name}" is built-in sample data, so its price can't be edited here.`); return; }
     setRows(prices.length ? prices.map(r => ({ label: r.label, amount: String(r.amount), max: r.max })) : [{ label: '', amount: '' }]);
     setErr('');
+    setOpen(false);
     setEditing(true);
   };
 
@@ -1812,23 +1813,21 @@ function DrugPriceTag({ drug, onSaved }) {
   const bubble = 'linear-gradient(rgba(245,158,11,.14), rgba(245,158,11,.14)), var(--mi-surface, #fff)';
   return (
     <>
-      <div
-        aria-label={`Price of ${drug.generic_name}`}
-        className={`relative mt-1 rounded-xl px-2.5 py-1.5 ${open ? 'w-full' : 'w-fit max-w-full'}`}
-        style={{ fontFamily: PRICE_FONT, background: bubble, border: `1px solid ${green}`, boxShadow: '0 2px 6px -4px rgba(180,83,9,.5)' }}
-      >
+      {/* Speech bubble: only the word "Price" shows until it is tapped. */}
+      <div className="relative flex-shrink-0" style={{ fontFamily: PRICE_FONT }}>
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-          className="w-full flex items-start gap-1.5 text-left">
-          <Tag className="w-3.5 h-3.5 flex-shrink-0 mt-[2px]" strokeWidth={2.6} style={{ color: green }} />
-          <span className="flex-1 min-w-0 font-bold text-[12px] leading-[1.35]" style={{ color: green }}>
-            {open || prices.length === 0 ? 'Price' : prices.map((r, i) => (
-              <span key={i} className="block">{formatNaira(r.amount)}{r.max ? ` – ${formatNaira(r.max)}` : ''}</span>
-            ))}
-          </span>
-          <ChevronDown className={`w-3.5 h-3.5 flex-shrink-0 mt-[2px] ${open ? 'rotate-180' : ''}`} style={{ color: green }} />
+          aria-label={`Price of ${drug.generic_name}`}
+          className="relative inline-flex items-center text-sm sm:text-base font-bold px-3 py-1 rounded-2xl"
+          style={{ color: green, background: bubble, border: `1.5px solid ${green}` }}>
+          Price
+          {/* tail */}
+          <span aria-hidden="true" className="absolute left-3 -bottom-[5px] w-2 h-2 rotate-45"
+            style={{ background: bubble, borderRight: `1.5px solid ${green}`, borderBottom: `1.5px solid ${green}` }} />
         </button>
 
         {open && (<>
+        <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+        <div className="absolute right-0 mt-2.5 w-60 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto bg-white border border-drug-border rounded-xl shadow-lg z-20 p-3">
         {isAdmin && (
           <div className="flex justify-end gap-1.5 mt-2">
             <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
@@ -1869,6 +1868,7 @@ function DrugPriceTag({ drug, onSaved }) {
             {err && !editing && <p className="text-[11px] text-red-600" role="alert">{err}</p>}
           </>
         )}
+        </div>
         </>)}
       </div>
 
@@ -2543,7 +2543,7 @@ export default function DrugDetailPage() {
             </span>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-start gap-1.5">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <BrandsButton drug={drug} onFilled={handleSectionFilled} drugs={drugs} />
             <DrugPriceTag drug={drug} onSaved={handleSectionFilled} />
           </div>
