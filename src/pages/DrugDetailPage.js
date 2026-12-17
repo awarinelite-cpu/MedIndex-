@@ -1826,8 +1826,8 @@ function DrugPriceTag({ drug, onSaved }) {
         </button>
 
         {open && (<>
-        <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-        <div className="absolute right-0 mt-2.5 w-60 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto bg-white border border-drug-border rounded-xl shadow-lg z-20 p-3">
+        <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+        <div className="absolute right-0 mt-2.5 w-60 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto bg-white border border-drug-border rounded-xl shadow-lg z-50 p-3">
         {isAdmin && (
           <div className="flex justify-end gap-1.5 mt-2">
             <a href={googlePriceUrl(drug.generic_name || '', drug.brand_names || '')} target="_blank" rel="noopener noreferrer"
