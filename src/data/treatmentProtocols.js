@@ -703,6 +703,47 @@ export const TREATMENT_PROTOCOLS = [
         ],
       },
       {
+        style: 'numbered',
+        title: 'When the pain may not be an ulcer',
+        start: 24,
+        items: [
+          'Epigastric pain can also be an inferior MI, pancreatitis, biliary colic, reflux, gastric cancer or a perforation. Get an ECG, amylase or lipase and an abdominal ultrasound where the picture is not typical.',
+          'ALARM features that need endoscopy and senior review, not just a PPI: age 50 or over with new symptoms, unintended weight loss, difficulty or pain on swallowing, persistent vomiting, anaemia, black stool or blood in vomit, an epigastric mass, or a family history of stomach cancer.',
+          'Do not label every epigastric pain as an ulcer. If there is no response after 2 weeks of a PPI, review the diagnosis and the drug history.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Ulcers that keep coming back or will not heal',
+        start: 27,
+        items: [
+          'Check the usual causes first: hidden NSAID or aspirin use (including herbal mixtures and drugs bought over the counter), missed doses, smoking, alcohol, and H. pylori that was not eradicated.',
+          'Retest for H. pylori. If treatment failed once, the doctor chooses a second-line regimen guided by what was used before.',
+          'Gastric ulcers must be biopsied and rechecked by endoscopy after 8–12 weeks to exclude cancer.',
+          'Multiple or distal (duodenal or jejunal) ulcers, ulcers with diarrhoea or high acid output, or ulcers that persist despite proper treatment: refer to the gastroenterologist to look for Zollinger-Ellison syndrome (fasting gastrin) and other rare causes.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Protect the stomach in at-risk patients',
+        start: 31,
+        items: [
+          'If an NSAID or aspirin cannot be stopped (e.g. cardiac aspirin, arthritis): add Omeprazole 20 mg daily for as long as the drug is taken. Use the lowest dose for the shortest time. The doctor may switch to a safer option in high-risk patients.',
+          'High risk for ulcers on NSAIDs: age over 60, previous ulcer or bleed, steroids or an anticoagulant taken together, or two NSAIDs at once. Never combine NSAIDs.',
+          'ICU stress-ulcer prophylaxis: I.V Omeprazole 40 mg daily for ventilated patients (over 48 hrs), coagulopathy, shock, severe burns or head injury. Stop it when the risk is over.',
+        ],
+      },
+      {
+        style: 'bullets',
+        title: 'Advice before discharge',
+        items: [
+          'Take the PPI 30 minutes before meals and finish every course, especially the 14-day H. pylori treatment.',
+          'No NSAIDs or aspirin unless the doctor prescribes them with a PPI. Use Paracetamol for pain. Avoid herbal mixtures and unlabelled pain tablets.',
+          'Stop smoking and limit alcohol. Eat regular small meals. There is no need for a strict bland diet, but avoid foods that clearly bring on pain.',
+          { label: 'Return at once for:', text: 'vomiting blood, black stool, fainting, sudden severe belly pain, repeated vomiting, or weight loss. Review in clinic in 4–8 weeks.' },
+        ],
+      },
+      {
         style: 'notes',
         title: 'NB',
         items: [
