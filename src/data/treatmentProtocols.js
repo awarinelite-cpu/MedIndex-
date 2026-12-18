@@ -12,7 +12,7 @@
 //   section: { style: 'numbered' | 'bullets' | 'notes', title?, start?, items: [...] }
 //   item:    string, or { label, text } to show a bold lead-in.
 
-export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal', 'Respiratory', 'Trauma', 'Haematology', 'ENT'];
+export const TP_CATEGORIES = ['All', 'Cardiovascular', 'Neurological', 'Neurosurgery', 'Transfusion', 'Endocrine', 'Infectious', 'Gastrointestinal', 'Respiratory', 'Trauma', 'Haematology', 'ENT', 'Psychiatric'];
 
 const ASOGWA = ['Dr Asogwa, Consultant Cardiologist', 'Dr. Agu Festus Chijioke'];
 const MORGAN = ['Dr Morgan, Consultant Neurosurgeon', 'Dr. Agu Festus Chijioke'];
@@ -2000,6 +2000,115 @@ export const TREATMENT_PROTOCOLS = [
           'Unilateral bleeding with a blocked nose, a mass, weight loss or neck lumps in an older adult, or in a teenage boy, needs ENT review for a tumour.',
           'Children: bleeding is usually from nose picking; pinch and lean forward as above. A foul-smelling one-sided discharge suggests a foreign body. Use paediatric doses.',
           'Advice before discharge: do not pick or blow the nose for 1–2 weeks, avoid hot drinks, strain and heavy lifting for 24–48 hours, use saline spray or petroleum jelly, sleep with the head raised, avoid NSAIDs and aspirin. Return if bleeding restarts and does not stop after 15 minutes of pinching.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'drug-induced-psychosis',
+    title: 'Drug-Induced Psychosis',
+    heading: 'Protocol for the emergency management of substance-induced (drug-induced) psychosis',
+    short: 'Safety, de-escalation, benzodiazepines, antipsychotics, withdrawal states, follow-up',
+    category: 'Psychiatric',
+    color: '#7c3aed',
+    by: [],
+    source: 'Based on NICE (violence and aggression, psychosis with substance misuse), WHO mhGAP and Maudsley prescribing guidance, adapted for Nigeria. It was NOT transcribed from a 68 NARH protocol sheet. Doses are for healthy adults unless stated; use half doses in the elderly, the frail and the medically ill, and ask the doctor about children and pregnancy. Have the consultant psychiatrist sign off before it is treated as a facility protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Recognise it',
+        items: [
+          { label: 'What it is:', text: 'hallucinations, delusions, disorganised speech or odd behaviour that start during or soon after drug use, intoxication or withdrawal. The patient is usually awake and alert (not drowsy and disorientated, as in delirium).' },
+          { label: 'Common causes:', text: 'cannabis (including strong "skunk"), amphetamines and methamphetamine, cocaine, tramadol, codeine cough syrups and pentazocine, alcohol and benzodiazepine withdrawal, glue or solvents, LSD and other hallucinogens.' },
+          { label: 'Prescribed drugs that can cause it:', text: 'steroids, trihexyphenidyl and other anticholinergics, levodopa, efavirenz, isoniazid, mefloquine and some antibiotics. Always ask about herbal mixtures and drinks bought on the street.' },
+          { label: 'Clues:', text: 'stimulants often cause suspicion, fear of being followed and the feeling of insects on the skin, with a fast pulse and wide pupils. Cannabis often causes paranoia and strange ideas. Alcohol withdrawal causes tremor, sweating, fear and seeing small animals or people.' },
+          { label: 'Always ask:', text: 'what, how much, how long, when last used, any mixing, any head injury, seizures, fever, previous mental illness, and whether the patient is a risk to self or others. Ask friends or family, because the patient may not give a reliable history.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'First 10 minutes: safety and life threats',
+        items: [
+          'Make the area safe: a quiet, calm room with few people and little noise. Remove sharp objects, belts, cords and bottles. Keep the door clear so that staff can leave. Have enough staff nearby (at least 3–4) and call security if needed. Never leave the patient alone.',
+          'Airway, breathing, circulation. Check pulse, BP, respiratory rate, SpO₂, TEMPERATURE and GCS. Check Random Blood Sugar at once: hypoglycaemia looks like psychosis and is quickly fatal if missed. Treat if RBS < 3.9 mmol/L (I.V Thiamine 100 mg first if the patient drinks heavily).',
+          'Look for a MEDICAL EMERGENCY behind the behaviour: temperature ≥ 38.5 °C with rigidity, a very high pulse or BP (stimulant toxicity, serotonin syndrome, neuroleptic malignant syndrome, heat stroke), seizures, head injury, malaria, meningitis, sepsis, hepatic encephalopathy, stroke. These need the senior doctor now.',
+          'Approach: speak slowly and calmly in a simple language, keep a safe distance, stand at an angle, keep your hands visible. Use the patient\'s name. Do not argue with or laugh at delusions and hallucinations: say that you can see that they are frightened and that you are there to keep them safe.',
+          'Offer a drink of water and a quiet place to sit. Ask if there is anything they need. Many patients settle with calm talk alone. Treat pain, hunger, thirst and a full bladder.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Calm the patient (rapid tranquillisation)',
+        start: 6,
+        items: [
+          'Try oral medicine first for a patient who will accept it: Diazepam 5–10 mg orally, or Lorazepam 1–2 mg orally. For a patient with clear psychosis, an oral antipsychotic may be added: Haloperidol 5 mg orally, or Olanzapine 5–10 mg orally, or Risperidone 1–2 mg orally.',
+          'A patient who is severely agitated, violent or refusing: give Diazepam 10 mg SLOW I.V (not faster than 5 mg per minute) with the airway equipment ready, or Midazolam 5–10 mg I.M, or Lorazepam 2 mg I.M/I.V where available. Diazepam I.M is absorbed poorly and unevenly, so use the I.V route.',
+          'If psychosis is severe and a benzodiazepine alone is not enough: add Haloperidol 5 mg I.M (2.5 mg in the elderly), often with Promethazine 25–50 mg I.M to reduce stiffness and add sedation. Do not give them in the same syringe. Record an ECG first if possible (long QT is a risk).',
+          'Wait 30–60 minutes and reassess before a repeat dose. Total Haloperidol must not pass 20 mg in 24 hours. Stop adding drugs once the patient is calm but awake and can be roused.',
+          'Restraint is the LAST option, used only for the shortest time, by trained staff, with a doctor present. Never restrain face-down or put weight on the chest or neck. Once a patient has been held or sedated, check pulse, BP, respiratory rate, SpO₂ and temperature every 15 minutes for the first hour, then hourly until awake. Nurse in the recovery position.',
+          'Watch for over-sedation and a slow or shallow breathing. Give oxygen and support the airway. Flumazenil is only for a proven benzodiazepine overdose, and must NOT be given if the patient takes tramadol, drinks heavily or is epileptic (it can cause fits).',
+          'Dystonia (muscle spasm of the neck, jaw or eyes) after an antipsychotic: Procyclidine 5 mg I.M/I.V, or Biperiden 2 mg I.M/I.V, then oral Trihexyphenidyl 2 mg twice daily for a few days.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Treat by substance',
+        start: 13,
+        items: [
+          'STIMULANTS (amphetamine, methamphetamine, cocaine, MDMA): Benzodiazepines are first choice (Diazepam 10 mg I.V, repeat as ordered). Cool the patient and give I.V fluids (0.9% Saline). Check temperature, ECG, urea, creatinine and CK (muscle breakdown, kidney injury). Treat chest pain as a heart emergency. Use an antipsychotic only if psychosis continues after the patient is calm. Avoid beta-blockers alone in cocaine toxicity.',
+          'CANNABIS: Reassure in a quiet room and use a benzodiazepine for fear and agitation. If psychotic symptoms continue for more than a few hours, add Olanzapine 5–10 mg or Risperidone 1–2 mg orally. Symptoms usually clear in days, but can last weeks.',
+          'ALCOHOL or BENZODIAZEPINE WITHDRAWAL and DELIRIUM TREMENS: this is life-threatening. Give I.V or I.M Thiamine 100 mg (or Pabrinex if available) BEFORE any glucose. Diazepam 10–20 mg orally or I.V every 1–2 hours until calm (or Chlordiazepoxide orally), then reduce over 5–7 days. Give I.V fluids, correct low Potassium and Magnesium, check RBS 4 hourly and nurse in a well-lit room. Use an antipsychotic only as an extra after adequate benzodiazepine, because it lowers the fit threshold. Admit.',
+          'TRAMADOL, CODEINE and PENTAZOCINE: seizures are the main danger, so use a benzodiazepine for agitation and AVOID Chlorpromazine and be careful with Haloperidol early on. Give Naloxone 0.4–2 mg I.V only if breathing is slow (RR < 10) or SpO₂ is low, and watch for fits. Codeine-promethazine cough syrup also causes anticholinergic effects: hot dry skin, wide pupils, fast pulse, retention of urine.',
+          'GLUE, SOLVENTS and HALLUCINOGENS (LSD, "mushrooms"): supportive care in a calm place, a benzodiazepine for agitation, check heart rhythm after solvents.',
+          'PRESCRIBED or HERBAL cause: do not stop an important drug yourself. Tell the prescriber, who may stop or lower the dose (e.g. steroids, efavirenz).',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Investigations',
+        start: 19,
+        items: [
+          'Bedside: RBS, malaria test, SpO₂, temperature, ECG (QTc before and after Haloperidol), urinalysis, pregnancy test in women who can be pregnant.',
+          'Blood: FBC, urea, electrolytes and creatinine, calcium, liver function, CK for stimulant or restrained patients, HIV (with consent), VDRL, and blood culture if febrile.',
+          'Urine drug screen where available. A negative result does not rule out drug use, because many local drugs and mixtures are not detected.',
+          'CT head: if there is a head injury, focal signs, a fit, first-ever psychosis after age 40, or no clear cause. Lumbar puncture if meningitis or encephalitis is suspected.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Admission, observation and nursing care',
+        start: 23,
+        items: [
+          'ADMIT if: severe agitation or violence, risk of suicide or harm to others, withdrawal delirium, abnormal vital signs, seizures, hyperthermia, no safe place or person to supervise, or a first episode of psychosis. Use a side room if possible.',
+          'Observation: 1-to-1 nursing until settled. Vital signs every 15 minutes for the first hour after sedation, hourly until awake, then 4 hourly. Keep a fluid chart. Seizure precautions for tramadol, alcohol and stimulant cases.',
+          'Do a risk assessment on every shift: suicide thoughts, plans or hearing voices that command harm, violence and aggression, absconding. Record each assessment.',
+          'Daily mental state review: orientation, hallucinations, delusions, mood, sleep and insight. Orientation that gets worse, fever or fluctuating consciousness suggests delirium or a medical cause, so call the doctor.',
+          'Give food and plenty of fluids, ensure sleep, and keep the patient in a calm routine. Allow a trusted family member to visit if it calms the patient.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'After the emergency: ongoing treatment and follow-up',
+        start: 28,
+        items: [
+          'Symptoms from most drugs clear within 1–7 days of stopping the drug (up to 4 weeks for some). Stop the sedatives as soon as the patient is calm. Do not keep a patient on regular benzodiazepines for more than a few days.',
+          'If psychosis continues after the drug has cleared: Olanzapine 5–10 mg at night, or Risperidone 1–2 mg twice daily, or Haloperidol 2–5 mg twice daily, as the psychiatrist orders. Check weight, BP, glucose and ECG, and watch for stiffness or restlessness. Continue until symptoms have been gone for some weeks, then reduce slowly as the doctor advises.',
+          'Psychosis that lasts more than 1 month after stopping the drug, returns without drug use, or began before the drug use suggests schizophrenia or bipolar disorder. Refer to a psychiatrist. A substantial number of people with cannabis or methamphetamine psychosis go on to develop a long-term psychosis, and this risk is higher if they use again.',
+          'Brief advice and counselling: explain that the drug caused the illness, that using it again can bring it back, and that stopping is the best treatment. Use a non-judgmental approach and agree the next small step. Refer for addiction treatment and counselling, e.g. the Federal Neuro-Psychiatric Hospital, Yaba, or the nearest neuropsychiatric hospital or drug treatment centre.',
+          'Educate the family: how to recognise early signs (poor sleep, suspicion, talking to self), to bring the patient back early, to keep medicines safe and to avoid blame. Treat depression and anxiety, and screen for HIV, hepatitis B and C where there was injecting or risky behaviour.',
+          'Follow up within 1 week of discharge and then monthly for at least 6 months. Do a suicide risk assessment before every discharge.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Always check RBS, temperature and vital signs before calling it a psychiatric problem. Missing hypoglycaemia, infection, head injury or withdrawal can kill.',
+          'Fever, stiffness, a high CK and confusion after an antipsychotic is neuroleptic malignant syndrome. Stop the antipsychotic, cool, give fluids and call the senior doctor at once. Fever with sweating, tremor, clonus and diarrhoea may be serotonin syndrome (tramadol, with other drugs).',
+          'Avoid Chlorpromazine in stimulant, alcohol-withdrawal and tramadol patients (fits, low BP). Avoid giving antipsychotics alone in alcohol withdrawal. Never use I.V Haloperidol unless the doctor orders it with ECG monitoring.',
+          'Pregnancy, children and the elderly need the doctor to choose the drug and the dose. Use the lowest dose that works.',
+          'Do not discharge a patient who is still psychotic, still intoxicated or at risk. Document everything, including the reason for any restraint or forced medicine.',
+          'Doses here are adult doses unless stated. Confirm every dose and route with the prescriber before giving.',
         ],
       },
     ],
