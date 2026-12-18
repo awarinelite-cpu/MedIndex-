@@ -1000,6 +1000,96 @@ export const TREATMENT_PROTOCOLS = [
     ]
   },
   {
+    id: 'sickle-cell-routine-care',
+    title: 'Sickle Cell Disease: Routine Care',
+    heading: 'Protocol for the routine (steady-state) care of Sickle Cell Disease',
+    short: 'Hydroxyurea, folic acid, penicillin, vaccines, malaria prophylaxis, screening',
+    category: 'Haematology',
+    color: '#be123c',
+    by: [],
+    source: 'Based on NHLBI (2014) and British Society for Haematology sickle cell guidance, adapted for Nigeria. It was NOT transcribed from a 68 NARH protocol sheet. Doses are for adults unless stated; children need weight-based doses. Have the consultant sign off before it is treated as a facility protocol. For an acute painful crisis, use the Sickle Cell Crisis protocol. Quick-reference aid only; confirm with the prescriber before giving.',
+    sections: [
+      {
+        style: 'bullets',
+        title: 'Know the patient',
+        items: [
+          { label: 'Genotype:', text: 'HbSS (sickle cell anaemia) is the most severe. HbSC and HbS-beta thalassaemia are usually milder. Confirm with Hb electrophoresis and record it in the folder.' },
+          { label: 'Baseline Hb:', text: 'record the usual Hb (HbSS is often 6–9 g/dL) and the usual SpO₂. Every acute illness is judged against these.' },
+          { label: 'Review schedule:', text: 'infants and children every 3 months in the first years, then every 6 months. Adults at least every 6–12 months, more often if on hydroxyurea or after a complication.' },
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Daily medicines',
+        items: [
+          'Folic acid 5 mg once daily for life (children 1–5 mg daily by age).',
+          'Penicillin V prophylaxis for children from 2–3 months until age 5: 125 mg twice daily up to age 3, then 250 mg twice daily. Use Erythromycin if allergic.',
+          'Malaria prophylaxis for life in Nigeria, because malaria is a common trigger of crisis and severe anaemia. Use a locally recommended regimen (e.g. Proguanil daily, dose by age and weight, or the regimen the haematologist prefers). Do not skip it. Treat any fever as malaria until a test says otherwise.',
+          'HYDROXYUREA (the main disease-modifying drug). Offer to all children from 9 months and adults with HbSS or HbS-beta⁰ thalassaemia, and to others with frequent crises, acute chest syndrome, stroke or severe anaemia. Start at 15 mg/kg/day in adults (20 mg/kg/day in children) as a single daily dose, and increase by 5 mg/kg/day every 8–12 weeks to the maximum tolerated dose, up to 35 mg/kg/day.',
+          'Monitor hydroxyurea: FBC with reticulocytes every 4 weeks while adjusting the dose, then every 2–3 months. HOLD and recheck in 1 week if neutrophils < 2.0 × 10⁹/L, platelets < 80 × 10⁹/L, or Hb < 4.5 g/dL. Restart at a lower dose once recovered. A rising HbF and MCV shows that it is working.',
+          'Hydroxyurea safety: it must NOT be used in pregnancy or when trying to conceive (stop it for at least 3 months before conception, for men and women). Advise reliable contraception. Teach the patient to take it every day and to keep up the clinic visits.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Vaccines',
+        start: 7,
+        items: [
+          'Pneumococcal: PCV13 series, then PPSV23 from age 2 with a booster 5 years later. These patients have no working spleen.',
+          'Meningococcal (ACWY, and B where available), Haemophilus influenzae type b (Hib), and Hepatitis B if not immune.',
+          'Yearly influenza vaccine from 6 months. Keep the routine childhood schedule (including measles, rotavirus and typhoid where offered) up to date.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Screening and monitoring',
+        start: 10,
+        items: [
+          'Stroke: transcranial Doppler (TCD) once a year for children with HbSS from age 2 to 16, where available. A raised velocity needs regular transfusion, so refer to the haematologist.',
+          'Eyes: dilated eye exam yearly from age 10 for retinopathy.',
+          'Kidneys: urine albumin and creatinine yearly from age 10 and BP at every visit. Start an ACE inhibitor (e.g. Lisinopril) if there is persistent albuminuria, as the doctor orders.',
+          'Lungs and heart: ask about snoring, breathlessness and exercise tolerance. Refer for echocardiography if SpO₂ is persistently low or there are symptoms of pulmonary hypertension.',
+          'Hips and joints: ask about hip or shoulder pain that is persistent (avascular necrosis). Refer for X-ray or MRI and orthopaedic review.',
+          'Iron: check serum ferritin yearly in patients on regular transfusion. Treat iron overload with a chelator under haematology care. Do not give iron tablets unless iron deficiency is proven.',
+          'Growth and puberty in children, school performance, mood and sleep. Refer for support if the patient is struggling.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Prevent crises: advice for the patient and family',
+        start: 17,
+        items: [
+          'Drink plenty of fluids every day (adults about 3 litres, more in hot weather, exercise or illness). Avoid dehydration, extreme cold, high altitude and over-exertion.',
+          'Treat any fever of 38.5 °C or above, chest pain, severe pain that tablets do not control, weakness of an arm or leg, difficulty speaking, a painful erection lasting over 4 hrs, a swollen painful belly, or sudden paleness as an emergency. Go to the hospital at once.',
+          'Start Paracetamol and fluids at home for mild pain, and go to the hospital if it is not controlled in a few hours. Keep a card with the genotype, usual Hb, medicines and the doctor\'s number.',
+          'Avoid alcohol and smoking. Eat a good diet. Avoid infections: wash hands, use treated bed nets, and keep vaccines up to date.',
+          'Genetic counselling: offer genotype testing for partners before marriage and for the family. Two carriers (AS) can have a child with sickle cell disease.',
+        ],
+      },
+      {
+        style: 'numbered',
+        title: 'Special situations',
+        start: 22,
+        items: [
+          'PREGNANCY: high risk. Refer to the obstetrician and haematologist from the first visit. Stop Hydroxyurea and any ACE inhibitor, continue Folic acid 5 mg daily and malaria prophylaxis, and give low-dose Aspirin 75 mg daily from 12 weeks if the doctor advises. Expect more frequent crises. Plan delivery in a facility with blood available.',
+          'SURGERY or general anaesthesia: tell the anaesthetist. Admit early, hydrate (do not starve for long), keep the patient warm, give oxygen, treat pain well, and transfuse to an Hb of about 10 g/dL beforehand if the doctor orders. Mobilise early and give incentive spirometry.',
+          'LEG ULCERS: keep clean and dressed, elevate the leg, treat infection, and refer for wound care.',
+          'BLOOD TRANSFUSION: give only when needed (see the Sickle Cell Crisis protocol). Use matched blood (Rhesus and Kell) where available and record any reaction.',
+        ],
+      },
+      {
+        style: 'notes',
+        title: 'NB',
+        items: [
+          'Children with sickle cell disease and fever of 38.5 °C or above need urgent review and antibiotics. Their risk of sepsis is high.',
+          'Splenic sequestration in a child (sudden big spleen, paleness, weakness) is an emergency. Alert the senior doctor and prepare blood.',
+          'Doses here are adult doses unless stated. Children need weight-based doses from the paediatrician or haematologist.',
+          'Avoid pethidine for repeated pain (seizure risk). Use the Sickle Cell Crisis protocol for pain management.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'upper-gi-bleed',
     title: 'Upper GI Bleed',
     heading: 'Protocol for managing Upper Gastrointestinal Bleeding',
