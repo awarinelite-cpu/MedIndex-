@@ -2077,6 +2077,29 @@ function gSearchUrl(drug, topic, images = false) {
   return `https://www.google.com/search?${images ? 'tbm=isch&' : ''}q=${encodeURIComponent(q)}`;
 }
 
+// Google Images search covering EVERY form of the drug (tablet, injection, syrup...),
+// not just tablets. Forms are read from the drug's own strength / dose / route text; if
+// fewer than two are found, all the common forms are searched.
+const FORM_WORDS = [
+  ['tablet',      /\b(tab|tabs|tablet|tablets|caplet)\b/i],
+  ['capsule',     /\b(cap|caps|capsule|capsules|sprinkle)\b/i],
+  ['injection',   /\b(inj|injection|injectable|ampoule|ampule|vial|iv|im|intravenous|intramuscular|subcutaneous|powder for (solution|injection))\b/i],
+  ['syrup',       /\b(syrup|elixir|oral solution|oral suspension|suspension|susp|liquid|drops?)\b/i],
+  ['infusion',    /\b(infusion|iv bag|premix)\b/i],
+  ['cream',       /\b(cream|ointment|gel|lotion|topical)\b/i],
+  ['inhaler',     /\b(inhaler|inhalation|nebuli[sz]er|nebules?)\b/i],
+  ['suppository', /\b(suppository|suppositories|pessary|rectal)\b/i],
+  ['eye drops',   /\b(eye drops?|ophthalmic|ear drops?|otic)\b/i],
+  ['patch',       /\b(patch|transdermal)\b/i],
+];
+const ALL_COMMON_FORMS = ['tablet', 'capsule', 'injection ampoule vial', 'syrup suspension', 'cream ointment', 'inhaler'];
+export function allFormsImageQuery(drug) {
+  const text = [drug?.strength, drug?.adult_dose, drug?.child_dose, drug?.route, drug?.dosage_form, drug?.brand_names].filter(Boolean).join(' ');
+  const found = FORM_WORDS.filter(([, re]) => re.test(text)).map(([name]) => (name === 'injection' ? 'injection ampoule vial' : name));
+  const forms = found.length >= 2 ? found : ALL_COMMON_FORMS;
+  return `${forms.join(' OR ')} pack`;
+}
+
 // Centered pop-up that holds the full content behind any tapped row or tile.
 function Sheet({ title, onClose, children, googleUrl }) {
   useEffect(() => {
@@ -2755,7 +2778,7 @@ export default function DrugDetailPage() {
 
       {/* Sheets: full content behind each row / tile */}
       {sheet === 'images' && (
-        <Sheet title="Pictures" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, 'tablet capsule pack', true)}>
+        <Sheet title="Pictures" onClose={() => setSheet(null)} googleUrl={gSearchUrl(drug, allFormsImageQuery(drug), true)}>
           <DrugImageCard drug={drug} />
         </Sheet>
       )}
