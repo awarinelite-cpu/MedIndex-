@@ -517,6 +517,7 @@ export function findLocalIncompatibles(primary, allDrugs) {
   (allDrugs || []).forEach(d => {
     if (!d || d.id === primary.id || !d.generic_name) return;
     if (norm(d.generic_name) === norm(primary.generic_name)) return;
+    if (isNonDrugRecord(d)) return; // treatments like "Stem Cell Therapy" are not drugs
     const r = analyzePair(primary, d);
     if (r.severity === 'contraindicated' || r.severity === 'monitor') {
       rows.push({ ...r, _score: RANK[r.severity] * 10 + Math.min(r.evidence.length, 5) });
@@ -603,6 +604,19 @@ function clausesOf(text) {
   return text.split(/[,;()]/).map(c => c.trim()).filter(c => c.length >= 6);
 }
 
+// Records and AI rows that are treatments, not drugs ("Estrogen Therapy",
+// "Stem Cell Therapy", "Symptom Relief", "Physical therapy"...). They must never
+// be offered as a combination PARTNER drug. Their first word ("therapy") was also
+// being used as a search term, so they matched any text that said "physical therapy".
+const NON_DRUG_NAME = /\b(therapy|therapies|relief|measures?|surgery|surgical|exercises?|rehabilitation|physiotherapy|counsel+ing|lifestyle|diet(ary)?|radiation|transplant(ation)?|procedure|replacement|management|rest)\b/i;
+export function isNonDrugRecord(drugOrName) {
+  if (!drugOrName) return true;
+  if (typeof drugOrName === 'string') return NON_DRUG_NAME.test(drugOrName);
+  if (drugOrName.is_combination_therapy) return true;
+  if (/combination therapy/i.test(String(drugOrName.drug_class || ''))) return true;
+  return NON_DRUG_NAME.test(String(drugOrName.generic_name || ''));
+}
+
 /**
  * Partners that `primary`'s stored text (or the partner's own) describes as
  * used together with it. Only clean pairings are listed: anything the
@@ -631,7 +645,8 @@ export function findLocalCombinations(primary, allDrugs) {
   };
 
   const others = (allDrugs || []).filter(d =>
-    d && d.id !== primary.id && d.generic_name && norm(d.generic_name) !== norm(primary.generic_name));
+    d && d.id !== primary.id && d.generic_name && norm(d.generic_name) !== norm(primary.generic_name)
+    && !isNonDrugRecord(d));
   const otherProfiles = others.map(d => profileOf(d));
 
   // A. Primary's own text names a partner (by name, or by class in the same clause as a combination cue)

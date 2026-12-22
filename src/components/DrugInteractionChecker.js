@@ -5,7 +5,7 @@ import { fetchAiDrugText, saveAiDrugToDatabase, isDrugComplete, getMissingGroups
 import { parseAiDrugDetail } from '../utils/parseAiDrugDetail';
 import { apiUrl } from '../config/apiBase';
 import {
-  analyzePair, findLocalIncompatibles, findLocalCombinations,
+  analyzePair, findLocalIncompatibles, findLocalCombinations, isNonDrugRecord,
   mergePairResults, mergeLists,
 } from '../utils/localDrugInteractions';
 import { splitIntoBullets, justifyStyle } from '../utils/bulletText';
@@ -760,7 +760,10 @@ function IncompatibleDrugsPanel({ drug, allDrugs }) {
 function CombinationTherapyPanel({ drug, allDrugs }) {
   const { providerId, provider } = useAiProvider();
   const { state, list, aiState, aiError, localCount, run } = useListLookup({
-    localFn: findLocalCombinations, aiFn: fetchSynergyDrugsList, drug, allDrugs, providerId,
+    localFn: findLocalCombinations,
+    // Only real drugs: drop treatments such as "physical therapy" if the AI returns them.
+    aiFn: async (d, pid) => (await fetchSynergyDrugsList(d, pid)).filter(r => !isNonDrugRecord(r.drug)),
+    drug, allDrugs, providerId,
   });
   const [openResult, setOpenResult] = useState(null);
 
