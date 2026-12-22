@@ -9,6 +9,7 @@ import {
   mergePairResults, mergeLists,
 } from '../utils/localDrugInteractions';
 import { splitIntoBullets, justifyStyle } from '../utils/bulletText';
+import CombinationGoogleEntry from './CombinationGoogleEntry';
 
 // Where a result came from — shown as a small badge so users can tell
 // database-backed findings from AI suggestions.
@@ -16,6 +17,7 @@ const SOURCE_BADGE = {
   database: { label: 'System data', color: '#1E40AF', bg: '#DBEAFE' },
   both:     { label: 'System data + AI', color: '#065F46', bg: '#D1FAE5' },
   ai:       { label: 'AI', color: '#4B5563', bg: '#E5E7EB' },
+  google:   { label: 'Google', color: '#9A3412', bg: '#FFEDD5' },
 };
 function SourceBadge({ source }) {
   const b = SOURCE_BADGE[source];
@@ -767,6 +769,28 @@ function CombinationTherapyPanel({ drug, allDrugs }) {
   });
   const [openResult, setOpenResult] = useState(null);
 
+  // Partners an admin saved from Google (drug.combination_partners) always come
+  // first: they are hand-picked, so they lead the list ahead of system/AI rows.
+  const [justAdded, setJustAdded] = useState([]);
+  const googleRows = useMemo(() => {
+    const all = [...(Array.isArray(drug.combination_partners) ? drug.combination_partners : []), ...justAdded];
+    const seen = new Set();
+    return all.filter(p => {
+      const k = String(p.name || '').toLowerCase().trim();
+      if (!k || seen.has(k)) return false;
+      seen.add(k); return true;
+    }).map(p => ({
+      drug: p.name, source: 'google',
+      indication: p.note || 'Saved from a Google search',
+      clinicalReason: p.note ? `Saved from Google: ${p.note}` : 'Added from a Google search by an admin.',
+      dosage: null, frequency: null, duration: null, cautionNote: null, evidence: [],
+    }));
+  }, [drug.combination_partners, justAdded]);
+  const shownList = useMemo(() => {
+    const names = new Set(googleRows.map(r => r.drug.toLowerCase().trim()));
+    return [...googleRows, ...list.filter(r => !names.has(String(r.drug || '').toLowerCase().trim()))];
+  }, [googleRows, list]);
+
   return (
     <div className="section-card p-5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -808,7 +832,7 @@ function CombinationTherapyPanel({ drug, allDrugs }) {
 
       {state === 'done' && (
         <>
-          {list.length === 0 ? (
+          {shownList.length === 0 ? (
             aiState === 'loading' ? null : (
               <p className="text-sm text-drug-muted mt-3">
                 {aiState === 'error'
@@ -818,7 +842,7 @@ function CombinationTherapyPanel({ drug, allDrugs }) {
             )
           ) : (
             <div className="mt-3 divide-y divide-drug-border border border-drug-border rounded-xl overflow-hidden">
-              {list.map((r, i) => (
+              {shownList.map((r, i) => (
                 <button
                   key={`${r.drug}-${i}`}
                   onClick={() => setOpenResult(r)}
@@ -847,13 +871,15 @@ function CombinationTherapyPanel({ drug, allDrugs }) {
 
           <AiStatusLine aiState={aiState} aiError={aiError} localCount={localCount} onRetry={run} />
 
-          {list.length > 0 && (
+          {shownList.length > 0 && (
             <p className="text-xs text-drug-muted mt-3">
               Tap any drug for the indication, rationale and the exact lines from the drug records. Always verify against current prescribing information.
             </p>
           )}
         </>
       )}
+
+      <CombinationGoogleEntry drug={drug} onSaved={added => setJustAdded(a => [...a, ...added])} />
 
       {openResult && (
         <CombinationModal result={openResult} onClose={() => setOpenResult(null)} />

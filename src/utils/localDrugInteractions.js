@@ -193,6 +193,24 @@ function buildNameTerms(drug) {
   return [...terms];
 }
 
+// STRICT terms for combination partners: only the full generic name, each part of a
+// "A/B" or "A + B" combination, the bracketed name, and brand names. Unlike
+// buildNameTerms there is NO first-word fallback, which is what let a record such as
+// "Mechanical Ventilation Support" match "acute mechanical low back pain".
+function buildStrictNameTerms(drug) {
+  const generic = String(drug.generic_name || '');
+  const raw = [generic, generic.replace(/\(.*?\)/g, ' ')];
+  (generic.match(/\(([^)]+)\)/g) || []).forEach(m => raw.push(m.replace(/[()]/g, '')));
+  generic.replace(/\(.*?\)/g, ' ').split(/[/+]/).forEach(part => raw.push(part));
+  String(drug.brand_names || '').split(/[,;/]/).forEach(b => raw.push(b));
+  const terms = new Set();
+  raw.forEach(r => {
+    const t = r.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (t.length >= 5 && !/^\d/.test(t)) terms.add(t);
+  });
+  return [...terms];
+}
+
 function buildNameRegexes(terms) {
   return terms.map(t => new RegExp('(^|[^a-z0-9])' + esc(t) + 's?(?![a-z0-9])', 'i'));
 }
@@ -254,6 +272,7 @@ function buildProfile(drug) {
     sections,
     nameTerms,
     nameRegexes: buildNameRegexes(nameTerms),
+    strictRegexes: buildNameRegexes(buildStrictNameTerms(drug)),
     classText,
     classPhrases,
     memberOf,
@@ -608,7 +627,7 @@ function clausesOf(text) {
 // "Stem Cell Therapy", "Symptom Relief", "Physical therapy"...). They must never
 // be offered as a combination PARTNER drug. Their first word ("therapy") was also
 // being used as a search term, so they matched any text that said "physical therapy".
-const NON_DRUG_NAME = /\b(therapy|therapies|relief|measures?|surgery|surgical|exercises?|rehabilitation|physiotherapy|counsel+ing|lifestyle|diet(ary)?|radiation|transplant(ation)?|procedure|replacement|management|rest)\b/i;
+const NON_DRUG_NAME = /\b(therapy|therapies|relief|measures?|surgery|surgical|exercises?|rehabilitation|physiotherapy|counsel+ing|lifestyle|diet(ary)?|radiation|transplant(ation)?|procedure|replacement|management|rest|support|dressing|ventilation|potential|effects?|interactions?)\b/i;
 export function isNonDrugRecord(drugOrName) {
   if (!drugOrName) return true;
   if (typeof drugOrName === 'string') return NON_DRUG_NAME.test(drugOrName);
@@ -657,7 +676,7 @@ export function findLocalCombinations(primary, allDrugs) {
       if (!sentenceHasCue && !clauseHasCue) return;
       let classAdds = 0;
       otherProfiles.forEach(Q => {
-        if (Q.nameRegexes.some(re => re.test(clause))) {
+        if (Q.strictRegexes.some(re => re.test(clause))) {
           add(Q.drug, clause, s.section, primary.generic_name, null);
           return;
         }
@@ -679,7 +698,7 @@ export function findLocalCombinations(primary, allDrugs) {
     comboSentences(Q).forEach(s => {
       if (!COMBO_CUE.test(s.text)) return;
       clausesOf(s.text).forEach(clause => {
-        if (P.nameRegexes.some(re => re.test(clause))) add(Q.drug, clause, s.section, Q.drug.generic_name, null);
+        if (P.strictRegexes.some(re => re.test(clause))) add(Q.drug, clause, s.section, Q.drug.generic_name, null);
       });
     });
   });
