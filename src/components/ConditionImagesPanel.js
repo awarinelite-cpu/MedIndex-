@@ -3,6 +3,7 @@ import { ImageIcon, ClipboardList, Info, Loader2, Trash2, Upload, ChevronLeft, C
 import { useAuth } from '../context/AuthContext';
 import { uploadClipboardImageToImgChest, uploadImageToImgChest } from '../utils/generateDrugImage';
 import PasteZone from './PasteZone';
+import GoogleIcon from './icons/GoogleIcon';
 import { imagesFromPasteEvent, imagesFromClipboardApi, ONE_PICTURE_NOTE } from '../utils/clipboardImages';
 import { addConditionImageUrls, deleteConditionImage } from '../hooks/useConditionClinicalInfo';
 
@@ -13,6 +14,13 @@ export const BLEND_MASK = {
   WebkitMaskComposite: 'source-in',
   maskComposite: 'intersect',
 };
+
+// Google Images search for the best picture of a condition: large images, medical
+// illustration style (clear diagram / anatomy view that works as a hero picture).
+export function googleConditionImageUrl(label) {
+  const q = `${label} medical illustration diagram`;
+  return `https://www.google.com/search?tbm=isch&tbs=isz:l&q=${encodeURIComponent(q)}`;
+}
 
 /* ── Condition picture gallery (swipe to view more than one picture) ───── */
 function ConditionImageGallery({ images, altBase, fullWidth = false, framed = false }) {
@@ -246,7 +254,17 @@ export default function ConditionImagesPanel({ condition, images, onAddUrls, onD
       )}
 
       {isAdmin && hero && (
-        <div className="flex justify-end">
+        <div className="flex justify-end items-center gap-2">
+          <a
+            href={googleConditionImageUrl(condition.label)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Search Google Images for ${condition.label}`}
+            title={`Find the best picture of ${condition.label} on Google`}
+            className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-violet-300 bg-white shadow-sm"
+          >
+            <GoogleIcon className="w-4 h-4" />
+          </a>
           <button
             type="button"
             onClick={() => setToolsOpen(o => !o)}
@@ -276,6 +294,18 @@ export default function ConditionImagesPanel({ condition, images, onAddUrls, onD
             <Upload className="w-5 h-5" /> Upload Photo(s)
             <input type="file" accept="image/*" multiple className="hidden" onChange={handleFilesSelected} disabled={uploading} />
           </label>
+          {!hero && (
+            <a
+              href={googleConditionImageUrl(condition.label)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Search Google Images for ${condition.label}`}
+              title={`Find the best picture of ${condition.label} on Google`}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-violet-300 bg-white shadow-sm"
+            >
+              <GoogleIcon className="w-5 h-5" />
+            </a>
+          )}
         </div>
       )}
 
