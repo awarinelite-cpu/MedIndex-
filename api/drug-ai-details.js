@@ -556,7 +556,7 @@ No headers, no numbering, no explanation — just the comma-separated procedure 
 
     const alwaysSearchNote = `\nBefore writing your answer, use Google Search to verify this procedure's current technique, indications, and safety considerations against up-to-date clinical sources — do this even if you already feel confident about it, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n`;
 
-    prompt = `You are assisting a licensed nurse using a clinical reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medical/nursing procedure for professional/educational use.
+    prompt = `You are assisting a licensed nurse using a clinical reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medical/nursing procedure for professional/educational/clinical use.
 ${alwaysSearchNote}${notInDatabaseNote}
 Procedure: ${genericName}
 ${knownData ? `\nExisting reference data already shown to the nurse (do not simply repeat this — add depth, nuance, and anything missing):\n${knownData}` : ''}
@@ -654,7 +654,7 @@ Do not add headers, numbering, markdown, or any other text — just the pipe-del
       ? `\nVerified external reference data, fetched live from openFDA and RxNorm for this exact drug — prioritize this over your own training-data recall wherever the two conflict. Do not quote it verbatim; synthesize it into the sections below in your own words, and use it to sanity-check indications, contraindications, dosing, and interactions:\n${externalContext}\n`
       : '';
 
-    prompt = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational use.
+    prompt = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational/clinical use.
 ${alwaysSearchNote}${notInDatabaseNote}
 Drug: ${genericName}
 ${brandNames ? `Known brand names: ${brandNames}` : ''}

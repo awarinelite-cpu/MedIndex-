@@ -104,7 +104,7 @@ export function buildKnownDrugData(drug, perField = 250, total = 2500, excludeKe
 }
 
 function nursingActionGoogleUrl(drugName, drugClass, brandNames, knownData) {
-  const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational use.\n\n`
+  const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational/clinical use.\n\n`
     + `Before writing your answer, use Google Search to verify this drug's current indications, dosing, contraindications, and interactions against up-to-date sources - do this even if you already feel confident about the drug, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n\n`
     + `Drug: ${drugName}\n${brandNames ? `Known brand names: ${brandNames}\n` : ''}${drugClass ? `Drug class: ${drugClass}\n` : ''}\n`
     + (knownData ? `Existing reference data already shown to the nurse (do not simply repeat this - add depth, nuance, and anything missing):\n${knownData}\n\n` : '')
@@ -127,7 +127,7 @@ export function googleDrugInfoUrl(drugName, tabId = 'overview', drugClass = '', 
   const overviewRule = headers.some(h => /^overview$/i.test(h))
     ? `Under Overview write ONE paragraph in exactly this pattern: "${drugName} is a prescription medication primarily used to treat <main indication> in <patient population>. It belongs to the class of <drug class (ABBREVIATION)>, which work by <plain-language mechanism>. ${drugName} is the generic name for medications previously marketed as <brand names>." (say "over-the-counter medication" if it is OTC). Example: "Vardenafil is a prescription medication primarily used to treat erectile dysfunction (ED) in adult men. It belongs to the class of phosphodiesterase type 5 (PDE5) inhibitors, which work by increasing blood flow to the penis, facilitating the achievement and maintenance of an erection during sexual stimulation. Vardenafil is the generic name for medications previously marketed as Levitra and Staxyn." Never start the Overview with pharmacologic action, mechanism or class, and do not use "Generic Name:/Drug Class:/Mechanism of Action:" labels.\n\n`
     : '';
-  const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational use.\n\n`
+  const q = `You are assisting a licensed nurse using a clinical drug reference app in Nigeria. Provide extensive, well-organized clinical reference information about the following medication for professional/educational/clinical use.\n\n`
     + `Before writing your answer, use Google Search to verify this drug's ${headers.join(', ').toLowerCase()} against up-to-date sources - do this even if you already feel confident about the drug, since training data can be outdated or subtly wrong. Reach your conclusions from what the search turns up, not from recall alone.\n\n`
     + `Drug: ${drugName}\n${brandNames ? `Known brand names: ${brandNames}\n` : ''}${drugClass ? `Drug class: ${drugClass}\n` : ''}\n`
     + `Write ONLY the following sections, using clear markdown headers (##) with exactly these names, in this order:\n${headerList}\n\n`
