@@ -7,6 +7,13 @@ const FONTS = [
   ['Easy read', "'Atkinson Hyperlegible', sans-serif"],
   ['Rounded', "'Nunito', sans-serif"],
   ['Classic', "'Lora', serif"],
+  ['Friendly', "'Patrick Hand', cursive"],
+  ['Notebook', "'Caveat', cursive"],
+  ['Comic', "'Comic Neue', cursive"],
+  ['Modern', "'Poppins', sans-serif"],
+  ['Familiar', "'Roboto', sans-serif"],
+  ['Open', "'Open Sans', sans-serif"],
+  ['Bookish', "'Merriweather', serif"],
 ];
 const KEY = 'medindex-font';
 
