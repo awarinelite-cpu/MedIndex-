@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Shield, Upload, LayoutDashboard, Download, X, RefreshCw, LogOut, Users, Image as ImageIcon, Sun, Moon, ClipboardCheck, Sparkles, Menu, ArrowLeft, Bell, User } from 'lucide-react';
+import FontSwitcher from './FontSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDrugs } from '../hooks/useDrugs';
@@ -158,6 +159,7 @@ export default function AdminLayout({ children }) {
           </Link>
         </div>
         <div className="mi-header-actions">
+          <FontSwitcher className="mi-theme" />
           <button
             type="button"
             className="mi-theme"

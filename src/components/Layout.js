@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Pill, Search, X, Home, Grid3X3, Download, RefreshCw, FlaskConical, Calculator, LogOut, User, Sun, Moon, Bell, ClipboardList, Heart, Bookmark, ShieldAlert, Menu } from 'lucide-react';
+import FontSwitcher from './FontSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useDrugs } from '../hooks/useDrugs';
@@ -197,6 +198,7 @@ export default function Layout({ children }) {
           </Link>
         </div>
         <div className="mi-header-actions">
+          <FontSwitcher className="mi-theme" />
           <button
             type="button"
             className="mi-theme"
