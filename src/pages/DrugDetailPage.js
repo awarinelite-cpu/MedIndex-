@@ -1992,8 +1992,8 @@ function InfoRow({ icon: Icon, color, title, preview, onClick }) {
   return (
     <div
       {...tap(onClick)}
-      className="cursor-pointer w-full flex items-start gap-3 text-left bg-white border border-primary-100 rounded-[10px] px-3 py-2 shadow-sm hover:bg-primary-50/50 transition-colors"
-      style={{ borderLeft: `5px solid ${color}` }}
+      className="hm-card cursor-pointer w-full flex items-start gap-3 text-left bg-white px-3.5 py-3"
+      style={{ '--c': color }}
     >
       <span className="w-10 h-10 mt-0.5 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: `${color}1A` }}>
         <Icon className="w-6 h-6 accent-text" style={{ '--accent-c': color }} />
@@ -2530,9 +2530,9 @@ export default function DrugDetailPage() {
   );
 
   return (
-    <div className="max-w-3xl lg:max-w-6xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-6">
+    <div className="hm max-w-3xl lg:max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-6">
       {/* Top bar */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-[10px] text-white mb-3" style={{ background: NAVY }}>
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5 hm-bar rounded-[10px] text-white mb-3" style={{ background: NAVY }}>
         <button
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))}
           className="inline-flex items-center gap-1 text-sm font-semibold px-1 py-1.5 rounded-full hover:bg-white/10 transition-colors"
@@ -2552,11 +2552,11 @@ export default function DrugDetailPage() {
       {/* Hero */}
       <div ref={heroRef} className="flex gap-3 mb-3">
         <div className="w-[44%] max-w-[280px] lg:w-[36%] lg:max-w-[360px] flex-shrink-0 self-start flex flex-col gap-2">
-          <DrugHeroImage drug={drug} onOpen={() => setSheet('images')} />
+          <div className="hm-photo"><DrugHeroImage drug={drug} onOpen={() => setSheet('images')} /></div>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
-            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
+            <h1 className="hm-name text-2xl sm:text-4xl font-extrabold leading-tight break-words" style={{ color: 'var(--navy-text)' }}>{drug.generic_name}</h1>
             <EditDrugNameButton drug={drug} onSaved={handleSectionFilled} />
             <span className={`inline-flex items-center gap-1 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-full ${
               drug.prescription_status === 'Controlled' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
@@ -2645,7 +2645,7 @@ export default function DrugDetailPage() {
           <FavouriteHeart item={{ type: 'drug', refId: drug.id, name: drug.generic_name, subtitle: getDisplayDrugClass(drug) }} />
         </div>
       )}
-      <div className="flex gap-1 rounded-full border border-primary-100 bg-primary-50/70 p-1 overflow-x-auto shadow-sm" style={{ scrollbarWidth: 'none' }}>
+      <div className="hm-tabs flex gap-2 py-1 px-0.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
         {TABS.map(tab => (
           <button
             key={tab.id}

@@ -2395,3 +2395,17 @@ button.mi-recent-row.mi-cond-card { width: 100%; text-align: left; cursor: point
 .dark .ess-head { border-left-color: var(--cd); background: color-mix(in srgb, var(--cd) 14%, #0b1220); color: var(--cd); }
 .dark .ess-head-num, .dark .ess-head-count { background: var(--cd); color: #0b1220; }
 @media (min-width: 768px) { .ess-head-title { font-size: 26px; } }
+
+/* Handmade look: drug profile page */
+.hm { --ink:#173264; background-image:radial-gradient(rgba(100,130,180,.28) 1px,transparent 1px); background-size:18px 18px; }
+.dark .hm { --ink:#9db6e8; }
+.hm-name, .hm-card .text-base, .hm-tabs button, .hm-bar { font-family:Kalam,cursive; }
+.hm-bar, .hm-card { border-radius:18px 24px 16px 26px / 24px 16px 26px 18px !important; }
+.hm-name { text-decoration:underline; text-decoration-color:#e0a328; text-decoration-thickness:4px; text-underline-offset:7px; }
+.hm-photo { position:relative; transform:rotate(-1.5deg); }
+.hm-photo::before, .hm-photo::after { content:""; position:absolute; top:-6px; width:52px; height:18px; background:rgba(242,196,77,.7); z-index:2; pointer-events:none; }
+.hm-photo::before { left:-12px; transform:rotate(-35deg); }
+.hm-photo::after { right:-12px; transform:rotate(35deg); }
+.hm-card { border:2px solid var(--ink); box-shadow:4px 5px 0 color-mix(in srgb,var(--c) 22%,transparent); transform:rotate(-.3deg); }
+.hm-card:nth-of-type(even) { transform:rotate(.3deg); }
+.hm-tabs button { border:2px solid var(--ink); border-radius:18px 24px 16px 26px / 24px 16px 26px 18px !important; font-weight:700; }
