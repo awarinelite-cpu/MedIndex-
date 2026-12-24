@@ -78,7 +78,7 @@ function describeDrug(drug) {
 function greeting(name) {
   const h = new Date().getHours();
   const hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  return name ? `${hello}, ${name},` : `${hello},`;
+  return name ? `${hello}, ${name}` : `${hello},`;
 }
 
 // Name shown in the greeting: the profile name, else the part of the email before
