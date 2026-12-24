@@ -75,11 +75,19 @@ function describeDrug(drug) {
   };
 }
 
-function greeting() {
+function greeting(name) {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning,';
-  if (h < 17) return 'Good afternoon,';
-  return 'Good evening,';
+  const hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  return name ? `${hello}, ${name},` : `${hello},`;
+}
+
+// Name shown in the greeting: the profile name, else the part of the email before
+// the "@" (tidied up: "nurse.elite_1" -> "Nurse Elite"). Empty for signed-out visitors.
+function greetingName(user) {
+  const dn = String(user?.displayName || '').trim();
+  if (dn) return dn;
+  const local = String(user?.email || '').split('@')[0].replace(/[._-]+/g, ' ').replace(/\d+/g, '').trim();
+  return local ? local.replace(/\b\w/g, c => c.toUpperCase()) : '';
 }
 
 
@@ -292,7 +300,7 @@ export default function HomePage() {
 
         {/* Greeting */}
         <section className="mi-greet">
-          <span className="mi-greet-hello">{greeting()}</span>
+          <span className="mi-greet-hello" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{greeting(greetingName(user))}</span>
           <h1>Welcome to MedIndex!</h1>
           <svg className="mi-greet-swoosh" viewBox="0 0 176 14" aria-hidden="true">
             <path d="M3 11 C40 4 100 3 173 5" fill="none" stroke="#f0b734" strokeWidth="3.2" strokeLinecap="round" />
