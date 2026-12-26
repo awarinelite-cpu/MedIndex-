@@ -4,7 +4,7 @@
 // adjusting the roller clamp. Shows how many drops should fall in the chosen window
 // (15 / 30 / 60 s), runs a countdown ring, then beeps + vibrates when time is up.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Timer, Play, RotateCcw, Square, BellRing, Volume2 } from 'lucide-react';
+import { Timer, Play, RotateCcw, Square, BellRing, Volume2, VolumeX } from 'lucide-react';
 
 const WINDOWS = [15, 30, 60];
 const R = 54;
@@ -49,6 +49,39 @@ function makeAlarmWavUrl() {
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 
+// Animated drip chamber: one drop falls every (60 / dropsPerMin) seconds, so it can be
+// held beside the real chamber and compared by eye. Timed from the clock, not frames.
+function DripChamber({ t, dropsPerMin, active }) {
+  const interval = 60 / dropsPerMin;
+  const fd = Math.min(0.4, interval * 0.35);          // seconds a drop spends falling
+  const k = Math.floor(t / interval);
+  const c = t - k * interval;
+  const falling = c < fd;
+  const fp = falling ? c / fd : 0;
+  const sp = falling ? 0 : (c - fd) / (interval - fd); // swell progress 0..1
+  const NOZ = 44, FLOOR = 104;
+  let drop = null;
+  if (falling) {
+    drop = { cy: NOZ + 8 + (FLOOR - NOZ - 14) * fp * fp, rx: 5, ry: 6.5 };
+  } else {
+    const r = 1 + 6 * sp;
+    drop = { cy: NOZ + r, rx: r, ry: r };
+  }
+  const ripple = !falling && c - fd < 0.3 ? (c - fd) / 0.3 : null;
+  return (
+    <svg viewBox="0 0 120 130" className="w-28 h-32" role="img" aria-label="Animated drip chamber">
+      <path d="M52 8 h16 v14 l-4 8 h-8 l-4 -8 z" fill="#cbd5e1" />
+      <path d="M58 30 h4 v10 l-2 4 l-2 -4 z" fill="#94a3b8" />
+      <rect x="30" y="30" width="60" height="90" rx="10" fill="#eff6ff" stroke="#93c5fd" strokeWidth="2.5" />
+      <path d="M31.5 104 Q45 100 60 104 T88.5 104 V110 a8.5 8.5 0 0 1 -8.5 8.5 H40 a8.5 8.5 0 0 1 -8.5 -8.5 z" fill="#60a5fa" opacity="0.85" />
+      {ripple !== null && (
+        <ellipse cx="60" cy="104" rx={4 + 18 * ripple} ry={1 + 2 * ripple} fill="none" stroke="#bfdbfe" strokeWidth="1.5" opacity={1 - ripple} />
+      )}
+      <ellipse cx="60" cy={drop.cy} rx={drop.rx} ry={drop.ry} fill="#3b82f6" opacity={active ? 1 : 0.8} />
+    </svg>
+  );
+}
+
 export default function DropCountTimer({ dropsPerMin }) {
   const [windowSec, setWindowSec] = useState(15);
   const [phase, setPhase] = useState('idle');      // idle | running | done
@@ -59,6 +92,12 @@ export default function DropCountTimer({ dropsPerMin }) {
   const wakeRef = useRef(null);
   const alarmRef = useRef(null);   // <audio> element holding the alarm
   const alarmUrlRef = useRef(null);
+  const dripT0 = useRef(performance.now());   // drip clock origin
+  const [dripT, setDripT] = useState(0);      // seconds since the drip clock started
+  const [tickOn, setTickOn] = useState(false);
+  const tickOnRef = useRef(false);
+  const phaseRef = useRef('idle');
+  const lastDropRef = useRef(0);
 
   const releaseWake = useCallback(() => {
     try { wakeRef.current?.release?.(); } catch { /* ignore */ }
@@ -133,8 +172,45 @@ export default function DropCountTimer({ dropsPerMin }) {
 
   const testSound = () => { unlockSound(); setTimeout(() => { playAlarm(); try { navigator.vibrate?.(200); } catch { /* ignore */ } }, 150); };
 
+  const dropTick = useCallback(() => {
+    try {
+      const ctx = audioRef.current;
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = 1400;
+      gain.gain.setValueAtTime(0.5, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.07);
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => { phaseRef.current = phase; }, [phase]);
+  useEffect(() => { tickOnRef.current = tickOn; }, [tickOn]);
+
+  // Drip animation clock (runs as a gentle preview when idle).
+  useEffect(() => {
+    let raf;
+    const loop = () => {
+      const t = (performance.now() - dripT0.current) / 1000;
+      setDripT(t);
+      const n = Math.floor(t / (60 / dropsPerMin));
+      if (n !== lastDropRef.current) {
+        lastDropRef.current = n;
+        if (tickOnRef.current && phaseRef.current !== 'idle') dropTick();
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [dropsPerMin, dropTick]);
+
+  const toggleTick = () => { unlockSound(); setTickOn(v => !v); };
+
   const reset = useCallback((sec) => {
     stopTick(); releaseWake();
+    dripT0.current = performance.now(); lastDropRef.current = 0;
     setPhase('idle');
     setRemaining(sec ?? windowSec);
   }, [stopTick, releaseWake, windowSec]);
@@ -144,6 +220,7 @@ export default function DropCountTimer({ dropsPerMin }) {
     try { wakeRef.current = await navigator.wakeLock?.request?.('screen'); } catch { wakeRef.current = null; }
 
     stopTick();
+    dripT0.current = performance.now(); lastDropRef.current = 0;
     endRef.current = Date.now() + windowSec * 1000;
     setRemaining(windowSec);
     setPhase('running');
@@ -180,6 +257,7 @@ export default function DropCountTimer({ dropsPerMin }) {
   const shown = phase === 'running' ? Math.ceil(remaining) : phase === 'done' ? 0 : windowSec;
   const fraction = phase === 'idle' ? 1 : Math.max(0, remaining / windowSec);
   const tooFew = target < 2;
+  const dropNo = Math.floor(dripT / secPerDrop) + 1;
 
   return (
     <div className="bg-white border border-drug-border rounded-xl p-5 h-fit text-drug-text">
@@ -234,6 +312,22 @@ export default function DropCountTimer({ dropsPerMin }) {
         </div>
       </div>
 
+      <div className="flex items-center justify-center gap-4 mb-3 rounded-xl bg-primary-50/50 border border-drug-border py-2">
+        <DripChamber t={dripT} dropsPerMin={dropsPerMin} active={phase !== 'idle'} />
+        <div className="text-sm">
+          <div className="text-xs text-drug-muted">{phase === 'idle' ? 'Preview at this rate' : 'Match this drip'}</div>
+          <div className="text-2xl font-extrabold tabular-nums">
+            {phase === 'idle' ? `${oneDecimal(dropsPerMin)}/min` : <>Drop {dropNo}{phase === 'running' && <span className="text-sm font-semibold text-drug-muted"> of ~{Math.round(target)}</span>}</>}
+          </div>
+          <div className="text-xs text-drug-muted">1 drop every {oneDecimal(secPerDrop)} sec</div>
+          {dropsPerMin > 120 && <div className="text-xs text-amber-600 font-semibold">Very fast: drops nearly run together.</div>}
+          <button type="button" onClick={toggleTick} aria-pressed={tickOn}
+            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary-600 underline">
+            {tickOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />} Drop tick {tickOn ? 'on' : 'off'}
+          </button>
+        </div>
+      </div>
+
       <div className="flex gap-2">
         {phase === 'running' ? (
           <button type="button" onClick={() => reset()}
@@ -260,7 +354,7 @@ export default function DropCountTimer({ dropsPerMin }) {
 
       <div aria-live="polite" className="mt-3 text-xs leading-relaxed text-drug-muted">
         {phase === 'done'
-          ? <>Stop counting. You should have seen about <b>{oneDecimal(target)}</b> drops. More? Close the clamp a little. Fewer? Open it a little, then count again.</>
+          ? <>Stop counting; the drip keeps running so you can keep comparing. You should have seen about <b>{oneDecimal(target)}</b> drops. More? Close the clamp a little. Fewer? Open it a little, then count again.</>
           : <>Start the timer, count the drops, then adjust the roller clamp: too many drops, close it; too few, open it. Repeat until the count matches.</>}
       </div>
     </div>
