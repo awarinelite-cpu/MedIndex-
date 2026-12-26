@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import DropCountTimer from './DropCountTimer';
 import { Droplet, Clock, Baby, RotateCcw, FlaskConical, ChevronLeft } from 'lucide-react';
 
@@ -187,6 +187,77 @@ function KClVolumeCalculator() {
   );
 }
 
+// Pumps take one decimal place below 100 mL/hr, whole numbers above.
+const pumpRate = (n) => (n < 100 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString());
+
+const hhmm = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const dayNote = (from, to) => {
+  const days = Math.round((new Date(to.getFullYear(), to.getMonth(), to.getDate()) - new Date(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000);
+  return days <= 0 ? '' : days === 1 ? ' (tomorrow)' : ` (+${days} days)`;
+};
+const dur = (mins) => {
+  const m = Math.round(mins);
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h} h ${m % 60} min` : `${m % 60} min`;
+};
+
+// ── Infusion planner: finish time, and how long what is left in the bag will last ──
+function InfusionPlanner({ volume, totalMinutes, mlPerHr }) {
+  const [now, setNow] = useState(() => new Date());
+  const [startAt, setStartAt] = useState('');      // "HH:MM", blank = now
+  const [remaining, setRemaining] = useState('');  // mL left in the bag
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  let start = now;
+  if (startAt) {
+    const [h, m] = startAt.split(':').map(Number);
+    start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+  }
+  const finish = new Date(start.getTime() + totalMinutes * 60000);
+
+  const rem = toNum(remaining);
+  const remOk = rem !== null && rem >= 0 && rem <= volume;
+  const remMinutes = remOk ? (rem / mlPerHr) * 60 : null;
+  const runsOut = remMinutes !== null ? new Date(now.getTime() + remMinutes * 60000) : null;
+
+  const inputCls = 'w-full px-3 py-2.5 border border-drug-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400';
+  return (
+    <div className="bg-white border border-drug-border rounded-xl p-5 text-drug-text space-y-4">
+      <div className="flex items-center gap-2">
+        <Clock className="w-5 h-5 text-primary-600" />
+        <h3 className="font-bold text-lg">Finish time</h3>
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-drug-muted mb-1">Started at (blank = now)</label>
+        <div className="flex gap-2">
+          <input type="time" value={startAt} onChange={e => setStartAt(e.target.value)} className={inputCls} />
+          {startAt && <button type="button" onClick={() => setStartAt('')} className="px-3 rounded-lg border border-drug-border text-sm font-semibold text-drug-muted">Now</button>}
+        </div>
+        <p className="mt-2 text-sm">Runs for <b>{dur(totalMinutes)}</b>. Finishes at <b className="text-primary-700">{hhmm(finish)}{dayNote(start, finish)}</b>.</p>
+      </div>
+
+      <div className="border-t border-drug-border pt-3">
+        <label className="block text-xs font-semibold text-drug-muted mb-1">Volume left in the bag now (mL)</label>
+        <input type="number" inputMode="decimal" min="0" value={remaining} onChange={e => setRemaining(e.target.value)}
+          placeholder="e.g. 400" className={inputCls} />
+        {rem !== null && !remOk && (
+          <p className="mt-2 text-xs text-amber-600 font-semibold">That is more than the {fmt(volume)} mL being infused. Check the number.</p>
+        )}
+        {remOk && (
+          rem === 0
+            ? <p className="mt-2 text-sm font-semibold text-green-700">The bag is finished.</p>
+            : <p className="mt-2 text-sm">At <b>{fmt(mlPerHr)} mL/hr</b> it lasts <b>{dur(remMinutes)}</b> more. Runs out at <b className="text-primary-700">{hhmm(runsOut)}{dayNote(now, runsOut)}</b>.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Drip Rate Calculator ─────────────────────────────────────────────────
 function DripRateCalculator() {
   const [volume, setVolume] = useState('');       // mL
@@ -288,6 +359,10 @@ function DripRateCalculator() {
             <ResultRow label="Infusion rate" value={fmt(results.mlPerHr)} unit="mL/hr" />
             <ResultRow label="Drip rate" value={fmt(results.dropsPerMin)} unit="gtt/min" highlight />
             <ResultRow label="Drops per second" value={results.dropsPerSec.toFixed(2)} unit="gtt/sec" />
+            <div className="border-t border-primary-700 pt-3 space-y-1 text-sm">
+              <div className="flex justify-between gap-3"><span className="text-primary-200">Set the pump to</span><b>{pumpRate(results.mlPerHr)} mL/hr</b></div>
+              <div className="flex justify-between gap-3"><span className="text-primary-200">Gravity set (whole drops)</span><b>{Math.round(results.dropsPerMin)} gtt/min</b></div>
+            </div>
           </div>
         )}
 
@@ -297,7 +372,8 @@ function DripRateCalculator() {
         </p>
       </div>
 
-      {results && results.dropsPerMin > 0 && <DropCountTimer dropsPerMin={results.dropsPerMin} />}
+      {results && <InfusionPlanner volume={toNum(volume)} totalMinutes={totalMinutes} mlPerHr={results.mlPerHr} />}
+      {results && results.dropsPerMin > 0 && <DropCountTimer dropsPerMin={results.dropsPerMin} mlPerHr={results.mlPerHr} />}
       </div>
     </div>
   );

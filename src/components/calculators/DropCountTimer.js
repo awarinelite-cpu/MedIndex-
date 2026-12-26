@@ -82,7 +82,7 @@ function DripChamber({ t, dropsPerMin, active }) {
   );
 }
 
-export default function DropCountTimer({ dropsPerMin }) {
+export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
   const [windowSec, setWindowSec] = useState(15);
   const [phase, setPhase] = useState('idle');      // idle | running | done
   const [remaining, setRemaining] = useState(15);  // seconds, fractional while running
@@ -94,6 +94,7 @@ export default function DropCountTimer({ dropsPerMin }) {
   const alarmUrlRef = useRef(null);
   const dripT0 = useRef(performance.now());   // drip clock origin
   const [dripT, setDripT] = useState(0);      // seconds since the drip clock started
+  const [counted, setCounted] = useState('');   // drops the nurse counted
   const [tickOn, setTickOn] = useState(false);
   const tickOnRef = useRef(false);
   const phaseRef = useRef('idle');
@@ -211,6 +212,7 @@ export default function DropCountTimer({ dropsPerMin }) {
   const reset = useCallback((sec) => {
     stopTick(); releaseWake();
     dripT0.current = performance.now(); lastDropRef.current = 0;
+    setCounted('');
     setPhase('idle');
     setRemaining(sec ?? windowSec);
   }, [stopTick, releaseWake, windowSec]);
@@ -345,6 +347,33 @@ export default function DropCountTimer({ dropsPerMin }) {
             className="px-4 py-3 rounded-xl border border-drug-border font-semibold text-drug-muted">Reset</button>
         )}
       </div>
+
+
+      {phase === 'done' && (() => {
+        const n = counted === '' ? null : Number(counted);
+        const valid = n !== null && Number.isFinite(n) && n >= 0;
+        const tol = Math.max(1, 0.1 * target);
+        const gap = valid ? n - target : 0;
+        const verdict = !valid ? null : Math.abs(gap) <= tol ? 'ok' : gap > 0 ? 'fast' : 'slow';
+        const actualGtt = valid ? (n * 60) / windowSec : 0;
+        const actualMl = valid && mlPerHr ? mlPerHr * (n / target) : null;
+        return (
+          <div className="mt-3 rounded-xl border border-drug-border p-3">
+            <label className="block text-xs font-semibold text-drug-muted mb-1">How many drops did you count in {windowSec} sec?</label>
+            <input type="number" inputMode="numeric" min="0" value={counted} onChange={e => setCounted(e.target.value)}
+              placeholder={`target about ${Math.round(target)}`}
+              className="w-full px-3 py-2.5 border border-drug-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
+            {verdict === 'ok' && <p className="mt-2 text-sm font-bold text-green-700">Good. The rate is right. Leave the clamp where it is.</p>}
+            {verdict === 'fast' && <p className="mt-2 text-sm font-bold text-red-600">Too fast. Close the roller clamp a little, then count again.</p>}
+            {verdict === 'slow' && <p className="mt-2 text-sm font-bold text-amber-600">Too slow. Open the roller clamp a little, then count again.</p>}
+            {valid && (
+              <p className="mt-1 text-xs text-drug-muted">
+                You are running about {oneDecimal(actualGtt)} gtt/min{actualMl !== null && <> (about {oneDecimal(actualMl)} mL/hr)</>}; the target is {oneDecimal(dropsPerMin)} gtt/min.
+              </p>
+            )}
+          </div>
+        );
+      })()}
 
       <button type="button" onClick={testSound}
         className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 underline">
