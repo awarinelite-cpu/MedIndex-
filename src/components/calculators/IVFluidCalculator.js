@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import DropCountTimer from './DropCountTimer';
 import { Droplet, Clock, Baby, RotateCcw, FlaskConical, ChevronLeft } from 'lucide-react';
 
 const toNum = (v) => {
@@ -273,7 +274,8 @@ function DripRateCalculator() {
         </button>
       </div>
 
-      <div className="bg-primary-900 text-white rounded-xl p-5 h-fit lg:sticky lg:top-20">
+      <div className="space-y-4 h-fit lg:sticky lg:top-20">
+      <div className="bg-primary-900 text-white rounded-xl p-5 h-fit">
         <div className="flex items-center gap-2 mb-4">
           <Droplet className="w-5 h-5 text-primary-300" />
           <h3 className="font-bold text-lg">Result</h3>
@@ -293,6 +295,9 @@ function DripRateCalculator() {
           Round drops/min to the nearest whole drop when setting a manual gravity infusion.
           Always double-check against pump settings and facility protocol.
         </p>
+      </div>
+
+      {results && results.dropsPerMin > 0 && <DropCountTimer dropsPerMin={results.dropsPerMin} />}
       </div>
     </div>
   );
