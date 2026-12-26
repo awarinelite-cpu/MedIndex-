@@ -2,13 +2,11 @@
 //
 // "Set the drop rate": a countdown for counting drops in the drip chamber while
 // adjusting the roller clamp. Shows how many drops should fall in the chosen window
-// (15 / 30 / 60 s), runs a countdown ring, then beeps + vibrates when time is up.
+// (15 / 30 / 60 s), runs an HH:MM:SS countdown, then beeps + vibrates when time is up.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Timer, Play, RotateCcw, Square, BellRing, Volume2, VolumeX } from 'lucide-react';
+import { Settings, Timer, Play, Pause, RotateCcw, Check, Info, Volume2, VolumeX } from 'lucide-react';
 
 const WINDOWS = [15, 30, 60];
-const R = 54;
-const CIRC = 2 * Math.PI * R;
 
 const oneDecimal = (n) => Number(n.toFixed(1)).toString();
 
@@ -69,10 +67,10 @@ function DripChamber({ t, dropsPerMin, active }) {
   }
   const ripple = !falling && c - fd < 0.3 ? (c - fd) / 0.3 : null;
   return (
-    <svg viewBox="0 0 120 130" className="w-28 h-32" role="img" aria-label="Animated drip chamber">
-      <path d="M52 8 h16 v14 l-4 8 h-8 l-4 -8 z" fill="#cbd5e1" />
+    <svg viewBox="0 0 120 130" className="w-full max-w-[120px] h-auto" role="img" aria-label="Animated drip chamber">
+      <path d="M48 4 h24 v8 h-24 z" fill="#e2e8f0" /><path d="M52 12 h16 v14 l-4 8 h-8 l-4 -8 z" fill="#e2e8f0" /><rect x="52" y="16" width="16" height="4" fill="#2563eb" />
       <path d="M58 30 h4 v10 l-2 4 l-2 -4 z" fill="#94a3b8" />
-      <rect x="30" y="30" width="60" height="90" rx="10" fill="#eff6ff" stroke="#93c5fd" strokeWidth="2.5" />
+      <rect x="30" y="30" width="60" height="90" rx="10" fill="#dbeafe" fillOpacity="0.18" stroke="#bfdbfe" strokeWidth="2.5" />
       <path d="M31.5 104 Q45 100 60 104 T88.5 104 V110 a8.5 8.5 0 0 1 -8.5 8.5 H40 a8.5 8.5 0 0 1 -8.5 -8.5 z" fill="#60a5fa" opacity="0.85" />
       {ripple !== null && (
         <ellipse cx="60" cy="104" rx={4 + 18 * ripple} ry={1 + 2 * ripple} fill="none" stroke="#bfdbfe" strokeWidth="1.5" opacity={1 - ripple} />
@@ -99,6 +97,7 @@ export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
   const tickOnRef = useRef(false);
   const phaseRef = useRef('idle');
   const lastDropRef = useRef(0);
+  const pausedRef = useRef({ wall: 0, perf: 0 });
 
   const releaseWake = useCallback(() => {
     try { wakeRef.current?.release?.(); } catch { /* ignore */ }
@@ -194,6 +193,7 @@ export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
   useEffect(() => {
     let raf;
     const loop = () => {
+      if (phaseRef.current === 'paused') { raf = requestAnimationFrame(loop); return; }
       const t = (performance.now() - dripT0.current) / 1000;
       setDripT(t);
       const n = Math.floor(t / (60 / dropsPerMin));
@@ -217,15 +217,8 @@ export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
     setRemaining(sec ?? windowSec);
   }, [stopTick, releaseWake, windowSec]);
 
-  const start = async () => {
-    unlockSound(); // inside the tap, so the alarm is allowed to play at zero
-    try { wakeRef.current = await navigator.wakeLock?.request?.('screen'); } catch { wakeRef.current = null; }
-
+  const runTick = () => {
     stopTick();
-    dripT0.current = performance.now(); lastDropRef.current = 0;
-    endRef.current = Date.now() + windowSec * 1000;
-    setRemaining(windowSec);
-    setPhase('running');
     tickRef.current = setInterval(() => {
       const left = (endRef.current - Date.now()) / 1000;
       if (left <= 0) {
@@ -236,6 +229,32 @@ export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
         setRemaining(left);
       }
     }, 100);
+  };
+
+  const start = async () => {
+    unlockSound(); // inside the tap, so the alarm is allowed to play at zero
+    try { wakeRef.current = await navigator.wakeLock?.request?.('screen'); } catch { wakeRef.current = null; }
+
+    dripT0.current = performance.now(); lastDropRef.current = 0;
+    endRef.current = Date.now() + windowSec * 1000;
+    setRemaining(windowSec);
+    setPhase('running');
+    runTick();
+  };
+
+  const pause = () => {
+    stopTick(); releaseWake();
+    pausedRef.current = { wall: Date.now(), perf: performance.now() };
+    setPhase('paused');
+  };
+
+  const resume = async () => {
+    unlockSound();
+    try { wakeRef.current = await navigator.wakeLock?.request?.('screen'); } catch { wakeRef.current = null; }
+    endRef.current += Date.now() - pausedRef.current.wall;
+    dripT0.current += performance.now() - pausedRef.current.perf;
+    setPhase('running');
+    runTick();
   };
 
   const chooseWindow = (sec) => { setWindowSec(sec); reset(sec); };
@@ -256,135 +275,146 @@ export default function DropCountTimer({ dropsPerMin, mlPerHr }) {
 
   const target = (dropsPerMin * windowSec) / 60;
   const secPerDrop = 60 / dropsPerMin;
-  const shown = phase === 'running' ? Math.ceil(remaining) : phase === 'done' ? 0 : windowSec;
-  const fraction = phase === 'idle' ? 1 : Math.max(0, remaining / windowSec);
   const tooFew = target < 2;
   const dropNo = Math.floor(dripT / secPerDrop) + 1;
+  const left = phase === 'running' || phase === 'paused' ? Math.ceil(remaining) : phase === 'done' ? 0 : windowSec;
+  const pad = (n) => String(n).padStart(2, '0');
+  const parts = [Math.floor(left / 3600), Math.floor((left % 3600) / 60), left % 60];
+
+  const glass = 'rounded-2xl border border-blue-400/40 bg-gradient-to-b from-[#10224a] to-[#0a1633] text-white shadow-[0_0_28px_rgba(37,99,235,0.25)]';
+
+  const n = counted === '' ? null : Number(counted);
+  const valid = n !== null && Number.isFinite(n) && n >= 0;
+  const tol = Math.max(1, 0.1 * target);
+  const gap = valid ? n - target : 0;
+  const verdict = !valid ? null : Math.abs(gap) <= tol ? 'ok' : gap > 0 ? 'fast' : 'slow';
+  const actualGtt = valid ? (n * 60) / windowSec : 0;
+  const actualMl = valid && mlPerHr ? mlPerHr * (n / target) : null;
 
   return (
-    <div className="bg-white border border-drug-border rounded-xl p-5 h-fit text-drug-text">
-      <div className="flex items-center gap-2 mb-3">
-        <Timer className="w-5 h-5 text-primary-600" />
-        <h3 className="font-bold text-lg">Set the drop rate</h3>
-      </div>
-
-      <p className="text-xs text-drug-muted mb-2">Count drops in the drip chamber for:</p>
-      <div className="grid grid-cols-3 gap-2 mb-4" role="group" aria-label="Counting window">
-        {WINDOWS.map(w => (
-          <button
-            key={w} type="button" onClick={() => chooseWindow(w)}
-            aria-pressed={windowSec === w}
-            className={`py-2 rounded-lg text-sm font-bold border transition-colors ${
-              windowSec === w
-                ? 'bg-primary-600 text-white border-primary-600'
-                : 'bg-white text-drug-text border-drug-border'}`}
-          >{w} sec</button>
-        ))}
-      </div>
-
-      <div className="text-center mb-3">
-        <div className="text-xs text-drug-muted">Target</div>
-        <div className="text-xl font-extrabold">
-          about {oneDecimal(target)} {target === 1 ? 'drop' : 'drops'} <span className="text-sm font-semibold text-drug-muted">in {windowSec} seconds</span>
+    <div className="space-y-4">
+      {/* Set the drop rate */}
+      <div className={`${glass} p-5`}>
+        <div className="flex items-center gap-3 mb-3">
+          <Settings className="w-6 h-6 text-blue-400" />
+          <h3 className="font-extrabold text-xl">Set the drop rate</h3>
         </div>
-        <div className="text-xs text-drug-muted">1 drop about every {oneDecimal(secPerDrop)} sec</div>
-        {tooFew && (
-          <div className="text-xs text-amber-600 font-semibold mt-1">Slow rate: use a longer window for a more accurate count.</div>
-        )}
+        <p className="text-white/80 mb-3">Count drops in the drip chamber for:</p>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Counting window">
+          {WINDOWS.map(w => (
+            <button
+              key={w} type="button" onClick={() => chooseWindow(w)}
+              aria-pressed={windowSec === w}
+              className={`py-3 rounded-full text-base font-bold border inline-flex items-center justify-center gap-1.5 transition-colors ${
+                windowSec === w
+                  ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_14px_rgba(59,130,246,0.6)]'
+                  : 'bg-transparent text-white border-blue-400/40'}`}
+            >{windowSec === w && <Check className="w-4 h-4" />}{w} sec</button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex justify-center mb-3">
-        <div className={`relative w-40 h-40 ${phase === 'done' ? 'animate-pulse' : ''}`} role="timer" aria-label={`${shown} seconds left`}>
-          <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-            <circle cx="60" cy="60" r={R} fill="none" stroke="currentColor" strokeWidth="9" className="text-primary-100" />
-            <circle
-              cx="60" cy="60" r={R} fill="none" strokeWidth="9" strokeLinecap="round"
-              stroke={phase === 'done' ? '#16a34a' : '#2563eb'}
-              strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - fraction)}
-              style={{ transition: 'stroke-dashoffset 0.1s linear' }}
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            {phase === 'done' ? (
-              <><BellRing className="w-7 h-7 text-green-600" /><span className="text-sm font-bold text-green-700">Time!</span></>
-            ) : (
-              <><span className="text-4xl font-extrabold tabular-nums">{shown}</span><span className="text-xs text-drug-muted">seconds</span></>
-            )}
+      {/* Countdown + drip chamber */}
+      <div className={`${glass} relative overflow-hidden border-blue-400/70`}>
+        <div className="grid grid-cols-[34%_1fr]">
+          <div className="flex items-center justify-center bg-gradient-to-br from-[#1d4ed8]/50 to-[#0b1a3d]/60 pt-10 pb-3">
+            <DripChamber t={dripT} dropsPerMin={dropsPerMin} active={phase !== 'idle'} />
+          </div>
+          <div className="px-4 pb-4 pt-12 relative">
+            <div className="absolute top-0 left-0 inline-flex items-center gap-2 rounded-br-2xl bg-[#0f2a66] border-b border-r border-blue-400/40 px-4 py-2.5">
+              <Timer className="w-5 h-5 text-blue-300" />
+              <span className="font-bold text-sm">Drop Rate Countdown</span>
+            </div>
+            <div role="timer" aria-label={`${left} seconds left`}
+              className={`flex items-start justify-center gap-1 ${phase === 'done' ? 'text-green-400 animate-pulse' : 'text-white'}`}>
+              {parts.map((v, idx) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 && <span className="text-4xl sm:text-5xl font-extrabold leading-none pt-0.5">:</span>}
+                  <div className="text-center">
+                    <div className="text-4xl sm:text-5xl font-extrabold tabular-nums leading-none">{pad(v)}</div>
+                    <div className="text-xs text-white/80 mt-1.5">{['Hours', 'Mins', 'Secs'][idx]}</div>
+                  </div>
+                </React.Fragment>
+              ))}
+            </div>
+            <div className="border-t border-white/20 my-3" />
+            <div className="grid grid-cols-2 gap-2">
+              {phase === 'running' ? (
+                <button type="button" onClick={pause}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-blue-600 border border-blue-300/60 font-bold shadow-[0_0_14px_rgba(59,130,246,0.6)]">
+                  <Pause className="w-4 h-4" /> Pause
+                </button>
+              ) : phase === 'paused' ? (
+                <button type="button" onClick={resume}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-blue-600 border border-blue-300/60 font-bold shadow-[0_0_14px_rgba(59,130,246,0.6)]">
+                  <Play className="w-4 h-4" /> Resume
+                </button>
+              ) : (
+                <button type="button" onClick={start}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-blue-600 border border-blue-300/60 font-bold shadow-[0_0_14px_rgba(59,130,246,0.6)]">
+                  {phase === 'done' ? <><RotateCcw className="w-4 h-4" /> Again</> : <><Play className="w-4 h-4" /> Start</>}
+                </button>
+              )}
+              <button type="button" onClick={() => reset()}
+                className="inline-flex items-center justify-center gap-2 py-3 rounded-full border border-blue-300/60 font-bold">
+                <RotateCcw className="w-4 h-4" /> Reset
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-4 mb-3 rounded-xl bg-primary-50/50 border border-drug-border py-2">
-        <DripChamber t={dripT} dropsPerMin={dropsPerMin} active={phase !== 'idle'} />
-        <div className="text-sm">
-          <div className="text-xs text-drug-muted">{phase === 'idle' ? 'Preview at this rate' : 'Match this drip'}</div>
-          <div className="text-2xl font-extrabold tabular-nums">
-            {phase === 'idle' ? `${oneDecimal(dropsPerMin)}/min` : <>Drop {dropNo}{phase === 'running' && <span className="text-sm font-semibold text-drug-muted"> of ~{Math.round(target)}</span>}</>}
+      {/* Target, drop count and checks */}
+      <div className={`${glass} p-4 space-y-3`}>
+        <div className="flex gap-3 rounded-xl border border-blue-400/30 bg-blue-500/10 px-3 py-2.5 text-sm">
+          <Info className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+          <div>
+            Target: about <b>{oneDecimal(target)}</b> {target === 1 ? 'drop' : 'drops'} in {windowSec} seconds
+            <span className="text-white/70"> (1 drop every {oneDecimal(secPerDrop)} sec)</span>
+            {tooFew && <div className="text-amber-300 font-semibold mt-1">Slow rate: use a longer window for a more accurate count.</div>}
+            {dropsPerMin > 120 && <div className="text-amber-300 font-semibold mt-1">Very fast: drops nearly run together.</div>}
           </div>
-          <div className="text-xs text-drug-muted">1 drop every {oneDecimal(secPerDrop)} sec</div>
-          {dropsPerMin > 120 && <div className="text-xs text-amber-600 font-semibold">Very fast: drops nearly run together.</div>}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <div>
+            <span className="text-white/70">{phase === 'idle' ? 'Preview at this rate' : 'Match this drip'}: </span>
+            <b className="text-lg tabular-nums">{phase === 'idle' ? `${oneDecimal(dropsPerMin)}/min` : <>Drop {dropNo}{phase !== 'done' && <span className="text-white/70 text-sm font-semibold"> of ~{Math.round(target)}</span>}</>}</b>
+          </div>
           <button type="button" onClick={toggleTick} aria-pressed={tickOn}
-            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary-600 underline">
-            {tickOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />} Drop tick {tickOn ? 'on' : 'off'}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 underline shrink-0">
+            {tickOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />} Drop tick {tickOn ? 'on' : 'off'}
           </button>
         </div>
-      </div>
 
-      <div className="flex gap-2">
-        {phase === 'running' ? (
-          <button type="button" onClick={() => reset()}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-red-600 text-white font-bold">
-            <Square className="w-4 h-4" /> Stop
-          </button>
-        ) : (
-          <button type="button" onClick={start}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary-600 text-white font-bold">
-            {phase === 'done' ? <><RotateCcw className="w-4 h-4" /> Count again</> : <><Play className="w-4 h-4" /> Start</>}
-          </button>
-        )}
-        {phase !== 'idle' && phase !== 'running' && (
-          <button type="button" onClick={() => reset()}
-            className="px-4 py-3 rounded-xl border border-drug-border font-semibold text-drug-muted">Reset</button>
-        )}
-      </div>
-
-
-      {phase === 'done' && (() => {
-        const n = counted === '' ? null : Number(counted);
-        const valid = n !== null && Number.isFinite(n) && n >= 0;
-        const tol = Math.max(1, 0.1 * target);
-        const gap = valid ? n - target : 0;
-        const verdict = !valid ? null : Math.abs(gap) <= tol ? 'ok' : gap > 0 ? 'fast' : 'slow';
-        const actualGtt = valid ? (n * 60) / windowSec : 0;
-        const actualMl = valid && mlPerHr ? mlPerHr * (n / target) : null;
-        return (
-          <div className="mt-3 rounded-xl border border-drug-border p-3">
-            <label className="block text-xs font-semibold text-drug-muted mb-1">How many drops did you count in {windowSec} sec?</label>
+        {phase === 'done' && (
+          <div className="rounded-xl border border-blue-400/30 p-3">
+            <label className="block text-xs font-semibold text-white/80 mb-1.5">How many drops did you count in {windowSec} sec?</label>
             <input type="number" inputMode="numeric" min="0" value={counted} onChange={e => setCounted(e.target.value)}
               placeholder={`target about ${Math.round(target)}`}
-              className="w-full px-3 py-2.5 border border-drug-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400" />
-            {verdict === 'ok' && <p className="mt-2 text-sm font-bold text-green-700">Good. The rate is right. Leave the clamp where it is.</p>}
-            {verdict === 'fast' && <p className="mt-2 text-sm font-bold text-red-600">Too fast. Close the roller clamp a little, then count again.</p>}
-            {verdict === 'slow' && <p className="mt-2 text-sm font-bold text-amber-600">Too slow. Open the roller clamp a little, then count again.</p>}
+              className="w-full px-4 py-2.5 rounded-full bg-[#0b1a36] border border-blue-400/40 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            {verdict === 'ok' && <p className="mt-2 text-sm font-bold text-green-400">Good. The rate is right. Leave the clamp where it is.</p>}
+            {verdict === 'fast' && <p className="mt-2 text-sm font-bold text-red-400">Too fast. Close the roller clamp a little, then count again.</p>}
+            {verdict === 'slow' && <p className="mt-2 text-sm font-bold text-amber-300">Too slow. Open the roller clamp a little, then count again.</p>}
             {valid && (
-              <p className="mt-1 text-xs text-drug-muted">
+              <p className="mt-1 text-xs text-white/70">
                 You are running about {oneDecimal(actualGtt)} gtt/min{actualMl !== null && <> (about {oneDecimal(actualMl)} mL/hr)</>}; the target is {oneDecimal(dropsPerMin)} gtt/min.
               </p>
             )}
           </div>
-        );
-      })()}
+        )}
 
-      <button type="button" onClick={testSound}
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 underline">
-        <Volume2 className="w-4 h-4" /> Test beep
-      </button>
-      <p className="text-[11px] text-drug-muted mt-1">The beep plays at your phone's media volume. Turn it up, and switch off silent mode if it is on.</p>
+        <p aria-live="polite" className="text-xs leading-relaxed text-white/70">
+          {phase === 'done'
+            ? <>Stop counting; the drip keeps running so you can keep comparing. You should have seen about <b>{oneDecimal(target)}</b> drops.</>
+            : <>Start the timer, count the drops, then adjust the roller clamp: too many drops, close it; too few, open it.</>}
+        </p>
 
-      <div aria-live="polite" className="mt-3 text-xs leading-relaxed text-drug-muted">
-        {phase === 'done'
-          ? <>Stop counting; the drip keeps running so you can keep comparing. You should have seen about <b>{oneDecimal(target)}</b> drops. More? Close the clamp a little. Fewer? Open it a little, then count again.</>
-          : <>Start the timer, count the drops, then adjust the roller clamp: too many drops, close it; too few, open it. Repeat until the count matches.</>}
+        <button type="button" onClick={testSound}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 underline">
+          <Volume2 className="w-4 h-4" /> Test beep
+        </button>
+        <p className="text-[11px] text-white/60 -mt-2">The beep plays at your phone's media volume. Turn it up, and switch off silent mode if it is on.</p>
       </div>
     </div>
   );
