@@ -4,13 +4,50 @@
 // adjusting the roller clamp. Shows how many drops should fall in the chosen window
 // (15 / 30 / 60 s), runs a countdown ring, then beeps + vibrates when time is up.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Timer, Play, RotateCcw, Square, BellRing } from 'lucide-react';
+import { Timer, Play, RotateCcw, Square, BellRing, Volume2 } from 'lucide-react';
 
 const WINDOWS = [15, 30, 60];
 const R = 54;
 const CIRC = 2 * Math.PI * R;
 
 const oneDecimal = (n) => Number(n.toFixed(1)).toString();
+
+// A loud, clearly audible alarm (3 beeps, twice) generated in code as a WAV file, so it
+// needs no audio asset. It is played through a normal <audio> element, which phones
+// allow once it has been "unlocked" by a tap (we do that when Start / Test is pressed).
+function makeAlarmWavUrl() {
+  const rate = 22050;
+  const beep = 0.22, gap = 0.12, pause = 0.45;
+  const seq = [];
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < 3; i++) { seq.push(['b', beep]); seq.push(['g', gap]); }
+    seq.push(['g', pause]);
+  }
+  const total = Math.ceil(seq.reduce((a, [, d]) => a + d, 0) * rate);
+  const data = new Int16Array(total);
+  let pos = 0;
+  seq.forEach(([kind, dur]) => {
+    const n = Math.floor(dur * rate);
+    if (kind === 'b') {
+      for (let k = 0; k < n; k++) {
+        const t = k / rate;
+        const fade = Math.min(1, k / (rate * 0.01), (n - k) / (rate * 0.01)); // no clicks
+        const v = Math.sin(2 * Math.PI * 1000 * t) * 0.7 + Math.sin(2 * Math.PI * 2000 * t) * 0.3;
+        data[pos + k] = Math.round(v * fade * 0.95 * 32767);
+      }
+    }
+    pos += n;
+  });
+  const buf = new ArrayBuffer(44 + data.length * 2);
+  const dv = new DataView(buf);
+  const w = (o, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true);
+  dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => dv.setInt16(44 + i * 2, v, true));
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
 
 export default function DropCountTimer({ dropsPerMin }) {
   const [windowSec, setWindowSec] = useState(15);
@@ -20,6 +57,8 @@ export default function DropCountTimer({ dropsPerMin }) {
   const tickRef = useRef(null);
   const audioRef = useRef(null);
   const wakeRef = useRef(null);
+  const alarmRef = useRef(null);   // <audio> element holding the alarm
+  const alarmUrlRef = useRef(null);
 
   const releaseWake = useCallback(() => {
     try { wakeRef.current?.release?.(); } catch { /* ignore */ }
@@ -30,25 +69,69 @@ export default function DropCountTimer({ dropsPerMin }) {
     if (tickRef.current) { clearInterval(tickRef.current); tickRef.current = null; }
   }, []);
 
-  const alertDone = useCallback(() => {
-    try { navigator.vibrate?.([300, 120, 300, 120, 500]); } catch { /* ignore */ }
+  // Call from a tap: creates the alarm and plays it silently once so the browser
+  // lets us play it later without another tap (needed on phones).
+  const unlockSound = useCallback(() => {
+    try {
+      if (!alarmRef.current) {
+        alarmUrlRef.current = makeAlarmWavUrl();
+        const el = new Audio(alarmUrlRef.current);
+        el.preload = 'auto';
+        alarmRef.current = el;
+      }
+      const el = alarmRef.current;
+      el.muted = true;
+      const pr = el.play();
+      const done = () => { try { el.pause(); el.currentTime = 0; el.muted = false; } catch { /* ignore */ } };
+      if (pr && pr.then) pr.then(done).catch(() => { el.muted = false; }); else done();
+    } catch { /* ignore */ }
+    try {
+      if (!audioRef.current) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioRef.current = new AC();
+      }
+      audioRef.current?.resume?.();
+    } catch { /* ignore */ }
+  }, []);
+
+  // Fallback beep made with the Web Audio API, used only if the <audio> alarm is blocked.
+  const webAudioBeep = useCallback(() => {
     try {
       const ctx = audioRef.current;
-      if (ctx) {
-        [0, 0.28, 0.56].forEach((t) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = 880;
-          gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
-          gain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + t); osc.stop(ctx.currentTime + t + 0.25);
-        });
-      }
-    } catch { /* sound is a nice-to-have */ }
+      if (!ctx) return;
+      [0, 0.28, 0.56].forEach((t) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 1000;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        gain.gain.exponentialRampToValueAtTime(0.6, ctx.currentTime + t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + t); osc.stop(ctx.currentTime + t + 0.25);
+      });
+    } catch { /* ignore */ }
   }, []);
+
+  const playAlarm = useCallback(() => {
+    const el = alarmRef.current;
+    if (el) {
+      try {
+        el.muted = false; el.volume = 1; el.currentTime = 0;
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(() => webAudioBeep());
+        return;
+      } catch { /* fall through */ }
+    }
+    webAudioBeep();
+  }, [webAudioBeep]);
+
+  const alertDone = useCallback(() => {
+    try { navigator.vibrate?.([300, 120, 300, 120, 500]); } catch { /* ignore */ }
+    playAlarm();
+  }, [playAlarm]);
+
+  const testSound = () => { unlockSound(); setTimeout(() => { playAlarm(); try { navigator.vibrate?.(200); } catch { /* ignore */ } }, 150); };
 
   const reset = useCallback((sec) => {
     stopTick(); releaseWake();
@@ -57,14 +140,7 @@ export default function DropCountTimer({ dropsPerMin }) {
   }, [stopTick, releaseWake, windowSec]);
 
   const start = async () => {
-    // Created inside the tap so the browser lets it make sound later.
-    try {
-      if (!audioRef.current) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioRef.current = new AC();
-      }
-      audioRef.current?.resume?.();
-    } catch { /* ignore */ }
+    unlockSound(); // inside the tap, so the alarm is allowed to play at zero
     try { wakeRef.current = await navigator.wakeLock?.request?.('screen'); } catch { wakeRef.current = null; }
 
     stopTick();
@@ -95,6 +171,8 @@ export default function DropCountTimer({ dropsPerMin }) {
     if (tickRef.current) clearInterval(tickRef.current);
     try { wakeRef.current?.release?.(); } catch { /* ignore */ }
     try { audioRef.current?.close?.(); } catch { /* ignore */ }
+    try { alarmRef.current?.pause?.(); } catch { /* ignore */ }
+    if (alarmUrlRef.current) URL.revokeObjectURL(alarmUrlRef.current);
   }, []);
 
   const target = (dropsPerMin * windowSec) / 60;
@@ -136,7 +214,7 @@ export default function DropCountTimer({ dropsPerMin }) {
       </div>
 
       <div className="flex justify-center mb-3">
-        <div className="relative w-40 h-40" role="timer" aria-label={`${shown} seconds left`}>
+        <div className={`relative w-40 h-40 ${phase === 'done' ? 'animate-pulse' : ''}`} role="timer" aria-label={`${shown} seconds left`}>
           <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
             <circle cx="60" cy="60" r={R} fill="none" stroke="currentColor" strokeWidth="9" className="text-primary-100" />
             <circle
@@ -173,6 +251,12 @@ export default function DropCountTimer({ dropsPerMin }) {
             className="px-4 py-3 rounded-xl border border-drug-border font-semibold text-drug-muted">Reset</button>
         )}
       </div>
+
+      <button type="button" onClick={testSound}
+        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 underline">
+        <Volume2 className="w-4 h-4" /> Test beep
+      </button>
+      <p className="text-[11px] text-drug-muted mt-1">The beep plays at your phone's media volume. Turn it up, and switch off silent mode if it is on.</p>
 
       <div aria-live="polite" className="mt-3 text-xs leading-relaxed text-drug-muted">
         {phase === 'done'
