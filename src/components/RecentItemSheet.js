@@ -6,10 +6,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import {
-  ExternalLink, Heart, Share2, EyeOff, Trash2, BookmarkPlus, FlaskConical, Clock,
-  Stethoscope, Pencil, Check, X, Plus, ChevronLeft,
-} from 'lucide-react';
 import { addDoc, collection, doc, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
@@ -107,10 +103,10 @@ export default function RecentItemSheet({ item, onClose }) {
     } catch (e) { setMsg(e?.message || 'Delete failed.'); setBusy(false); }
   };
 
-  const Row = ({ icon: Icon, label, onClick, danger, active }) => (
-    <button type="button" className={`mi-sheet-row ${danger ? 'is-danger' : ''}`} onClick={onClick} disabled={busy}>
-      <Icon size={20} strokeWidth={2.2} style={active ? { color: '#ff5a6e', fill: '#ff5a6e' } : undefined} />
-      <span>{label}</span>
+  // Plain text rows: no icons, no bubble buttons.
+  const Row = ({ label, onClick, danger, active }) => (
+    <button type="button" className={`mi-sheet-row mi-no-underline ${danger ? 'is-danger' : ''} ${active ? 'is-on' : ''}`} onClick={onClick} disabled={busy}>
+      {label}
     </button>
   );
 
@@ -120,31 +116,31 @@ export default function RecentItemSheet({ item, onClose }) {
         <div className="mi-sheet-grip" />
         <div className="mi-sheet-head">
           {view === 'lists' && (
-            <button type="button" className="mi-sheet-x" onClick={() => setView('menu')} aria-label="Back"><ChevronLeft size={20} /></button>
+            <button type="button" className="mi-sheet-x mi-no-underline" onClick={() => setView('menu')} aria-label="Back">‹</button>
           )}
           <div className="mi-sheet-title">
             <b>{view === 'lists' ? 'Save to a list' : name}</b>
             <span>{view === 'lists' ? name : sub}</span>
           </div>
-          <button type="button" className="mi-sheet-x" onClick={onClose} aria-label="Close"><X size={20} /></button>
+          <button type="button" className="mi-sheet-x mi-no-underline" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
         {view === 'menu' ? (
           <div className="mi-sheet-list">
-            <Row icon={ExternalLink} label="Open" onClick={() => go(path)} />
-            {isDrug && <Row icon={FlaskConical} label="Check interactions" onClick={() => go(`${path}?tab=interactions`)} />}
-            {isDrug && <Row icon={Clock} label="View dose" onClick={() => go(`${path}?tab=dosage`)} />}
-            {!isDrug && <Row icon={Stethoscope} label="View treatment" onClick={() => go(`${path}?go=treatment`)} />}
-            <Row icon={Heart} label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={doFavourite} active={fav} />
-            {isDrug && <Row icon={BookmarkPlus} label="Save to a list" onClick={openLists} />}
-            <Row icon={Share2} label="Share" onClick={doShare} />
-            <Row icon={EyeOff} label="Remove from Recently viewed" onClick={doRemove} />
-            <Row icon={Trash2} label="Clear all Recently viewed" onClick={doClear} />
+            <Row label="Open" onClick={() => go(path)} />
+            {isDrug && <Row label="Check interactions" onClick={() => go(`${path}?tab=interactions`)} />}
+            {isDrug && <Row label="View dose" onClick={() => go(`${path}?tab=dosage`)} />}
+            {!isDrug && <Row label="View treatment" onClick={() => go(`${path}?go=treatment`)} />}
+            <Row label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={doFavourite} active={fav} />
+            {isDrug && <Row label="Save to a list" onClick={openLists} />}
+            <Row label="Share" onClick={doShare} />
+            <Row label="Remove from Recently viewed" onClick={doRemove} />
+            <Row label="Clear all Recently viewed" onClick={doClear} />
             {isAdmin && (
               <>
                 <div className="mi-sheet-sep">Admin</div>
-                <Row icon={Pencil} label={isDrug ? 'Open to edit' : 'Edit condition'} onClick={() => go(isDrug ? path : `${path}?edit=1`)} />
-                <Row icon={Trash2} label={isDrug ? 'Delete drug' : 'Delete condition'} onClick={doDelete} danger />
+                <Row label={isDrug ? 'Open to edit' : 'Edit condition'} onClick={() => go(isDrug ? path : `${path}?edit=1`)} />
+                <Row label={isDrug ? 'Delete drug' : 'Delete condition'} onClick={doDelete} danger />
               </>
             )}
           </div>
@@ -155,13 +151,12 @@ export default function RecentItemSheet({ item, onClose }) {
             {lists && lists.map(l => {
               const has = added[l.id] || (l.drugs || []).some(d => d.drugId === drug.id);
               return (
-                <button key={l.id} type="button" className="mi-sheet-row" onClick={() => addToList(l)}>
-                  {has ? <Check size={20} strokeWidth={2.6} style={{ color: '#16a34a' }} /> : <BookmarkPlus size={20} strokeWidth={2.2} />}
-                  <span>{l.title}{has ? ' · added' : ''}</span>
+                <button key={l.id} type="button" className="mi-sheet-row mi-no-underline" onClick={() => addToList(l)}>
+                  {has ? '✓ ' : ''}{l.title}{has ? ' · added' : ''}
                 </button>
               );
             })}
-            <Row icon={Plus} label="New list with this drug" onClick={newList} />
+            <Row label="New list with this drug" onClick={newList} />
           </div>
         )}
         {msg && <p className="mi-sheet-msg" role="status">{msg}</p>}
