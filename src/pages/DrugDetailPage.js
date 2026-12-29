@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Pill, AlertTriangle, Heart, Baby, Clock,
   FlaskConical, ChevronLeft, Stethoscope, ClipboardList, Check, X, Plus,
@@ -2185,7 +2185,12 @@ export default function DrugDetailPage() {
   const [aiPatch, setAiPatch] = useState({});
   useEffect(() => { setAiPatch({}); }, [id]);
   const drug = useMemo(() => (baseDrug ? cleanCitationsDeep({ ...baseDrug, ...aiPatch }) : null), [baseDrug, aiPatch]);
-  const [activeTab, setActiveTab] = useState('overview');
+  // ?tab=dosage / ?tab=interactions opens that tab (used by the Recently viewed long-press menu).
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const t = searchParams.get('tab');
+    return TABS.some(x => x.id === t) ? t : 'overview';
+  });
   const [sheet, setSheet] = useState(null);   // which row/tile sheet is open
   const [aiOpen, setAiOpen] = useState(false); // AI-assisted information card
   // Compact name + class strip that appears once the hero scrolls out of view.

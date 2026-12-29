@@ -6,7 +6,7 @@
 // same live data as the system page (tags, role buckets, clinical info), so
 // nothing new is stored or migrated.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
   ExternalLink, FileText, Pencil, GitMerge, ListChecks, MoveRight, X, FlaskConical, Trash2, Heart, Home, Info, Pill, Search, Share2, Target, User,
@@ -553,7 +553,7 @@ function MedicationsCard({ buckets, conditionName, conditionId, classRecords }) 
   }
 
   return (
-    <section className="cp-card">
+    <section className="cp-card" id="cp-treatment">
       <div className="cp-meds-hero">
         <span className="cp-meds-icon" aria-hidden="true"><Pill size={30} strokeWidth={2.2} style={{ transform: 'rotate(-45deg)' }} /></span>
         <div className="cp-meds-text">
@@ -738,6 +738,7 @@ export default function ConditionProfilePage() {
 
   const { isAdmin } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [queryParams] = useSearchParams();
   const [aboutOpen, setAboutOpen] = useState(false);
   const aboutRef = useRef(null);
   const aboutDoubleTap = useDoubleTapClose(aboutOpen, () => setAboutOpen(false));
@@ -767,6 +768,17 @@ export default function ConditionProfilePage() {
     labelOverridesBySystem?.[systemId] || {},
   ), [drugs, systemId, customConditionsBySystem, hiddenConditionIdsBySystem, labelOverridesBySystem]);
   const entry = useMemo(() => grouped.get(conditionId) || null, [grouped, conditionId]);
+
+  // Deep links from the Recently viewed long-press menu: ?edit=1 (admin) and ?go=treatment.
+  const wantsEdit = queryParams.get('edit') === '1';
+  const wantsTreatment = queryParams.get('go') === 'treatment';
+  const hasEntry = !!entry?.condition;
+  useEffect(() => { if (wantsEdit && isAdmin && hasEntry) setEditing(true); }, [wantsEdit, isAdmin, hasEntry]);
+  useEffect(() => {
+    if (!wantsTreatment || !hasEntry) return undefined;
+    const t = setTimeout(() => document.getElementById('cp-treatment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [wantsTreatment, hasEntry]);
 
 
   const buckets = useMemo(() => {
