@@ -15,6 +15,8 @@ import { loadUserLists, invalidateUserLists } from '../utils/userListsCache';
 import { deleteReviewedDrug } from '../utils/aiDrugSave';
 import { removeCondition } from '../hooks/useCustomConditions';
 import { getDisplayDrugClass } from '../utils/drugCategory';
+import { shareDrugPdf } from '../utils/exportDrugPdf';
+import { shareDrugDocx } from '../utils/exportDrugDocx';
 
 export default function RecentItemSheet({ item, onClose }) {
   const navigate = useNavigate();
@@ -50,13 +52,16 @@ export default function RecentItemSheet({ item, onClose }) {
     setMsg(fav ? 'Removed from favourites.' : 'Saved to favourites.');
   };
 
-  const doShare = async () => {
-    const url = `${window.location.origin}${path}`;
+  // Share as a document: PDF or Word. Drugs are built right here; conditions open
+  // their page, which already has every section loaded, and share from there.
+  const shareAs = async (kind) => {
+    if (!isDrug) { go(`${path}?share=${kind}`); return; }
+    setBusy(true); setMsg(kind === 'pdf' ? 'Preparing PDF…' : 'Preparing Word file…');
     try {
-      if (navigator.share) { await navigator.share({ title: `${name} · MedIndex`, text: `${name} on MedIndex`, url }); return; }
-    } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); setMsg('Link copied.'); }
-    catch { setMsg(url); }
+      const r = await (kind === 'pdf' ? shareDrugPdf(drug) : shareDrugDocx(drug));
+      if (r === 'cancelled') { setMsg(''); setBusy(false); return; }
+      onClose();
+    } catch (e) { setMsg(e?.message || "Couldn't create the file."); setBusy(false); }
   };
 
   const doRemove = () => { hideRecentItem(item.key, user?.uid); onClose(); };
@@ -115,17 +120,22 @@ export default function RecentItemSheet({ item, onClose }) {
       <div className="mi-sheet" role="dialog" aria-modal="true" aria-label={`Options for ${name}`} onClick={e => e.stopPropagation()}>
         <div className="mi-sheet-grip" />
         <div className="mi-sheet-head">
-          {view === 'lists' && (
+          {view !== 'menu' && (
             <button type="button" className="mi-sheet-x mi-no-underline" onClick={() => setView('menu')} aria-label="Back">‹</button>
           )}
           <div className="mi-sheet-title">
-            <b>{view === 'lists' ? 'Save to a list' : name}</b>
+            <b>{view === 'lists' ? 'Save to a list' : view === 'share' ? 'Share as' : name}</b>
             <span>{view === 'lists' ? name : sub}</span>
           </div>
           <button type="button" className="mi-sheet-x mi-no-underline" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
-        {view === 'menu' ? (
+        {view === 'share' ? (
+          <div className="mi-sheet-list">
+            <Row label="PDF document" onClick={() => shareAs('pdf')} />
+            <Row label="Word document (.docx)" onClick={() => shareAs('word')} />
+          </div>
+        ) : view === 'menu' ? (
           <div className="mi-sheet-list">
             <Row label="Open" onClick={() => go(path)} />
             {isDrug && <Row label="Check interactions" onClick={() => go(`${path}?tab=interactions`)} />}
@@ -133,7 +143,7 @@ export default function RecentItemSheet({ item, onClose }) {
             {!isDrug && <Row label="View treatment" onClick={() => go(`${path}?go=treatment`)} />}
             <Row label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={doFavourite} active={fav} />
             {isDrug && <Row label="Save to a list" onClick={openLists} />}
-            <Row label="Share" onClick={doShare} />
+            <Row label="Share as PDF or Word" onClick={() => { setMsg(''); setView('share'); }} />
             <Row label="Remove from Recently viewed" onClick={doRemove} />
             <Row label="Clear all Recently viewed" onClick={doClear} />
             {isAdmin && (

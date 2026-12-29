@@ -830,6 +830,20 @@ export default function ConditionProfilePage() {
     }
   };
 
+  // ?share=pdf|word (from the Recently viewed menu): share once the page has its data.
+  const autoShare = queryParams.get('share');
+  const autoShared = useRef(false);
+  useEffect(() => {
+    if (!autoShare || autoShared.current || !entry || condLoading) return undefined;
+    const t = setTimeout(() => {
+      if (autoShared.current) return;
+      autoShared.current = true;
+      if (autoShare === 'word') shareWord(); else if (autoShare === 'pdf') share();
+    }, 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoShare, entry, condLoading]);
+
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/conditions'));
 
   const detailSections = DETAIL_SECTIONS.filter(([key]) => isApplicable(key, info?.[key]));

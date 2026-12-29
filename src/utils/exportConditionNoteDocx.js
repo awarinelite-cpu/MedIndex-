@@ -25,9 +25,9 @@ const CLINICAL_FIELDS = [
   ['nursingConsideration', 'Nursing Consideration'],
 ];
 
-const BLUE = '1E3A8A';
-const MUTED = '6B7280';
-const FONT = 'Calibri';
+export const BLUE = '1E3A8A';
+export const MUTED = '6B7280';
+export const FONT = 'Calibri';
 
 // "text **bold** text" → TextRuns
 function inlineRuns(text, base = {}) {
@@ -42,7 +42,7 @@ function inlineRuns(text, base = {}) {
 
 // The app's markdown-ish bodies: "- " bullets, "### " sub-headings, **bold**,
 // "1. " numbered lines and plain paragraphs.
-function bodyParagraphs(body) {
+export function bodyParagraphs(body) {
   const out = [];
   String(body || '').split('\n').forEach(raw => {
     const line = raw.replace(/\s+$/, '');
@@ -80,7 +80,7 @@ function bodyParagraphs(body) {
   return out;
 }
 
-function sectionHeading(text) {
+export function sectionHeading(text) {
   return new Paragraph({
     heading: HeadingLevel.HEADING_2,
     spacing: { before: 280, after: 80 },
@@ -205,9 +205,9 @@ export function buildConditionNoteDocx(system, condition, drugs, clinicalInfo = 
   });
 }
 
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-function downloadBlob(blob, fileName) {
+export function downloadBlob(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = fileName;
