@@ -65,3 +65,44 @@ export async function mergeDrugClasses(primaryClassName, duplicateClassNames, al
 
   return { drugsUpdated: affected.length, classesRemoved: dupSet.size };
 }
+
+/**
+ * Folds bracket-qualified class labels into one general class and turns each
+ * qualifier into the drug's subclass:
+ *   "Alpha-Blocker (Non-selective)"  →  class "Alpha-Blocker", subclass "Non-selective"
+ * A drug that already has its own subclass keeps it. Labels without a qualifier
+ * (the plain "Alpha-Blocker") only keep/receive the general class name.
+ *
+ * @param {string} generalClass - the class to keep ("Alpha-Blocker")
+ * @param {string[]} labels - every label in the group, qualified or not
+ * @param {Array} allDrugs
+ * @param {(label:string)=>string} qualifierOf - extracts the bracketed qualifier
+ */
+export async function mergeClassesAsSubclasses(generalClass, labels, allDrugs, qualifierOf) {
+  await auth.authStateReady();
+  if (!auth.currentUser) throw new Error('Not signed in. Please sign in as admin and try again.');
+  const general = (generalClass || '').trim();
+  if (!general) throw new Error('Pick a class to keep.');
+
+  const set = new Set((labels || []).map(l => (l || '').trim()).filter(Boolean));
+  const affected = (allDrugs || []).filter(d => {
+    const c = (d.drug_class || '').trim();
+    return set.has(c) && c !== general ? true : (set.has(c) && qualifierOf(c) !== '');
+  });
+
+  const CHUNK = 450;
+  let subclassesSet = 0;
+  for (let i = 0; i < affected.length; i += CHUNK) {
+    const batch = writeBatch(db);
+    for (const drug of affected.slice(i, i + CHUNK)) {
+      const oldClass = (drug.drug_class || '').trim();
+      const q = qualifierOf(oldClass);
+      const update = { drug_class: general, last_updated: serverTimestamp() };
+      const sub = (drug.drug_subclass || '').trim();
+      if (q && (!sub || sub === oldClass || sub === general)) { update.drug_subclass = q; subclassesSet += 1; }
+      batch.update(doc(db, 'drugs', drug.id), update);
+    }
+    await batch.commit();
+  }
+  return { drugsUpdated: affected.length, subclassesSet, classesRemoved: [...set].filter(l => l !== general).length };
+}

@@ -3,8 +3,8 @@
 // text file), and review suggested merges of classes that are the same class.
 import React, { useMemo, useState } from 'react';
 import { Copy, Download, Merge, Check } from 'lucide-react';
-import { suggestClassMerges } from '../utils/suggestClassMerges';
-import { mergeDrugClasses } from '../utils/mergeDrugClasses';
+import { suggestClassMerges, qualifierOf } from '../utils/suggestClassMerges';
+import { mergeDrugClasses, mergeClassesAsSubclasses } from '../utils/mergeDrugClasses';
 
 export default function ClassListTools({ classRows, drugs, invalidateCache }) {
   const [open, setOpen] = useState(false);
@@ -32,17 +32,25 @@ export default function ClassListTools({ classRows, drugs, invalidateCache }) {
 
   const merge = async (g) => {
     const keep = (picked[g.id] ?? g.suggested).trim();
-    const others = g.members.map(m => m.name).filter(n => n !== keep);
-    if (!keep || others.length === 0) { setMsg('Nothing to merge in this group.'); return; }
-    const total = g.members.filter(m => m.name !== keep).reduce((s, m) => s + m.count, 0);
-    if (!window.confirm(`Merge ${others.map(o => `"${o}"`).join(', ')} into "${keep}"?\n\n${total} drug${total === 1 ? '' : 's'} will be re-labelled. This changes your database.`)) return;
+    if (!keep) { setMsg('Pick a class to keep.'); return; }
+    const asSub = g.mode === 'subclass';
+    const changing = g.members.filter(m => m.name !== keep || (asSub && qualifierOf(m.name)));
+    if (changing.length === 0) { setMsg('Nothing to change in this group.'); return; }
+    const total = changing.reduce((s2, m) => s2 + m.count, 0);
+    const lines = asSub
+      ? changing.map(m => `"${m.name}" → class "${keep}"${qualifierOf(m.name) ? `, subclass "${qualifierOf(m.name)}"` : ''}`).join('\n')
+      : `${changing.map(m => `"${m.name}"`).join(', ')} → "${keep}"`;
+    if (!window.confirm(`${lines}\n\n${total} drug${total === 1 ? '' : 's'} will be updated. This changes your database.`)) return;
     setBusyId(g.id); setMsg('');
     try {
-      const r = await mergeDrugClasses(keep, others, drugs);
+      const names2 = g.members.map(m => m.name);
+      const r = asSub
+        ? await mergeClassesAsSubclasses(keep, names2, drugs, qualifierOf)
+        : await mergeDrugClasses(keep, names2.filter(n => n !== keep), drugs);
       setDone(prev => new Set(prev).add(g.id));
-      setMsg(`Merged into "${keep}": ${r.drugsUpdated} drug${r.drugsUpdated === 1 ? '' : 's'} updated.`);
+      setMsg(`"${keep}": ${r.drugsUpdated} drug${r.drugsUpdated === 1 ? '' : 's'} updated${r.subclassesSet ? `, ${r.subclassesSet} subclass${r.subclassesSet === 1 ? '' : 'es'} set` : ''}.`);
       invalidateCache?.();
-    } catch (e) { setMsg(`Merge failed: ${e.message || 'unknown error'}`); }
+    } catch (e) { setMsg(`Update failed: ${e.message || 'unknown error'}`); }
     setBusyId(null);
   };
 
@@ -55,7 +63,7 @@ export default function ClassListTools({ classRows, drugs, invalidateCache }) {
     return (
       <li className={`rounded-xl border p-3 ${g.tier === 'likely' ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}`}>
         <ul className="text-xs text-drug-text space-y-0.5 mb-2">
-          {g.members.map(m => <li key={m.name} className="break-words">• {m.name} <span className="text-drug-muted">({m.count})</span></li>)}
+          {g.members.map(m => <li key={m.name} className="break-words">• {m.name} <span className="text-drug-muted">({m.count})</span>{g.mode === 'subclass' && qualifierOf(m.name) && <span className="text-amber-700 font-semibold"> → subclass “{qualifierOf(m.name)}”</span>}</li>)}
         </ul>
         <div className="flex items-center gap-2">
           <select
@@ -70,7 +78,7 @@ export default function ClassListTools({ classRows, drugs, invalidateCache }) {
             type="button" onClick={() => merge(g)} disabled={busyId === g.id || isDone}
             className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-primary-600 text-white disabled:opacity-50"
           >
-            {isDone ? <><Check className="w-3.5 h-3.5" /> Merged</> : busyId === g.id ? 'Merging…' : <><Merge className="w-3.5 h-3.5" /> Merge</>}
+            {isDone ? <><Check className="w-3.5 h-3.5" /> Merged</> : busyId === g.id ? 'Merging…' : <><Merge className="w-3.5 h-3.5" /> {g.mode === 'subclass' ? 'Apply' : 'Merge'}</>}
           </button>
         </div>
       </li>
@@ -103,8 +111,8 @@ export default function ClassListTools({ classRows, drugs, invalidateCache }) {
           )}
           {possible.length > 0 && (
             <div>
-              <p className="text-xs font-extrabold text-amber-700 mb-1">Possibly the same: check each one ({possible.length})</p>
-              <p className="text-[0.6875rem] text-drug-muted mb-1.5">These differ only in a bracketed note, and some are truly different classes.</p>
+              <p className="text-xs font-extrabold text-amber-700 mb-1">General class + subclass ({possible.length})</p>
+              <p className="text-[0.6875rem] text-drug-muted mb-1.5">The bracketed note becomes the drug’s subclass, and the class becomes the general name. Example: “Alpha-Blocker (Non-selective)” → class Alpha-Blocker, subclass Non-selective.</p>
               <ul className="space-y-2">{possible.map(g => <Group key={g.id} g={g} />)}</ul>
             </div>
           )}

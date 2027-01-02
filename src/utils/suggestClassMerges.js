@@ -37,6 +37,19 @@ const baseLabel = (label) =>
     .replace(/["']+$/g, '')
     .trim();
 
+// "Alpha-Blocker (Selective Alpha-1)" → qualifier "Selective Alpha-1", general class "Alpha-Blocker".
+// Capital-letter abbreviations such as "(NSAID)" are not qualifiers.
+export const qualifierOf = (label) => {
+  const m = baseLabel(label).match(/\(([^)]*)\)/g) || [];
+  for (const part of m) {
+    const inner = part.slice(1, -1).trim();
+    if (inner && !/^[A-Z]{3,8}s?$/.test(inner)) return inner.charAt(0).toUpperCase() + inner.slice(1);
+  }
+  return '';
+};
+export const generalClassOf = (label) =>
+  baseLabel(label).replace(/\((?![A-Z]{3,8}s?\))[^)]*\)/g, ' ').replace(/\s+/g, ' ').replace(/\s+([,;])/g, '$1').trim();
+
 const singular = (w) => {
   if (w.length <= 3) return w;
   if (/ies$/.test(w)) return w.slice(0, -3) + 'y';
@@ -77,11 +90,17 @@ export function suggestClassMerges(rows) {
     });
     groups.forEach((names, k) => {
       if (names.length < 2) {
-        // A lone malformed label still deserves a clean-up suggestion.
         const only = names[0];
+        // A lone bracketed label ("Antihistamine (H1)") is also split: general class + subclass.
+        if (tier === 'possible' && qualifierOf(only)) {
+          out.push({ id: `${tier}:${k}:${only}`, tier, mode: 'subclass', suggested: generalClassOf(only), members: [{ name: only, count: byName.get(only) || 0 }] });
+          used.add(only);
+          return;
+        }
+        // A lone malformed label still deserves a clean-up suggestion.
         const clean = baseLabel(only);
         if (clean && clean !== only && tier === 'likely') {
-          out.push({ id: `${tier}:${k}:${only}`, tier, suggested: clean, members: [{ name: only, count: byName.get(only) || 0 }] });
+          out.push({ id: `${tier}:${k}:${only}`, tier, mode: 'merge', suggested: clean, members: [{ name: only, count: byName.get(only) || 0 }] });
           used.add(only);
         }
         return;
@@ -91,8 +110,9 @@ export function suggestClassMerges(rows) {
       const cleanExisting = sorted.find(n => baseLabel(n) === n);
       const suggested = cleanExisting || baseLabel(sorted[0]);
       names.forEach(n => used.add(n));
+      const general = tier === 'possible' ? (sorted.find(n => !qualifierOf(n)) || generalClassOf(sorted[0])) : suggested;
       out.push({
-        id: `${tier}:${k}`, tier, suggested,
+        id: `${tier}:${k}`, tier, mode: tier === 'possible' ? 'subclass' : 'merge', suggested: general,
         members: sorted.map(n => ({ name: n, count: byName.get(n) || 0 })),
       });
     });
