@@ -199,7 +199,7 @@ export function AiConditionFallback({ conditionId, conditionLabel, conditionKeyw
       </div>
       {pendingDrugs.map(d => (
         <div key={d.id} className="flex items-center gap-3 px-4 py-2.5 border-b border-amber-100 last:border-b-0">
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0" data-lp={`drug:${d.id}`}>
             <div className="font-semibold text-sm truncate">{d.generic_name}</div>
             <div className="text-xs text-drug-muted truncate">{d.drug_class || '—'}</div>
           </div>
@@ -888,6 +888,7 @@ export default function ConditionSection({ condition, drugs, viewMode, classFilt
       <div
         role="button"
         tabIndex={0}
+        data-lp={systemId && !isEditingLabel && !mergeMode && !classMergeMode ? `condition:${systemId}:${condition.id}` : undefined}
         onClick={() => {
           if (isEditingLabel) return;
           if (mergeMode) { if (onToggleMergeSelect) onToggleMergeSelect(condition); return; }
@@ -1169,7 +1170,7 @@ export default function ConditionSection({ condition, drugs, viewMode, classFilt
                   </p>
                   {unrelated.map(d => (
                     <div key={d.id} className="flex items-center gap-2 py-1.5 border-t border-red-100">
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0" data-lp={`drug:${d.id}`}>
                         <div className="text-sm font-semibold truncate">{d.generic_name}</div>
                         <div className="text-[11px] text-drug-muted truncate">{d.drug_class || '—'} · {(d.indications || d.primary_indications || 'no indications').toString().slice(0, 70)}</div>
                       </div>

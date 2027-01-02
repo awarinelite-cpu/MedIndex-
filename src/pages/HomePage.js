@@ -19,8 +19,6 @@ import { useExistingConditionMatch } from '../hooks/useExistingConditionMatch';
 import AddToFavoritesHeart from '../components/AddToFavoritesHeart';
 import { logSearch } from '../utils/logSearch';
 import ConditionThumb, { ORGAN_THUMBS } from '../components/ConditionThumb';
-import RecentItemSheet from '../components/RecentItemSheet';
-import useLongPress from '../hooks/useLongPress';
 import { pickDrugOfTheDay } from '../utils/drugOfTheDay';
 import { getDrugImages } from '../utils/generateDrugImage';
 
@@ -126,19 +124,12 @@ function DrugOfTheDayArt({ drug }) {
   );
 }
 
-// One row of "Recently viewed": tap opens it, long press opens the options sheet.
-function RecentRow({ to, item, onMenu, children }) {
-  const lp = useLongPress(() => onMenu(item));
-  return <Link to={to} className="mi-recent-row" {...lp}>{children}</Link>;
-}
-
 export default function HomePage() {
   const { user } = useAuth();
   const { imagesByCondition } = useConditionClinicalInfo();
   const { drugs: ALL_DRUGS } = useDrugs();
   const recent = useRecentActivity(user?.uid);
   const { customConditionsBySystem, hiddenConditionIdsBySystem, labelOverridesBySystem } = useCustomConditions();
-  const [menuItem, setMenuItem] = useState(null); // row whose long-press options are open
   const [showAllRecent, setShowAllRecent] = useState(false); // always starts on Show Less (3 items)
 
   // Hero carousel: auto-advances every 6s unless the person prefers reduced
@@ -519,11 +510,11 @@ export default function HomePage() {
               if (item.kind === 'condition') {
                 const art = ORGAN_THUMBS[item.systemId];
                 return (
-                  <RecentRow
+                  <Link
                     key={item.key}
                     to={`/condition/${item.systemId}/${item.id}`}
-                    item={item}
-                    onMenu={setMenuItem}
+                    className="mi-recent-row"
+                    data-lp-recent
                   >
                     <span className="mi-recent-thumb" style={{ background: '#e3eeff', color: '#1769e0' }}>
                       <ConditionThumb key={imagesByCondition?.[item.id]?.[0]?.url || 'none'} url={imagesByCondition?.[item.id]?.[0]?.url} art={art} />
@@ -534,13 +525,13 @@ export default function HomePage() {
                     </span>
                     <span className="mi-recent-tag">{item.tag}</span>
                     <ChevronRight size={20} strokeWidth={2.4} className="mi-recent-chev" />
-                  </RecentRow>
+                  </Link>
                 );
               }
               const drug = item.drug;
               const info = describeDrug(drug);
               return (
-                <RecentRow key={item.key} to={`/drug/${drug.id}`} item={item} onMenu={setMenuItem}>
+                <Link key={item.key} to={`/drug/${drug.id}`} className="mi-recent-row" data-lp-recent>
                   <span className="mi-recent-thumb" style={{ background: info.bg, color: info.fg }}>
                     <img src={drug.image_url || `${PUBLIC}/img/mi/thumb-pills.webp`} alt="" loading="lazy"
                       onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = `${PUBLIC}/img/mi/thumb-pills.webp`; }} />
@@ -551,7 +542,7 @@ export default function HomePage() {
                   </span>
                   <span className="mi-recent-tag">{item.tag}</span>
                   <ChevronRight size={20} strokeWidth={2.4} className="mi-recent-chev" />
-                </RecentRow>
+                </Link>
               );
             })}
           </div>
@@ -561,7 +552,6 @@ export default function HomePage() {
           </div>
         )}
 
-        {menuItem && <RecentItemSheet item={menuItem} onClose={() => setMenuItem(null)} />}
       </div>
     </div>
   );

@@ -191,6 +191,7 @@ export default function AllConditionsPage() {
                         type="button"
                         key={`${cat.id}:${r.name}`}
                         className="mi-recent-row mi-cond-card"
+                        data-lp={c ? `condition:${c.systemId}:${c.id}` : undefined}
                         onClick={() => c && openCondition(c)}
                       >
                         <span className="mi-recent-thumb" style={{ background: '#e3eeff', color: '#1769e0' }}>
@@ -219,7 +220,7 @@ export default function AllConditionsPage() {
               {items.map(c => {
                 const url = imagesByCondition?.[c.id]?.[0]?.url;
                 return (
-                  <button type="button" key={`${c.systemId}:${c.id}`} className="mi-recent-row mi-cond-card" onClick={() => openCondition(c)}>
+                  <button type="button" key={`${c.systemId}:${c.id}`} className="mi-recent-row mi-cond-card" data-lp={`condition:${c.systemId}:${c.id}`} onClick={() => openCondition(c)}>
                     <span className="mi-recent-thumb" style={{ background: '#e3eeff', color: '#1769e0' }}>
                       <ConditionThumb key={url || 'none'} url={url} art={ORGAN_THUMBS[c.systemId]} />
                     </span>

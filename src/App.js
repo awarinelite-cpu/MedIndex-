@@ -52,6 +52,7 @@ import TreatmentProtocolDetailPage from './pages/TreatmentProtocolDetailPage';
 import OfflinePage from './pages/OfflinePage';
 import AppLockGate from './components/AppLockGate';
 import BackButtonHandler from './components/BackButtonHandler';
+import LongPressMenu from './components/LongPressMenu';
 import ScrollRestorer from './components/ScrollRestorer';
 function App() {
   return (
@@ -62,6 +63,7 @@ function App() {
       <AiInsightProvider>
       <AppLockGate>
       <BackButtonHandler />
+      <LongPressMenu />
       <ScrollRestorer />
       <Routes>
 {/* ── Auth pages (public — no login required) ──────────────────── */}

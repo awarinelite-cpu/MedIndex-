@@ -7,25 +7,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { useDrugs } from '../hooks/useDrugs';
 import { getMissingGroups } from '../utils/aiDrugSave';
-import RecentItemSheet from '../components/RecentItemSheet';
-import useLongPress from '../hooks/useLongPress';
 
 const letterOf = (name) => {
   const c = String(name || '').trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(c) ? c : '#';
 };
 
-// One drug row: tap opens it, long press opens the options sheet.
-function DrugRow({ drug, onMenu, children }) {
-  const lp = useLongPress(() => onMenu({ kind: 'drug', key: `drug:${drug.id}`, drug }));
-  return <Link to={`/drug/${drug.id}`} className="flex items-center gap-2 px-3 py-2.5 active:bg-gray-50" {...lp}>{children}</Link>;
-}
-
 export default function AdminIncompleteDrugsPage() {
   const navigate = useNavigate();
   const { drugs, loading } = useDrugs({ includeClasses: true });
   const [q, setQ] = useState('');
-  const [menuItem, setMenuItem] = useState(null); // row whose long-press options are open
 
   const rows = useMemo(() => {
     return (drugs || [])
@@ -97,7 +88,7 @@ export default function AdminIncompleteDrugsPage() {
           <ul className="rounded-2xl border border-gray-200 bg-white divide-y divide-gray-100 overflow-hidden">
             {items.map(({ drug, missing }) => (
               <li key={drug.id}>
-                <DrugRow drug={drug} onMenu={setMenuItem}>
+                <Link to={`/drug/${drug.id}`} className="flex items-center gap-2 px-3 py-2.5 active:bg-gray-50">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-900 break-words">{drug.generic_name}</p>
                     {drug.drug_class && <p className="text-xs text-gray-500 truncate">{drug.drug_class}</p>}
@@ -109,14 +100,12 @@ export default function AdminIncompleteDrugsPage() {
                     </p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
-                </DrugRow>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       ))}
-
-      {menuItem && <RecentItemSheet item={menuItem} fromRecent={false} onClose={() => setMenuItem(null)} />}
     </div>
   );
 }

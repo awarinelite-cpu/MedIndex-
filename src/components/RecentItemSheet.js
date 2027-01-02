@@ -1,6 +1,6 @@
 // src/components/RecentItemSheet.js
-// Bottom sheet that opens when a row in "Recently viewed" (or the admin
-// Incomplete drugs list, with fromRecent={false}) is long-pressed.
+// Options sheet for a long-pressed drug or condition (see LongPressMenu).
+// fromRecent adds the "Recently viewed" actions.
 // Drugs and conditions share Open / Favourite / Share / Remove / Clear all;
 // drugs add Save to list, Interactions and Dosage; conditions add Treatment;
 // admins also get Edit and Delete.

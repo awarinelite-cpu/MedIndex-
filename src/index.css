@@ -2472,3 +2472,10 @@ body, body *:not(code):not(pre):not(kbd):not(.font-mono):not(svg *) { font-famil
   border: 0; background: rgba(23, 105, 224, .12); color: #1769e0;
 }
 .ad-refresh-icon svg { width: 18px; height: 18px; }
+
+/* Long press opens our options sheet, not the browser's menu or text selection. */
+a[href^="/drug/"], a[href^="/condition/"], [data-lp] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
