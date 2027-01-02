@@ -10,6 +10,7 @@ import { useAiInsight } from '../context/AiInsightContext';
 import { useAuth } from '../context/AuthContext';
 import { isDrugComplete } from '../utils/aiDrugSave';
 import { mergeDrugClasses } from '../utils/mergeDrugClasses';
+import ClassListTools from '../components/ClassListTools';
 
 // ── Live progress card — shown at the TOP of the page whenever a Class
 // Sweep is running (or just finished). Pops up the moment the AI Insight
@@ -287,6 +288,8 @@ export default function AllClassesPage() {
           Tap two or more classes below that mean the same thing, then pick which label to keep.
         </div>
       )}
+
+      {isAdmin && !loading && <ClassListTools classRows={classRows} drugs={drugs} invalidateCache={invalidateCache} />}
 
       {/* AI Insight — always on top of the page */}
       {!loading && <ClassSweepInsightCard allClasses={allClasses} endpoint={provider.endpoint} />}
