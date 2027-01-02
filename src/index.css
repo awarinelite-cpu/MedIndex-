@@ -2444,3 +2444,31 @@ body, body *:not(code):not(pre):not(kbd):not(.font-mono):not(svg *) { font-famil
 .mi-sheet-sep { margin: 4px 0 0; padding-top: 6px; border-top: 1px solid var(--sh-line); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-sub); }
 .mi-sheet-note { padding: 8px 0; font-size: 12px; color: var(--sh-sub); }
 .mi-sheet-msg { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--sh-line); font-size: 11.5px; font-weight: 600; color: var(--sh-sub); word-break: break-all; }
+
+/* ---- Admin Portal icon grid ---- */
+.ad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 6px; }
+.ad-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: var(--mi-ink); }
+.ad-tile-icon {
+  position: relative; width: 62px; height: 62px; border-radius: 20px; display: grid; place-items: center; color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(15, 60, 160, .5);
+}
+.ad-tile-icon svg { width: 28px; height: 28px; }
+.ad-tile:active .ad-tile-icon { transform: scale(.94); }
+.ad-tile-blue   .ad-tile-icon { background: linear-gradient(145deg, #3b8cff, #1b55c9); }
+.ad-tile-green  .ad-tile-icon { background: linear-gradient(145deg, #22b573, #0e8a4f); }
+.ad-tile-purple .ad-tile-icon { background: linear-gradient(145deg, #9b6bff, #6a35d8); }
+.ad-tile-orange .ad-tile-icon { background: linear-gradient(145deg, #ff9a3d, #ef6a0c); }
+.ad-tile-teal   .ad-tile-icon { background: linear-gradient(145deg, #22b3d6, #0f7fae); }
+.ad-tile-label { font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+.ad-tile-badge {
+  position: absolute; top: -6px; right: -8px; min-width: 20px; padding: 1px 6px; border-radius: 999px;
+  background: #fff; color: #0b2a66; font-size: 10.5px; font-weight: 800; line-height: 16px; text-align: center;
+  border: 1.5px solid rgba(15, 60, 160, .25);
+}
+.ad-tile-live { position: absolute; bottom: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; animation: ad-pulse 1.2s infinite; }
+@keyframes ad-pulse { 50% { opacity: .35; } }
+.ad-refresh-icon {
+  flex: 0 0 auto; align-self: flex-start; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  border: 0; background: rgba(23, 105, 224, .12); color: #1769e0;
+}
+.ad-refresh-icon svg { width: 18px; height: 18px; }

@@ -224,6 +224,41 @@ function App() {
             <AdminLayout><AdminReviewPage /></AdminLayout>
           </ProtectedAdminRoute>
         } />
+        <Route path="/admin/drugs" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="drugs" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/ai-generate" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="ai-generate" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/conditions-csv" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="conditions-csv" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/clinical-csv" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="clinical-csv" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/settings" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="settings" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/ai-insight" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="ai-insight" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/clinical-sweep" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminPage view="clinical-sweep" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
         <Route path="/admin/incomplete" element={
           <ProtectedAdminRoute>
             <AdminLayout><AdminIncompleteDrugsPage /></AdminLayout>

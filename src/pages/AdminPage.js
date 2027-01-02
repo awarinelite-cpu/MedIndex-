@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { markDeleted } from '../utils/deltaCollection';
 import { useDrugs } from '../hooks/useDrugs';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Papa from 'papaparse';
 import {
   collection, getDocs, doc, deleteDoc, updateDoc,
@@ -15,6 +15,7 @@ import {
   Sparkles, ChevronRight, Zap, PlayCircle, Download, BookOpen,
   FileText, Stethoscope, Settings as SettingsIcon,
   Pill, ShieldCheck, AlertCircle, BadgeCheck, Image as ImageIcon, ClipboardCheck,
+  Users, Bot, ArrowLeft,
 } from 'lucide-react';
 import seedDrugs from '../data/seedDrugs.json';
 import { ANATOMICAL_SYSTEMS } from '../data/anatomicalSystems';
@@ -250,7 +251,14 @@ async function parallelMap(items, fn, concurrency = PARALLEL_SAVES) {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
-export default function AdminPage() {
+// Each admin tool has its own page; the Admin Portal (/admin) is an icon grid.
+const VIEW_TABS = { drugs: 'drugs', 'ai-generate': 'ai', 'conditions-csv': 'conditions', 'clinical-csv': 'clinical', settings: 'settings' };
+const VIEW_TITLES = {
+  drugs: 'Drug List', 'ai-generate': 'AI Generate', 'conditions-csv': 'Conditions CSV', 'clinical-csv': 'Clinical Info CSV',
+  settings: 'Settings', 'ai-insight': 'General AI Insight', 'clinical-sweep': 'Clinical Info Sweep',
+};
+
+export default function AdminPage({ view }) {
   const { provider } = useAiProvider();
   const navigate = useNavigate();
   const {
@@ -260,7 +268,15 @@ export default function AdminPage() {
     startClinicalInfoSweep, stopClinicalInfoSweep,
     allConditionsIndex, clinicalInfoByCondition,
   } = useAiInsight();
-  const [activeTab, setActiveTab]  = useState('drugs');
+  const activeTab = VIEW_TABS[view] || null; // null on the icon grid and the insight/sweep pages
+  const location = useLocation();
+  // /admin/drugs?status=Controlled opens the list already filtered.
+  const presetStatus = view === 'drugs' ? new URLSearchParams(location.search).get('status') : null;
+  useEffect(() => {
+    if (presetStatus) { setFilterStatus(presetStatus); setShowFilters(true); setSelectedIds(new Set()); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetStatus]);
+
 
   // ── Drug list state ────────────────────────────────────────────────────
   const [drugs,            setDrugs]            = useState([]);
@@ -1090,7 +1106,8 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Dashboard: welcome hero, primary actions, AI banners, stats, quick actions */}
+      {/* Admin Portal: every tool is an icon that opens its own page */}
+      {!view && (
       <div className="ad-dash">
         <div className="ad-hero">
           <div>
@@ -1116,48 +1133,52 @@ export default function AdminPage() {
           </svg>
         </div>
 
-        <div className="ad-actions">
-          <button onClick={loadDrugs} className="ad-btn ad-btn-dark">
-            <RefreshCw/> Refresh
-          </button>
-          <Link to="/admin/upload" className="ad-btn ad-btn-blue">
-            <Upload/> Bulk Upload
-          </Link>
-        </div>
-
-        {stats.incomplete > 0 && (
-          <button className="ad-row" onClick={() => downloadIncompleteCSV(drugs.filter(isIncomplete), showToast)}>
-            <Download/>
-            <span>Download Incomplete ({stats.incomplete})</span>
-            <ChevronRight/>
-          </button>
-        )}
-
-        {/* Stats */}
-        <div className="ad-stats">
+        <div className="ad-grid">
           {[
-            {label:'Total Drugs',  value:stats.total,      icon:Pill,        tone:'blue'},
-            {label:'Drug Classes', value:stats.classes,    icon:Database,    tone:'green',
-              onClick:()=>navigate('/admin/classes')},
-            {label:'Controlled',   value:stats.controlled, icon:ShieldCheck, tone:'purple'},
-            {label:'Incomplete',   value:stats.incomplete, icon:AlertCircle, tone:'orange',
-              onClick:()=>navigate('/admin/incomplete'),
-              active:filterIncompleteOnly},
-          ].map(s=>(
-            <div key={s.label} onClick={s.onClick} role={s.onClick?'button':undefined} tabIndex={s.onClick?0:undefined}
-              onKeyDown={s.onClick?(e=>{if(e.key==='Enter')s.onClick();}):undefined}
-              className={`ad-stat ad-stat-${s.tone}${s.onClick?' is-link':''}${s.active?' is-active':''}`}>
-              <span className="ad-stat-icon"><s.icon/></span>
-              <div>
-                <p className="ad-stat-label">{s.label}</p>
-                <p className="ad-stat-value">{loading?'—':Number(s.value).toLocaleString('en-US')}</p>
-                {s.onClick && <p className="ad-stat-hint">Tap to view →</p>}
-              </div>
-            </div>
+            {label:'Drug List',       icon:Pill,          to:'/admin/drugs',          tone:'blue',   badge:stats.total},
+            {label:'Drug Classes',    icon:Database,      to:'/admin/classes',        tone:'green',  badge:stats.classes},
+            {label:'Controlled',      icon:ShieldCheck,   to:'/admin/drugs?status=Controlled', tone:'purple', badge:stats.controlled},
+            {label:'Incomplete',      icon:AlertCircle,   to:'/admin/incomplete',     tone:'orange', badge:stats.incomplete},
+            {label:'Bulk Upload',     icon:Upload,        to:'/admin/upload',         tone:'blue'},
+            {label:'Bulk Images',     icon:ImageIcon,     to:'/admin/bulk-images',    tone:'teal'},
+            {label:'AI Generate',     icon:Sparkles,      to:'/admin/ai-generate',    tone:'purple'},
+            {label:'AI Insight',      icon:Zap,           to:'/admin/ai-insight',     tone:'orange', badge:stats.incomplete, live:globalFixRunning},
+            {label:'Clinical Sweep',  icon:BookOpen,      to:'/admin/clinical-sweep', tone:'teal',   badge:clinicalSweepEligibleCount, live:clinicalSweepRunning},
+            {label:'Conditions CSV',  icon:Stethoscope,   to:'/admin/conditions-csv', tone:'green'},
+            {label:'Clinical Info CSV',icon:FileText,     to:'/admin/clinical-csv',   tone:'blue'},
+            {label:'Review',          icon:ClipboardCheck,to:'/admin/review',         tone:'green'},
+            {label:'Missing Searches',icon:SearchX,       to:'/admin/missing-searches',tone:'orange'},
+            {label:'Users',           icon:Users,         to:'/admin/users',          tone:'purple'},
+            {label:'AI Assistant',    icon:Bot,           to:'/admin/ai-assistant',   tone:'teal'},
+            {label:'Settings',        icon:SettingsIcon,  to:'/admin/settings',       tone:'blue'},
+          ].map(t=>(
+            <Link key={t.label} to={t.to} className={`ad-tile ad-tile-${t.tone}`}>
+              <span className="ad-tile-icon">
+                <t.icon/>
+                {t.live && <i className="ad-tile-live" aria-label="Running"/>}
+                {t.badge>0 && !loading && <b className="ad-tile-badge">{t.badge>9999?'9999+':Number(t.badge).toLocaleString('en-US')}</b>}
+              </span>
+              <span className="ad-tile-label">{t.label}</span>
+            </Link>
           ))}
+          <button type="button" onClick={loadDrugs} className="ad-tile ad-tile-blue" style={{background:'none',border:0,padding:0}}>
+            <span className="ad-tile-icon"><RefreshCw className={loading?'animate-spin':''}/></span>
+            <span className="ad-tile-label">Refresh</span>
+          </button>
         </div>
+      </div>
+      )}
 
-        {/* General AI Insight */}
+      {/* Tool pages: back arrow + title */}
+      {view && (
+        <div className="flex items-center gap-2 mb-4">
+          <button type="button" onClick={()=>navigate('/admin')} className="p-2 -ml-2 rounded-full text-drug-muted" aria-label="Back to Admin Portal"><ArrowLeft className="w-5 h-5"/></button>
+          <h1 className="text-xl font-extrabold">{VIEW_TITLES[view]}</h1>
+        </div>
+      )}
+
+      {view === 'ai-insight' && (
+        <div className="ad-dash">
         <div className="ad-banner">
           <Sparkles className="ad-banner-icon"/>
           <div className="ad-banner-text">
@@ -1186,7 +1207,19 @@ export default function AdminPage() {
           )}
         </div>
 
-        {/* Clinical Info Sweep */}
+
+          {stats.incomplete > 0 && (
+            <button className="ad-row" onClick={() => downloadIncompleteCSV(drugs.filter(isIncomplete), showToast)}>
+              <Download/>
+              <span>Download Incomplete ({stats.incomplete})</span>
+              <ChevronRight/>
+            </button>
+          )}
+        </div>
+      )}
+
+      {view === 'clinical-sweep' && (
+        <div className="ad-dash">
         <div className="ad-banner ad-banner-teal">
           <BookOpen className="ad-banner-icon"/>
           <div className="ad-banner-text">
@@ -1226,70 +1259,9 @@ export default function AdminPage() {
           </button>
         )}
 
-        {/* Quick actions */}
-        <div className="ad-section-head"><Zap/><h2>Quick Actions</h2></div>
-        <div className="ad-quick">
-          <button
-            className="ad-quick-tile"
-            onClick={()=>{
-              setActiveTab('drugs');
-              setTimeout(()=>{
-                const el = document.getElementById('admin-drug-search');
-                if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); }
-              }, 80);
-            }}
-          >
-            <Search/><span>Search Drugs</span>
-          </button>
-          <Link to="/admin/bulk-images" className="ad-quick-tile"><ImageIcon/><span>Bulk Images</span></Link>
-          <Link to="/admin/review" className="ad-quick-tile"><ClipboardCheck/><span>Review</span></Link>
-          <Link to="/admin/missing-searches" className="ad-quick-tile"><SearchX/><span>Missing</span></Link>
-          <button
-            className="ad-quick-tile"
-            onClick={()=>{
-              setActiveTab('settings');
-              setTimeout(()=>document.getElementById('admin-tabs')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
-            }}
-          >
-            <SettingsIcon/><span>Settings</span>
-          </button>
         </div>
-      </div>
+      )}
       <div className="mb-6"/>
-
-      {/* Tabs */}
-      <div
-        id="admin-tabs"
-        className="flex gap-2 mb-6 border-b border-drug-border overflow-x-auto"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-      >
-        {[
-          {id:'drugs', label:'Drug List',   icon:Database},
-          {id:'ai',    label:'AI Generate', icon:Sparkles},
-          {id:'conditions', label:'Conditions CSV', icon:Stethoscope},
-          {id:'clinical', label:'Clinical Info CSV', icon:BookOpen},
-          {id:'settings', label:'Settings', icon:SettingsIcon},
-        ].map(tab=>(
-          <button key={tab.id} onClick={()=>setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 transition-colors -mb-px shrink-0 whitespace-nowrap ${
-              activeTab===tab.id
-                ? 'border-primary-600 text-primary-700'
-                : 'border-transparent text-drug-muted hover:text-drug-text'
-            }`}>
-            <tab.icon className="w-4 h-4"/>{tab.label}
-            {tab.id==='ai' && stats.incomplete>0 && (
-              <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-700 rounded-full">
-                {stats.incomplete}
-              </span>
-            )}
-            {tab.id==='clinical' && clinicalSweepEligibleCount>0 && (
-              <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-sky-100 text-sky-700 rounded-full">
-                {clinicalSweepEligibleCount}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
 
       {/* ═══════════════════════ DRUG LIST TAB ════════════════════════════ */}
       {activeTab === 'drugs' && (
