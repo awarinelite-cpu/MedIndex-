@@ -1,5 +1,6 @@
 // src/components/RecentItemSheet.js
-// Bottom sheet that opens when a row in "Recently viewed" is long-pressed.
+// Bottom sheet that opens when a row in "Recently viewed" (or the admin
+// Incomplete drugs list, with fromRecent={false}) is long-pressed.
 // Drugs and conditions share Open / Favourite / Share / Remove / Clear all;
 // drugs add Save to list, Interactions and Dosage; conditions add Treatment;
 // admins also get Edit and Delete.
@@ -18,7 +19,7 @@ import { getDisplayDrugClass } from '../utils/drugCategory';
 import { shareDrugPdf } from '../utils/exportDrugPdf';
 import { shareDrugDocx } from '../utils/exportDrugDocx';
 
-export default function RecentItemSheet({ item, onClose }) {
+export default function RecentItemSheet({ item, onClose, fromRecent = true }) {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const { isFav, toggle } = useFavourites();
@@ -144,8 +145,8 @@ export default function RecentItemSheet({ item, onClose }) {
             <Row label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={doFavourite} active={fav} />
             {isDrug && <Row label="Save to a list" onClick={openLists} />}
             <Row label="Share as PDF or Word" onClick={() => { setMsg(''); setView('share'); }} />
-            <Row label="Remove from Recently viewed" onClick={doRemove} />
-            <Row label="Clear all Recently viewed" onClick={doClear} />
+            {fromRecent && <Row label="Remove from Recently viewed" onClick={doRemove} />}
+            {fromRecent && <Row label="Clear all Recently viewed" onClick={doClear} />}
             {isAdmin && (
               <>
                 <div className="mi-sheet-sep">Admin</div>
