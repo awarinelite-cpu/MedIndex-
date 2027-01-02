@@ -26,6 +26,7 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import AdminReviewPage from './pages/AdminReviewPage';
 import AdminMissingSearchesPage from './pages/AdminMissingSearchesPage';
 import AdminIncompleteDrugsPage from './pages/AdminIncompleteDrugsPage';
+import AdminClassificationPage from './pages/AdminClassificationPage';
 import AdminAiInstructPage from './pages/AdminAiInstructPage';
 import AllClassesPage from './pages/AllClassesPage';
 import UploadPage from './pages/UploadPage';
@@ -257,6 +258,11 @@ function App() {
         <Route path="/admin/clinical-sweep" element={
           <ProtectedAdminRoute>
             <AdminLayout><AdminPage view="clinical-sweep" /></AdminLayout>
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/classification" element={
+          <ProtectedAdminRoute>
+            <AdminLayout><AdminClassificationPage /></AdminLayout>
           </ProtectedAdminRoute>
         } />
         <Route path="/admin/incomplete" element={
