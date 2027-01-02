@@ -15,7 +15,7 @@ import {
   Sparkles, ChevronRight, Zap, PlayCircle, Download, BookOpen,
   FileText, Stethoscope, Settings as SettingsIcon,
   Pill, ShieldCheck, AlertCircle, BadgeCheck, Image as ImageIcon, ClipboardCheck,
-  Users, Bot, ArrowLeft, Layers,
+  Users, Bot, ArrowLeft, Layers, Tags,
 } from 'lucide-react';
 import seedDrugs from '../data/seedDrugs.json';
 import { ANATOMICAL_SYSTEMS } from '../data/anatomicalSystems';
@@ -1138,6 +1138,7 @@ export default function AdminPage({ view }) {
             {label:'Drug List',       icon:Pill,          to:'/admin/drugs',          tone:'blue',   badge:stats.total},
             {label:'Drug Classes',    icon:Database,      to:'/admin/classes',        tone:'green',  badge:stats.classes},
             {label:'Controlled',      icon:ShieldCheck,   to:'/admin/drugs?status=Controlled', tone:'purple', badge:stats.controlled},
+            {label:'Categories',      icon:Tags,          to:'/admin/categories', tone:'teal'},
             {label:'Classification',  icon:Layers,        to:'/admin/classification', tone:'teal'},
             {label:'Incomplete',      icon:AlertCircle,   to:'/admin/incomplete',     tone:'orange', badge:stats.incomplete},
             {label:'Bulk Upload',     icon:Upload,        to:'/admin/upload',         tone:'blue'},
