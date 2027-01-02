@@ -930,31 +930,36 @@ function DrugImageCard({ drug }) {
     }
   };
 
+  // Auto-paste is a small icon switch in the corner of the panel.
+  const autoPasteSwitch = (
+    <button
+      type="button"
+      onClick={autoPaste.enabled ? autoPaste.disable : autoPaste.enable}
+      aria-pressed={autoPaste.enabled}
+      aria-label={autoPaste.enabled ? 'Auto-paste is on. Tap to turn off' : 'Turn on Auto-paste'}
+      title={autoPaste.enabled ? 'Auto-paste is ON — tap to stop' : 'Turn on Auto-paste (copied pictures upload by themselves)'}
+      className={`relative shrink-0 w-8 h-8 rounded-full inline-flex items-center justify-center border transition-colors ${
+        autoPaste.enabled ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-drug-border text-drug-muted hover:text-primary-600'
+      }`}
+    >
+      <ClipboardPaste className="w-4 h-4" />
+      {autoPaste.enabled && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 border border-white animate-pulse" />}
+    </button>
+  );
+  const autoPasteNote = (() => {
+    if (autoPaste.status === 'denied') return { red: true, text: 'Clipboard access was blocked. Allow it for this app in your browser/app settings, then turn Auto-paste on again.' };
+    if (autoPaste.status === 'unsupported') return { red: true, text: 'This browser can’t read the clipboard automatically. Use Paste from Clipboard instead.' };
+    if (pasteState === 'uploading' && batchProgress) return { text: batchProgress };
+    if (pasteNotice) return { text: pasteNotice };
+    if (autoPaste.enabled) return { text: 'Auto-paste is on: copy a picture, then come back here.' };
+    return null;
+  })();
+  const autoPasteLine = autoPasteNote && (
+    <p className={`text-[0.6875rem] mt-1 text-right ${autoPasteNote.red ? 'text-red-600' : 'text-drug-muted'}`}>{autoPasteNote.text}</p>
+  );
+
   const addPhotoControls = (
     <div className="mt-4 flex flex-col gap-2 max-w-md mx-auto">
-      <div className={`rounded-xl border-2 px-3 py-2.5 ${autoPaste.enabled ? 'border-emerald-400 bg-emerald-50' : 'border-violet-200 bg-violet-50/50'}`}>
-        <button
-          onClick={autoPaste.enabled ? autoPaste.disable : autoPaste.enable}
-          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-colors ${
-            autoPaste.enabled ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-violet-600 text-white hover:bg-violet-700'
-          }`}
-        >
-          {autoPaste.enabled
-            ? <><span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" /> Auto-paste is ON — tap to stop</>
-            : <><ClipboardPaste className="w-4 h-4" /> Turn on Auto-paste</>}
-        </button>
-        <p className="text-xs text-drug-muted mt-2 text-center">
-          {autoPaste.enabled
-            ? (pasteState === 'uploading' && batchProgress ? batchProgress : 'Copy a picture in the browser, then come back here — it uploads and saves by itself.')
-            : 'Copy pictures from a website one after another; each one is uploaded and saved to this drug automatically.'}
-        </p>
-        {autoPaste.status === 'denied' && (
-          <p className="text-xs text-red-600 mt-1 text-center">Clipboard access was blocked. Allow it for this app in your browser/app settings, then turn Auto-paste on again.</p>
-        )}
-        {autoPaste.status === 'unsupported' && (
-          <p className="text-xs text-red-600 mt-1 text-center">This browser can’t read the clipboard automatically. Use Paste from Clipboard below instead.</p>
-        )}
-      </div>
       <button
         onClick={handlePasteButton}
         disabled={pasteState === 'uploading'}
@@ -966,7 +971,6 @@ function DrugImageCard({ drug }) {
           <><ClipboardPaste className="w-4 h-4" /> Paste from Clipboard</>
         )}
       </button>
-      {pasteNotice && <p className="text-xs text-drug-muted">ℹ {pasteNotice}</p>}
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-drug-border" />
         <span className="text-xs text-drug-muted">or</span>
@@ -1015,10 +1019,12 @@ function DrugImageCard({ drug }) {
                 <RefreshCw className={`w-3.5 h-3.5 ${state === 'generating' ? 'animate-spin' : ''}`} />
                 {state === 'generating' ? 'Generating…' : 'Generate AI Picture'}
               </button>
+              {autoPasteSwitch}
             </div>
           )}
         </div>
 
+        {isAdmin && autoPasteLine}
         <DrugImageGallery images={images} altBase={drug.generic_name} />
 
         {isAdmin && images.length > 0 && (
@@ -1055,7 +1061,7 @@ function DrugImageCard({ drug }) {
           )
         )}
 
-        {isAdmin && (showUrlField || autoPaste.enabled) && addPhotoControls}
+        {isAdmin && showUrlField && addPhotoControls}
         {error && <p className="text-xs text-red-600 mt-2 text-center">{error}</p>}
       </div>
     );
@@ -1065,7 +1071,8 @@ function DrugImageCard({ drug }) {
   if (!isAdmin) return null;
 
   return (
-    <div className="section-card p-6 text-center" tabIndex={0} onPaste={handlePasteEvent}>
+    <div className="section-card p-6 text-center relative" tabIndex={0} onPaste={handlePasteEvent}>
+      <div className="absolute top-3 right-3">{autoPasteSwitch}</div>
       <ImageIcon className="w-8 h-8 text-primary-400 mx-auto mb-3" />
       <p className="text-sm text-drug-muted mb-4">No image yet for {drug.generic_name}.</p>
       <button
@@ -1102,6 +1109,7 @@ function DrugImageCard({ drug }) {
         <span className="text-xs text-drug-muted">or add a picture directly</span>
         <div className="flex-1 h-px bg-drug-border" />
       </div>
+      {autoPasteLine}
       {addPhotoControls}
       {error && <p className="text-xs text-red-600 mt-3">{error}</p>}
     </div>
