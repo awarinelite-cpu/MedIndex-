@@ -1141,7 +1141,7 @@ export default function AdminPage() {
               onClick:()=>navigate('/admin/classes')},
             {label:'Controlled',   value:stats.controlled, icon:ShieldCheck, tone:'purple'},
             {label:'Incomplete',   value:stats.incomplete, icon:AlertCircle, tone:'orange',
-              onClick:()=>{setActiveTab('drugs');setFilterIncompleteOnly(true);setShowFilters(true);setSelectedIds(new Set());},
+              onClick:()=>navigate('/admin/incomplete'),
               active:filterIncompleteOnly},
           ].map(s=>(
             <div key={s.label} onClick={s.onClick} role={s.onClick?'button':undefined} tabIndex={s.onClick?0:undefined}
