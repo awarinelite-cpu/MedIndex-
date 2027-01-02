@@ -701,13 +701,13 @@ function DrugImageGallery({ images, altBase }) {
       <img
         src={img.url}
         alt={img.is_real ? altBase : `AI-generated illustration of ${altBase}`}
-        className="w-full max-w-sm mx-auto rounded-lg border border-drug-border"
+        className="w-full aspect-[3/2] object-cover rounded-lg border border-drug-border"
       />
     ) : null;
   }
 
   return (
-    <div className="relative max-w-sm mx-auto">
+    <div className="relative w-full">
       <div
         ref={trackRef}
         onScroll={handleScroll}
@@ -726,7 +726,7 @@ function DrugImageGallery({ images, altBase }) {
             key={img.url + i}
             src={img.url}
             alt={img.is_real ? `${altBase} (${i + 1} of ${images.length})` : `AI-generated illustration of ${altBase} (${i + 1} of ${images.length})`}
-            className="w-full flex-shrink-0 snap-center object-contain bg-white"
+            className="w-full aspect-[3/2] flex-shrink-0 snap-center object-cover bg-white"
             draggable={false}
           />
         ))}
@@ -1077,7 +1077,7 @@ function DrugImageCard({ drug }) {
   if (hasImages) {
     const primary = images[0];
     return (
-      <div className="section-card p-6" tabIndex={0} onPaste={handlePasteEvent}>
+      <div className="section-card p-3" tabIndex={0} onPaste={handlePasteEvent}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold">
             Image{images.length > 1 ? `s (${images.length})` : ''}
