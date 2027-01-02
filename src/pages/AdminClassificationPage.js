@@ -81,6 +81,17 @@ export default function AdminClassificationPage() {
     });
   }, [rows, filter, q]);
 
+  const selectable = shown.filter(r => !r.nonDrug && valueOf(r).classId);
+  const allSelected = selectable.length > 0 && selectable.every(r => valueOf(r).approved);
+  const toggleAll = () => {
+    const on = !allSelected;
+    setEdits(prev => {
+      const next = { ...prev };
+      selectable.forEach(r => { const v = valueOf(r); next[r.label] = { ...prev[r.label], classId: v.classId, subclass: v.subclass, approved: on }; });
+      return next;
+    });
+  };
+
   const approvedRows = rows.filter(r => valueOf(r).approved);
   const approvedDrugs = approvedRows.reduce((n, r) => n + r.count, 0);
 
@@ -137,6 +148,12 @@ export default function AdminClassificationPage() {
       {loading && <p className="text-sm text-gray-500">Loading…</p>}
       {!loading && shown.length === 0 && <p className="text-sm text-gray-500">Nothing in this group.</p>}
 
+      {selectable.length > 0 && (
+        <label className="flex items-center gap-2 mb-2 text-xs font-bold text-gray-700">
+          <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+          {allSelected ? 'Clear all' : 'Select all'} ({selectable.length} in this list)
+        </label>
+      )}
       <ul className="space-y-2">
         {shown.slice(0, limit).map(r => {
           const v = valueOf(r);

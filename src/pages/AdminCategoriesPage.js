@@ -41,6 +41,17 @@ export default function AdminCategoriesPage() {
   const approved = DRUG_CLASSES.filter(c => approvedOf(c) && idsOf(c).length && counts[c.id]);
   const approvedDrugs = approved.reduce((n, c) => n + counts[c.id], 0);
 
+  const selectable = rows.filter(c => counts[c.id] && idsOf(c).length);
+  const allSelected = selectable.length > 0 && selectable.every(c => approvedOf(c));
+  const toggleAll = () => {
+    const on = !allSelected;
+    setEdits(p => {
+      const next = { ...p };
+      selectable.forEach(c => { next[c.id] = { ...p[c.id], ids: idsOf(c), approved: on }; });
+      return next;
+    });
+  };
+
   const approveAllSuggested = () => {
     const next = { ...edits };
     DRUG_CLASSES.forEach(c => { if (counts[c.id] && defaultCategoryIds(c.id).length) next[c.id] = { ids: idsOf(c), approved: true }; });
@@ -84,6 +95,12 @@ export default function AdminCategoriesPage() {
         <button type="button" onClick={approveAllSuggested} className="font-bold underline text-primary-700">Approve all suggestions</button>
       </div>
 
+      {selectable.length > 0 && (
+        <label className="flex items-center gap-2 mb-2 text-xs font-bold text-gray-700">
+          <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+          {allSelected ? 'Clear all' : 'Select all'} ({selectable.length} in this list)
+        </label>
+      )}
       {loading && <p className="text-sm text-gray-500">Loading…</p>}
       {!loading && rows.length === 0 && (
         <p className="text-sm text-gray-500">{onlyUsed ? 'No drugs are on an official class yet. Apply mappings on the Classification page first, or untick the box above.' : 'Nothing found.'}</p>
